@@ -601,61 +601,6 @@ export default function AboutSection() {
       </section>
 
       {/* =========================================================
-          5. EQUIPMENT PARTNERS / BRANDS
-      ========================================================= */}
-      <section className="py-[55px] sm:py-[70px] md:py-[80px] px-4 sm:px-6 lg:px-8 max-w-[1300px] mx-auto text-center">
-        <motion.h3
-          initial="hidden"
-          whileInView="visible"
-          viewport={{
-            once: true,
-          }}
-          variants={fadeInUp}
-          className="text-2xl sm:text-3xl font-bold text-[#172217] mb-10 sm:mb-12"
-        >
-          We Install Equipment From
-        </motion.h3>
-
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{
-            once: true,
-          }}
-          className="flex flex-wrap items-center justify-center gap-7 sm:gap-10 md:gap-14"
-        >
-          {brandLogos.map((brand, idx) => (
-            <motion.div
-              key={idx}
-              variants={fadeInUp}
-              className="
-                relative
-                h-12
-                w-32
-                sm:w-36
-                flex
-                items-center
-                justify-center
-                opacity-90
-                hover:opacity-100
-                transition-opacity
-                duration-300
-              "
-            >
-              <Image
-                src={brand.src}
-                alt={brand.name}
-                fill
-                sizes="150px"
-                className="object-contain"
-              />
-            </motion.div>
-          ))}
-        </motion.div>
-      </section>
-
-      {/* =========================================================
           6. OUR VALUES
       ========================================================= */}
       <section className="py-[55px] sm:py-[70px] md:py-[90px] px-4 sm:px-6 lg:px-8 max-w-[1300px] mx-auto">

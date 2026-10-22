@@ -92,30 +92,24 @@ export default function SolamoHero() {
   const heroSliderRef = useRef<SwiperRef>(null);
 
   const categories = [
-    { title: "Solar Panels", icon: Sun, href: "/solar-panels", bg: "bg-[#ffe9df]" },
+    { title: "Solar Panels", icon: Sun, href: "category/solar-panels", bg: "bg-[#ffe9df]" },
     {
       title: "Batteries",
       icon: BatteryCharging,
-      href: "/batteries",
+      href: "category/batteries",
       bg: "bg-[#e5f5e8]",
     },
     {
       title: "Power Banks",
       icon: Smartphone,
-      href: "/power-banks",
+      href: "category/power-banks",
       bg: "bg-[#fff1d4]",
     },
     {
       title: "Inverters",
       icon: Zap,
-      href: "/inverters",
+      href: "category/inverters",
       bg: "bg-[#e8f1ff]",
-    },
-    {
-      title: "Power Banks",
-      icon: ShieldAlert,
-      href: "/power-banks",
-      bg: "bg-[#f4eafa]",
     },
     
   ];

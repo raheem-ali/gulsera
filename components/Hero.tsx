@@ -66,7 +66,7 @@ export default function Hero() {
           loop
           playsInline
           className="w-full h-full object-cover opacity-75"
-          src="https://pixabay.com/videos/download/video-297799_medium.mp4"
+          src="/videos/karachi.mp4"
           onError={(e) =>
             console.error("Hero video failed to load:", e.currentTarget.error)
           }

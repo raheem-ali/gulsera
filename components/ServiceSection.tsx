@@ -31,7 +31,7 @@ const servicesData = [
         <path d="M10 21v-4h4v4" />
       </svg>
     ),
-    image: serviceImage,
+    image: "/services/2.png",
     link: "/services/residential-solar",
   },
 
@@ -57,7 +57,7 @@ const servicesData = [
         <path d="M14 13h2" />
       </svg>
     ),
-    image: serviceImage,
+    image: "services/5.png",
     link: "/services/commercial-solar",
   },
 
@@ -82,7 +82,7 @@ const servicesData = [
         <path d="M17 17h2" />
       </svg>
     ),
-    image: serviceImage,
+    image: "services/4.png",
     link: "/services/industrial-solar",
   },
 
@@ -105,7 +105,7 @@ const servicesData = [
         <path d="M12 11c0-4 3-7 7-7 0 4-3 7-7 7Z" />
       </svg>
     ),
-    image: serviceImage,
+    image: "services/6.png",
     link: "/services/agricultural-solar",
   },
 
@@ -130,7 +130,7 @@ const servicesData = [
         <path d="M18 12c2 0 3 1 3 3v2" />
       </svg>
     ),
-    image: serviceImage,
+    image: "services/3.png",
     link: "/services/ev-charging-stations",
   },
 
@@ -155,7 +155,7 @@ const servicesData = [
         <path d="M9 18h6" />
       </svg>
     ),
-    image: serviceImage,
+    image: "services/1.png",
     link: "/services/solar-battery-storage",
   },
 ];
