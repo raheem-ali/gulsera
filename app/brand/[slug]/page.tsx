@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   Search, Package, LayoutGrid, Table as TableIcon, Eye, ChevronLeft,
-  ChevronRight, X, RotateCcw, Info, Layers,
+  ChevronRight, X, RotateCcw, Info, Layers, SlidersHorizontal,
 } from "lucide-react";
 
 import SolamoHeader from "@/components/SolamoHeader";
@@ -42,7 +42,7 @@ const STOCK_STYLES: Record<StockLabel, string> = {
 const StockBadge = ({ p }: { p: ApiProductLite }) => {
   const label = stockLabel(p);
   return (
-    <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border ${STOCK_STYLES[label]}`}>
+    <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border whitespace-nowrap ${STOCK_STYLES[label]}`}>
       {label}
       {label === "Low Stock" ? ` (${p.stock_quantity})` : ""}
     </span>
@@ -81,6 +81,17 @@ export default function BrandShopPage() {
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
   const [modalProduct, setModalProduct] = useState<ApiProductLite | null>(null);
+
+  // Mobile filter drawer
+  const [showFilters, setShowFilters] = useState(false);
+
+  // Lock page scroll while the mobile drawer is open
+  useEffect(() => {
+    document.body.style.overflow = showFilters ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showFilters]);
 
   // Load only this brand's products
   useEffect(() => {
@@ -161,9 +172,9 @@ export default function BrandShopPage() {
 
         {/* Brand header */}
         <div className="bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div className="flex items-center space-x-4">
-              <div className="w-16 h-16 rounded-xl bg-slate-900 text-[#8BC34A] flex items-center justify-center font-bold text-xl border border-slate-700 flex-shrink-0 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl bg-slate-900 text-[#8BC34A] flex items-center justify-center font-bold text-lg sm:text-xl border border-slate-700 flex-shrink-0 overflow-hidden">
                 {brandLogo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={brandLogo} alt={brandName} className="w-full h-full object-contain bg-white" />
@@ -171,9 +182,9 @@ export default function BrandShopPage() {
                   brandName.slice(0, 3).toUpperCase()
                 )}
               </div>
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">{brandName}</h1>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 truncate">{brandName}</h1>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 sm:mt-2 text-xs text-slate-500">
                   <span className="flex items-center">
                     <Package className="w-3.5 h-3.5 mr-1" />
                     {allBrandProducts.length} Products
@@ -189,7 +200,7 @@ export default function BrandShopPage() {
         </div>
 
         {/* Catalog */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
           {loading ? (
             <div className="bg-white rounded-xl p-12 text-center border border-slate-200 text-sm text-slate-500">
               Loading products...
@@ -207,16 +218,40 @@ export default function BrandShopPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-              {/* Sidebar */}
-              <aside className="lg:col-span-1 space-y-6 bg-white p-5 rounded-xl border border-slate-200 h-fit sticky top-4">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-8">
+              {/* Overlay (mobile only) */}
+              {showFilters && (
+                <div
+                  className="fixed inset-0 bg-slate-900/50 z-[55] lg:hidden"
+                  onClick={() => setShowFilters(false)}
+                />
+              )}
+
+              {/* Sidebar: slide-in drawer on mobile, sticky column on desktop */}
+              <aside
+                className={`bg-white p-5 space-y-6 border-slate-200
+                  fixed inset-y-0 left-0 z-[60] w-80 max-w-[85vw] overflow-y-auto border-r
+                  transition-transform duration-300
+                  ${showFilters ? "translate-x-0" : "-translate-x-full"}
+                  lg:translate-x-0 lg:static lg:z-auto lg:w-auto lg:max-w-none lg:overflow-visible
+                  lg:col-span-1 lg:rounded-xl lg:border lg:h-fit lg:sticky lg:top-4`}
+              >
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <h2 className="font-bold text-slate-900 text-base">Filters</h2>
-                  {hasActiveFilters && (
-                    <button onClick={resetFilters} className="text-xs text-slate-500 hover:text-[#8BC34A] flex items-center gap-1 font-medium">
-                      <RotateCcw className="w-3 h-3" /> Reset
+                  <div className="flex items-center gap-3">
+                    {hasActiveFilters && (
+                      <button onClick={resetFilters} className="text-xs text-slate-500 hover:text-[#8BC34A] flex items-center gap-1 font-medium">
+                        <RotateCcw className="w-3 h-3" /> Reset
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setShowFilters(false)}
+                      className="lg:hidden p-1 rounded-lg hover:bg-slate-100"
+                      aria-label="Close filters"
+                    >
+                      <X className="w-5 h-5" />
                     </button>
-                  )}
+                  </div>
                 </div>
 
                 <div>
@@ -226,7 +261,7 @@ export default function BrandShopPage() {
                     <input
                       type="text" placeholder="Search product..." value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]"
+                      className="w-full pl-9 pr-3 py-2 text-base lg:text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]"
                     />
                   </div>
                 </div>
@@ -235,9 +270,9 @@ export default function BrandShopPage() {
                   <h3 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Price Range (PKR)</h3>
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <input type="number" placeholder="Min" value={minPrice} onChange={(e) => setMinPrice(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]" />
+                      className="w-full px-2.5 py-1.5 text-base lg:text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]" />
                     <input type="number" placeholder="Max" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]" />
+                      className="w-full px-2.5 py-1.5 text-base lg:text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8BC34A]" />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {[
@@ -284,15 +319,34 @@ export default function BrandShopPage() {
                     ))}
                   </div>
                 </div>
+
+                {/* Apply button (mobile only) */}
+                <button
+                  onClick={() => setShowFilters(false)}
+                  className="lg:hidden w-full py-2.5 bg-[#8BC34A] hover:bg-[#7cb33d] text-slate-900 font-semibold text-sm rounded-lg"
+                >
+                  Show {filtered.length} products
+                </button>
               </aside>
 
               {/* Main */}
-              <main className="lg:col-span-3 space-y-4">
-                <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500">
-                    Showing <strong className="text-slate-800">{filtered.length}</strong> products
+              <main className="lg:col-span-3 space-y-4 min-w-0">
+                <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex items-center gap-3">
+                    {/* Filters button (mobile only) */}
+                    <button
+                      onClick={() => setShowFilters(true)}
+                      className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white"
+                    >
+                      <SlidersHorizontal className="w-4 h-4" />
+                      Filters
+                      {hasActiveFilters && <span className="w-2 h-2 rounded-full bg-[#8BC34A]" />}
+                    </button>
+                    <div className="text-xs text-slate-500">
+                      Showing <strong className="text-slate-800">{filtered.length}</strong> products
+                    </div>
                   </div>
-                  <div className="flex items-center space-x-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}
                       className="px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8BC34A]">
                       <option value="default">Sort: Default</option>
@@ -303,11 +357,12 @@ export default function BrandShopPage() {
                     <div className="flex items-center border border-slate-200 rounded-lg p-0.5 bg-slate-100">
                       {(["grid", "table"] as const).map((m) => (
                         <button key={m} onClick={() => setViewMode(m)}
+                          aria-label={m === "grid" ? "Grid view" : "Table view"}
                           className={`p-1.5 rounded-md text-xs flex items-center transition-all ${
                             viewMode === m ? "bg-white text-slate-900 shadow-sm font-semibold" : "text-slate-500 hover:text-slate-800"
                           }`}>
-                          {m === "grid" ? <LayoutGrid className="w-4 h-4 mr-1" /> : <TableIcon className="w-4 h-4 mr-1" />}
-                          {m === "grid" ? "Grid" : "Table"}
+                          {m === "grid" ? <LayoutGrid className="w-4 h-4 sm:mr-1" /> : <TableIcon className="w-4 h-4 sm:mr-1" />}
+                          <span className="hidden sm:inline">{m === "grid" ? "Grid" : "Table"}</span>
                         </button>
                       ))}
                     </div>
@@ -375,7 +430,7 @@ export default function BrandShopPage() {
                           {pageItems.map((p) => (
                             <tr key={p.id} className="hover:bg-slate-50">
                               <td className="py-3.5 px-4">
-                                <div className="flex items-center gap-3">
+                                <div className="flex items-center gap-3 min-w-[200px]">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img src={p.images?.[0] || PLACEHOLDER} alt="" className="w-10 h-10 object-contain bg-slate-50 rounded" />
                                   <div>
@@ -413,13 +468,13 @@ export default function BrandShopPage() {
 
                 {/* Pagination */}
                 {filtered.length > 0 && (
-                  <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-4">
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
                     <div className="text-xs text-slate-500">
                       Showing <strong className="text-slate-800">{pageItems.length}</strong> of{" "}
                       <strong className="text-slate-800">{filtered.length}</strong> items
                     </div>
                     {totalPages > 1 && (
-                      <div className="flex items-center space-x-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         <button disabled={page === 1} onClick={() => setPage((n) => n - 1)}
                           className="p-1.5 border border-slate-200 rounded-md text-slate-600 hover:bg-slate-100 disabled:text-slate-300 disabled:cursor-not-allowed">
                           <ChevronLeft className="w-4 h-4" />
@@ -459,7 +514,7 @@ export default function BrandShopPage() {
       {/* Quick view modal */}
       {modalProduct && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4" onClick={() => setModalProduct(null)}>
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <button onClick={() => setModalProduct(null)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
               <X className="w-5 h-5" />
             </button>
@@ -478,7 +533,7 @@ export default function BrandShopPage() {
             <h2 className="text-xl font-bold text-slate-900 mb-1">{modalProduct.name}</h2>
             {modalProduct.subtitle && <p className="text-sm text-slate-500 mb-4">{modalProduct.subtitle}</p>}
 
-            <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
+            <div className="border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-3">
               <PriceView p={modalProduct} large />
               <Link href={productHref(modalProduct)}
                 className="px-5 py-2.5 bg-[#8BC34A] hover:bg-[#7cb33d] text-slate-900 font-bold rounded-xl text-sm">

@@ -4,11 +4,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "solamoenergy.com",
+        hostname: "solamo.pk",
       },
       {
         protocol: "http",
-        hostname: "solamoenergy.com",
+        hostname: "solamo.pk",
       },
       {
         protocol: "https",

@@ -51,7 +51,7 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Cut your electricity bills by up to 80%. Premium solar solutions for homes, businesses, farms & industries across Karachi.",
-    primaryCta: { label: "Get Free Quote", href: "/free-quote" },
+    primaryCta: { label: "Get Free Quote", href: "https://solamoenergy.com/free-quote" },
     secondaryCta: { label: "WhatsApp Now", href: "https://wa.me/923141349717" },
     media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
     mediaType: "video",
@@ -65,7 +65,7 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Our team visits your location, evaluates your roof and power needs, and gives you a custom system recommendation, no cost, no obligation.",
-    primaryCta: { label: "Book Free Assessment", href: "/free-quote" },
+    primaryCta: { label: "Book Free Assessment", href: "https://solamoenergy.com/free-quote" },
     secondaryCta: { label: "WhatsApp Us", href: "https://wa.me/923141349717" },
     media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
     mediaType: "video",
@@ -80,8 +80,8 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Dust and grime can cut solar output by up to 20%. Book professional cleaning and maintenance to protect your investment.",
-    primaryCta: { label: "Book Maintenance Visit", href: "/free-quote" },
-    secondaryCta: { label: "View Plans", href: "/shop" },
+    primaryCta: { label: "Book Maintenance Visit", href: "https://solamoenergy.com/free-quote" },
+    secondaryCta: { label: "View Plans", href: "/" },
     media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
     mediaType: "video",
   },
@@ -340,7 +340,7 @@ export default function SolamoHero() {
                 </div>
 
                 <Link
-                  href="/shop"
+                  href="/"
                   className="
                     w-full min-h-[40px] bg-black text-[#84CC16] rounded-md
                     flex items-center justify-center gap-1 font-bold text-[10px] sm:text-xs
@@ -433,7 +433,7 @@ export default function SolamoHero() {
 
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <Link
-                href="/shop"
+                href="/category/solar-panels"
                 className="relative min-h-[175px] sm:min-h-[185px] rounded-lg overflow-hidden bg-[#e6f8d7] group"
               >
                 <div className="p-3 sm:p-4 relative z-10">
@@ -458,7 +458,7 @@ export default function SolamoHero() {
               </Link>
 
               <Link
-                href="/shop"
+                href="/category/batteries"
                 className="relative min-h-[175px] sm:min-h-[185px] rounded-lg overflow-hidden bg-[#fff0d8] group"
               >
                 <div className="p-3 sm:p-4 relative z-10">
@@ -508,7 +508,7 @@ export default function SolamoHero() {
                 with solar.
               </h2>
               <Link
-                href="/free-quote"
+                href="https://solamoenergy.com/free-quote"
                 className="w-fit mt-3 bg-[#84CC16] text-black font-bold text-[10px] px-4 py-2 rounded-md flex items-center gap-1 hover:bg-[#65A30D] transition"
               >
                 Get Free Quote
@@ -542,7 +542,7 @@ export default function SolamoHero() {
                   businesses.
                 </p>
                 <Link
-                  href="/shop"
+                  href="/"
                   className="inline-flex items-center gap-1 mt-3 bg-black text-[#84CC16] font-bold text-[10px] px-4 py-2 rounded-md hover:bg-gray-900 transition"
                 >
                   Shop Now

@@ -27,7 +27,7 @@ export default function SolamoHomePage() {
         subtitle="Solar batteries & energy storage"
         categoryFilter="Batteries"
         badgeText="BATTERY"
-        viewAllHref="/batteries"
+        viewAllHref="category/batteries"
       />
       <SolamoProductCarousel
         title="Inverters"
@@ -40,7 +40,7 @@ export default function SolamoHomePage() {
       <SolamoProductCarousel
         title="Solar Panels"
         subtitle="High-efficiency photovoltaic modules"
-        categoryFilter="Solar Panel"
+        categoryFilter="Solar Panels"
         badgeText="PANEL"
         viewAllHref="category/solar-panels"
       />     

@@ -19,6 +19,8 @@ import { getWishlist } from "@/lib/wishlist";
 import { API_URL } from "@/app/context/CityContext";
 
 const STORAGE_KEY = "solamo_city";
+const STATIC_SITE_URL = "https://solamoenergy.com";
+const SELLER_SITE_URL = "https://seller.solamo.pk";
 
 export default function SolamoHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -127,8 +129,8 @@ export default function SolamoHeader() {
           ===================================================== */}
           <div className="flex items-center gap-3 lg:gap-5 py-2.5 min-h-[64px]">
             {/* LOGO */}
-            <Link
-              href="/"
+            <a
+              href={`${STATIC_SITE_URL}/`}
               onClick={closeMobileMenu}
               className="shrink-0 flex items-center"
             >
@@ -147,7 +149,7 @@ export default function SolamoHeader() {
                   object-contain
                 "
               />
-            </Link>
+            </a>
 
             {/* LOCATION - DESKTOP ONLY */}
             <div
@@ -171,8 +173,9 @@ export default function SolamoHeader() {
                   {cityOptions.map((c) => (
                     <div
                       key={c || "all"}
-                      className={`px-3 py-2 hover:bg-gray-100 text-black ${c === selectedCity ? "bg-gray-100 font-bold" : ""
-                        }`}
+                      className={`px-3 py-2 hover:bg-gray-100 text-black ${
+                        c === selectedCity ? "bg-gray-100 font-bold" : ""
+                      }`}
                       onClick={(e) => {
                         e.stopPropagation();
                         chooseCity(c);
@@ -208,12 +211,12 @@ export default function SolamoHeader() {
                   sm:pl-4
                   pr-11
                   rounded-md
-                 border-2
-border-[#84CC16]
-outline-none
-shadow-sm
-focus:ring-2
-focus:ring-[#84CC16]
+                  border-2
+                  border-[#84CC16]
+                  outline-none
+                  shadow-sm
+                  focus:ring-2
+                  focus:ring-[#84CC16]
                 "
               />
 
@@ -252,22 +255,22 @@ focus:ring-[#84CC16]
 
               <div className="hidden lg:block h-5 w-px bg-[#4D7C0F]/40" />
 
-              {/* ACCOUNT */}
-              <Link
-                href="https://console.solamoenergy.com"
+              {/* ACCOUNT / LOGIN */}
+              <a
+                href={SELLER_SITE_URL}
                 onClick={closeMobileMenu}
                 className="flex items-center gap-1.5 hover:opacity-70 transition"
                 aria-label="Account"
               >
                 <User className="w-5 h-5" />
                 <span className="hidden lg:inline text-sm">Login</span>
-              </Link>
+              </a>
 
               <div className="hidden sm:block h-5 w-px bg-[#4D7C0F]/40" />
 
               {/* WISHLIST */}
-              <Link
-                href="/wishlist"
+              <a
+                href={`${STATIC_SITE_URL}/wishlist`}
                 onClick={closeMobileMenu}
                 className="relative flex items-center gap-1.5 hover:opacity-70 transition"
                 aria-label="Wishlist"
@@ -279,21 +282,19 @@ focus:ring-[#84CC16]
                     {wishlistCount}
                   </span>
                 )}
-              </Link>
+              </a>
 
               <div className="hidden sm:block h-5 w-px bg-[#4D7C0F]/40" />
 
               {/* CART */}
-              <Link
-                href="/cart"
+              <a
+                href={`${STATIC_SITE_URL}/cart`}
                 onClick={closeMobileMenu}
                 className="relative flex items-center gap-1.5 hover:opacity-70 transition"
                 aria-label="Cart"
               >
                 <ShoppingCart className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
-
                 <span className="hidden lg:inline text-sm">Cart</span>
-
                 <span
                   className="
                     absolute
@@ -314,7 +315,7 @@ focus:ring-[#84CC16]
                 >
                   0
                 </span>
-              </Link>
+              </a>
 
               {/* MOBILE MENU */}
               <button
@@ -334,12 +335,11 @@ focus:ring-[#84CC16]
                   sm:w-10
                   sm:h-10
                   rounded-md
-                
                   flex
                   items-center
                   justify-center
-                 bg-gray-100
-hover:bg-[#ECFCCB]
+                  bg-gray-100
+                  hover:bg-[#ECFCCB]
                   transition
                 "
               >
@@ -356,8 +356,6 @@ hover:bg-[#ECFCCB]
 
       {/* =========================================================
           MOBILE SEARCH ROW
-
-          Separate row gives phones enough width for search.
       ========================================================= */}
       <div className="lg:hidden bg-white px-3 sm:px-5 pb-2.5">
         <div className="relative max-w-[1400px] mx-auto">
@@ -375,11 +373,11 @@ hover:bg-[#ECFCCB]
               pr-10
               rounded-md
               border-2
-border-[#84CC16]
-outline-none
-shadow-sm
-focus:ring-2
-focus:ring-[#84CC16]
+              border-[#84CC16]
+              outline-none
+              shadow-sm
+              focus:ring-2
+              focus:ring-[#84CC16]
             "
           />
 
@@ -426,29 +424,16 @@ focus:ring-[#84CC16]
             whitespace-nowrap
           "
         >
-          <Link href="/" className="text-black hover:text-[#5f9200] transition">
+          <a href={`${STATIC_SITE_URL}/`} className="text-black hover:text-[#5f9200] transition">
             HOME
-          </Link>
+          </a>
 
-          <Link
-            href="/about-us"
+          <a
+            href={`${STATIC_SITE_URL}/about-us`}
             className="text-gray-700 hover:text-[#5f9200] transition"
           >
             ABOUT US
-          </Link>
-
-          {/* SERVICES */}
-          {/* <div
-            className="py-3 cursor-pointer"
-            onMouseEnter={() => setActiveDropdown("services")}
-          >
-            <Link
-              href="/services"
-              className="text-gray-700 hover:text-[#5f9200] transition flex items-center gap-1"
-            >
-              SERVICES
-            </Link>
-          </div> */}
+          </a>
 
           {/* SHOP */}
           <div
@@ -456,7 +441,7 @@ focus:ring-[#84CC16]
             onMouseEnter={() => setActiveDropdown("shop")}
           >
             <Link
-              href="/shop"
+              href="/"
               className="relative text-gray-700 hover:text-[#5f9200] transition flex items-center gap-1"
             >
               SHOP
@@ -465,23 +450,16 @@ focus:ring-[#84CC16]
               </span>
             </Link>
           </div>
-          {/* 
-          <Link
-            href="/blog"
-            className="text-gray-700 hover:text-[#5f9200] transition"
-          >
-            BLOG
-          </Link> */}
 
-          <Link
-            href="/contact-us"
+          <a
+            href={`${STATIC_SITE_URL}/contact-us`}
             className="text-gray-700 hover:text-[#5f9200] transition"
           >
             CONTACT US
-          </Link>
+          </a>
 
-          <Link
-            href="/free-quote"
+          <a
+            href={`${STATIC_SITE_URL}/free-quote`}
             className="
               ml-auto
               text-red-600
@@ -495,15 +473,8 @@ focus:ring-[#84CC16]
           >
             GET A FREE QUOTE
             <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          </a>
         </div>
-
-        {/* =====================================================
-            MEGA MENU PANEL
-            Full-width overlay, centered on the viewport (not on
-            the trigger link) so it can never spill off-screen.
-        ===================================================== */}
-
       </nav>
 
       {/* =========================================================
@@ -547,8 +518,8 @@ focus:ring-[#84CC16]
           >
             <div className="p-4 sm:p-6 pb-10">
               <nav className="flex flex-col">
-                <Link
-                  href="/"
+                <a
+                  href={`${STATIC_SITE_URL}/`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -561,10 +532,10 @@ focus:ring-[#84CC16]
                   "
                 >
                   Home
-                </Link>
+                </a>
 
-                <Link
-                  href="/about-us"
+                <a
+                  href={`${STATIC_SITE_URL}/about-us`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -577,10 +548,10 @@ focus:ring-[#84CC16]
                   "
                 >
                   About Us
-                </Link>
+                </a>
 
-                <Link
-                  href="/services"
+                <a
+                  href={`${STATIC_SITE_URL}/services`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -593,10 +564,10 @@ focus:ring-[#84CC16]
                   "
                 >
                   Services
-                </Link>
+                </a>
 
                 <Link
-                  href="/shop"
+                  href="/"
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -611,8 +582,8 @@ focus:ring-[#84CC16]
                   Shop
                 </Link>
 
-                <Link
-                  href="/wishlist"
+                <a
+                  href={`${STATIC_SITE_URL}/wishlist`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -633,10 +604,10 @@ focus:ring-[#84CC16]
                       {wishlistCount}
                     </span>
                   )}
-                </Link>
+                </a>
 
-                <Link
-                  href="/blog"
+                <a
+                  href={`${STATIC_SITE_URL}/blog`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -649,10 +620,10 @@ focus:ring-[#84CC16]
                   "
                 >
                   Blog
-                </Link>
+                </a>
 
-                <Link
-                  href="/contact-us"
+                <a
+                  href={`${STATIC_SITE_URL}/contact-us`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -665,7 +636,7 @@ focus:ring-[#84CC16]
                   "
                 >
                   Contact Us
-                </Link>
+                </a>
 
                 {/* MOBILE LOCATION */}
                 <div className="mt-5 rounded-lg bg-gray-50 border border-gray-100 p-4">
@@ -706,13 +677,12 @@ focus:ring-[#84CC16]
                   "
                 >
                   <Globe className="w-5 h-5" />
-
                   <span className="text-sm font-semibold">عربي</span>
                 </button>
 
                 {/* CTA */}
-                <Link
-                  href="/free-quote"
+                <a
+                  href={`${STATIC_SITE_URL}/free-quote`}
                   onClick={closeMobileMenu}
                   className="
                     mt-5
@@ -722,19 +692,19 @@ focus:ring-[#84CC16]
                     items-center
                     justify-center
                     gap-2
-                   bg-white
+                    bg-white
                     text-black
                     font-bold
                     text-sm
                     rounded-lg
                     shadow-sm
-                   hover:bg-[#ECFCCB]
+                    hover:bg-[#ECFCCB]
                     transition
                   "
                 >
                   Get A Free Quote
                   <ArrowUpRight className="w-5 h-5" />
-                </Link>
+                </a>
               </nav>
             </div>
           </div>
