@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="space-y-6">
           <Link href="https://solamoenergy.com">
             <Image
-              src="https://solamoenergy.com/wp-content/uploads/2026/05/White-Logo-scaled.png"
+              src="/images/logo.webp"
               alt="Solamo Energy"
               width={180}
               height={60}

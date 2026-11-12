@@ -27,7 +27,7 @@ export default function SolamoHomePage() {
         subtitle="Solar batteries & energy storage"
         categoryFilter="Batteries"
         badgeText="BATTERY"
-        viewAllHref="/batteries"
+        viewAllHref="category/batteries"
       />
       <SolamoProductCarousel
         title="Inverters"
