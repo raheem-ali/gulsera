@@ -9,6 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        gs: {
+          burgundy: "#790C36",
+          deep: "#590A29",
+          blush: "#F9EDEF",
+          ivory: "#F8F3EF",
+          rose: "#DDBFC4",
+          ink: "#202020",
+          muted: "#666166",
+          border: "#E8E3E3",
+        },
         solamo: {
           green: "#79B900",
           darkGreen: "#5f9200",
@@ -21,6 +31,8 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-albert-sans)", "sans-serif"],
         josefin: ["var(--font-josefin)", "sans-serif"],
+        inter: ["Inter", "system-ui", "sans-serif"],
+        serif: ["'Playfair Display'", "Georgia", "serif"],
       },
     },
   },

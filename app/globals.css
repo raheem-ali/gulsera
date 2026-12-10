@@ -14,15 +14,19 @@
 }
 
 body {
-  font-family: var(--font-albert-sans), 'Albert Sans', sans-serif;
-  color: var(--sh-ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #202020;
   background-color: #ffffff;
   overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-josefin), sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
+/* Gulsera: hide scrollbars on horizontal rails */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 
 @keyframes fadeInUp {
   from {

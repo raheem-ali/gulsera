@@ -1,58 +1,30 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { CityProvider } from "./context/CityContext";
-import Script from "next/script";
+import { ShopProvider } from "@/lib/gulsera/shop";
 
 export const metadata: Metadata = {
-  title: "Solar Company in Karachi | Solamo Energy",
-  description:
-    "Trusted solar company in Karachi for home, commercial, industrial and agricultural solar systems, net metering, batteries and EV charging.",
-  icons: {
-    icon: "https://solamoenergy.com/wp-content/uploads/2026/05/cropped-For-light-mode-32x32.png",
-  },
+  title: { default: "Gulsera | Women's Fashion Marketplace", template: "%s | Gulsera" },
+  description: "Shop kurtis, co-ords, dresses, abayas and eastern wear from independent boutiques and brands on Gulsera.",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en-US">
-      <head>
-        <meta
-          name="google-site-verification"
-          content="KVCj_2ddzQNrDQ_Xn1ky1e7Kuae5Q75UW38ivvcOxgM"
-        />
-        <meta name="msvalidate.01" content="9DDC79ECB9BA4429E27922E0A99CA491" />
+export const viewport: Viewport = { themeColor: "#790C36", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700;800&family=Josefin+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Albert+Sans:wght@400;500;600;700;800&family=Josefin+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
-
-        {/* Google tag (gtag.js) */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-YR81EY278L"
-          strategy="afterInteractive"
-        />
-        <Script id="gtag-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-YR81EY278L');
-          `}
-        </Script>
       </head>
-      <body className="font-sans antialiased">
-        <CityProvider>{children}</CityProvider>
+      <body className="font-inter antialiased bg-white text-gs-ink">
+        <CityProvider>
+          <ShopProvider>{children}</ShopProvider>
+        </CityProvider>
       </body>
     </html>
   );
