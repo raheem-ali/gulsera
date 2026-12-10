@@ -176,13 +176,7 @@ export default function SolamoFlashdeals() {
                   <TimeBlock value={seconds} label="Sec" />
                 </div>
 
-                <Link
-                  href="/shop"
-                  className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-[#111] hover:text-gray-600 transition"
-                >
-                  View All
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
+                
               </div>
             </div>
           </div>

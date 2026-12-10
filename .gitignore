@@ -1,7 +1,12 @@
-node_modules
-.next
-
-public/reference/
-public/fonts/
-
-.env.local
+@"
+node_modules/
+vendor/
+.env
+.env.*
+!.env.example
+.next/
+dist/
+build/
+.dart_tool/
+*.log
+"@ | Out-File -FilePath .gitignore -Encoding utf8

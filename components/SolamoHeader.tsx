@@ -19,7 +19,7 @@ import { getWishlist } from "@/lib/wishlist";
 import { API_URL } from "@/app/context/CityContext";
 
 const STORAGE_KEY = "solamo_city";
-const STATIC_SITE_URL = "https://solamoenergy.com";
+const STATIC_SITE_URL = "https://solamo.pk";
 const SELLER_SITE_URL = "https://seller.solamo.pk";
 
 export default function SolamoHeader() {
@@ -173,9 +173,8 @@ export default function SolamoHeader() {
                   {cityOptions.map((c) => (
                     <div
                       key={c || "all"}
-                      className={`px-3 py-2 hover:bg-gray-100 text-black ${
-                        c === selectedCity ? "bg-gray-100 font-bold" : ""
-                      }`}
+                      className={`px-3 py-2 hover:bg-gray-100 text-black ${c === selectedCity ? "bg-gray-100 font-bold" : ""
+                        }`}
                       onClick={(e) => {
                         e.stopPropagation();
                         chooseCity(c);
@@ -245,15 +244,15 @@ export default function SolamoHeader() {
             {/* RIGHT ACTIONS */}
             <div className="flex items-center shrink-0 ml-auto lg:ml-0 gap-3 sm:gap-4 lg:gap-5 text-black">
               {/* LANGUAGE */}
-              <button
+              {/* <button
                 type="button"
                 className="hidden lg:flex items-center gap-1 text-sm hover:opacity-70 transition"
               >
                 <Globe className="w-4 h-4" />
                 <span>عربي</span>
-              </button>
+              </button> */}
 
-              <div className="hidden lg:block h-5 w-px bg-[#4D7C0F]/40" />
+              {/* <div className="hidden lg:block h-5 w-px bg-[#4D7C0F]/40" /> */}
 
               {/* ACCOUNT / LOGIN */}
               <a
@@ -424,15 +423,15 @@ export default function SolamoHeader() {
             whitespace-nowrap
           "
         >
-          <a href={`${STATIC_SITE_URL}/`} className="text-black hover:text-[#5f9200] transition">
-            HOME
+          <a href={`${STATIC_SITE_URL}/category/batteries/`} className="text-black hover:text-[#5f9200] transition">
+            Batteries
           </a>
 
           <a
-            href={`${STATIC_SITE_URL}/about-us`}
+            href={`${STATIC_SITE_URL}/category/inverters/`}
             className="text-gray-700 hover:text-[#5f9200] transition"
           >
-            ABOUT US
+            Inverters
           </a>
 
           {/* SHOP */}
@@ -441,25 +440,23 @@ export default function SolamoHeader() {
             onMouseEnter={() => setActiveDropdown("shop")}
           >
             <Link
-              href="/"
+              href={`${STATIC_SITE_URL}/category/solar-panels/`}
               className="relative text-gray-700 hover:text-[#5f9200] transition flex items-center gap-1"
             >
-              SHOP
-              <span className="absolute -top-2.5 -right-7 bg-red-600 text-white text-[8px] font-bold leading-none px-1.5 py-0.5 rounded-full uppercase tracking-wide">
-                New
-              </span>
+              Solar Panels
+              
             </Link>
           </div>
 
           <a
-            href={`${STATIC_SITE_URL}/contact-us`}
+            href={`${STATIC_SITE_URL}/category/power-banks/`}
             className="text-gray-700 hover:text-[#5f9200] transition"
           >
-            CONTACT US
+            Power Banks
           </a>
 
           <a
-            href={`${STATIC_SITE_URL}/free-quote`}
+            href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
             className="
               ml-auto
               text-red-600
@@ -519,7 +516,7 @@ export default function SolamoHeader() {
             <div className="p-4 sm:p-6 pb-10">
               <nav className="flex flex-col">
                 <a
-                  href={`${STATIC_SITE_URL}/`}
+                  href={`${STATIC_SITE_URL}/category/batteries/`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -531,11 +528,11 @@ export default function SolamoHeader() {
                     border-gray-100
                   "
                 >
-                  Home
+                  Batteries
                 </a>
 
                 <a
-                  href={`${STATIC_SITE_URL}/about-us`}
+                  href={`${STATIC_SITE_URL}/category/inverters/`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -547,11 +544,11 @@ export default function SolamoHeader() {
                     border-gray-100
                   "
                 >
-                  About Us
+                  Inverters
                 </a>
 
                 <a
-                  href={`${STATIC_SITE_URL}/services`}
+                  href={`${STATIC_SITE_URL}/category/solar-panels/`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -563,11 +560,11 @@ export default function SolamoHeader() {
                     border-gray-100
                   "
                 >
-                  Services
+                  Solar Panels
                 </a>
 
                 <Link
-                  href="/"
+                  href={`${STATIC_SITE_URL}/category/power-banks/`}
                   onClick={closeMobileMenu}
                   className="
                     py-3.5
@@ -579,64 +576,8 @@ export default function SolamoHeader() {
                     border-gray-100
                   "
                 >
-                  Shop
+                  Power Banks
                 </Link>
-
-                <a
-                  href={`${STATIC_SITE_URL}/wishlist`}
-                  onClick={closeMobileMenu}
-                  className="
-                    py-3.5
-                    text-base
-                    sm:text-lg
-                    font-semibold
-                    text-gray-900
-                    border-b
-                    border-gray-100
-                    flex
-                    items-center
-                    justify-between
-                  "
-                >
-                  <span>Wishlist</span>
-                  {wishlistCount > 0 && (
-                    <span className="bg-[#79B900] text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                      {wishlistCount}
-                    </span>
-                  )}
-                </a>
-
-                <a
-                  href={`${STATIC_SITE_URL}/blog`}
-                  onClick={closeMobileMenu}
-                  className="
-                    py-3.5
-                    text-base
-                    sm:text-lg
-                    font-semibold
-                    text-gray-900
-                    border-b
-                    border-gray-100
-                  "
-                >
-                  Blog
-                </a>
-
-                <a
-                  href={`${STATIC_SITE_URL}/contact-us`}
-                  onClick={closeMobileMenu}
-                  className="
-                    py-3.5
-                    text-base
-                    sm:text-lg
-                    font-semibold
-                    text-gray-900
-                    border-b
-                    border-gray-100
-                  "
-                >
-                  Contact Us
-                </a>
 
                 {/* MOBILE LOCATION */}
                 <div className="mt-5 rounded-lg bg-gray-50 border border-gray-100 p-4">
@@ -659,30 +600,9 @@ export default function SolamoHeader() {
                   </div>
                 </div>
 
-                {/* MOBILE LANGUAGE */}
-                <button
-                  type="button"
-                  className="
-                    mt-3
-                    w-full
-                    flex
-                    items-center
-                    gap-3
-                    rounded-lg
-                    bg-gray-50
-                    border
-                    border-gray-100
-                    p-4
-                    text-left
-                  "
-                >
-                  <Globe className="w-5 h-5" />
-                  <span className="text-sm font-semibold">عربي</span>
-                </button>
-
                 {/* CTA */}
                 <a
-                  href={`${STATIC_SITE_URL}/free-quote`}
+                  href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
                   onClick={closeMobileMenu}
                   className="
                     mt-5

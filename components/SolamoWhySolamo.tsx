@@ -117,7 +117,7 @@ export default function SolamoWhySolamo() {
                 </div>
               </div>
               <Link
-                href="/contact-us"
+                href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20talk%20to%20an%20expert%20at%20Solamo%20Energy%20regarding%20solar%20solutions."
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-[#111] hover:text-gray-600 transition"
               >
                 Talk to an Expert
@@ -154,69 +154,6 @@ export default function SolamoWhySolamo() {
           </div>
         </div>
 
-        {/* SERVICES */}
-        <div className="bg-white rounded-lg overflow-hidden">
-          <div className="px-4 sm:px-6 lg:px-7 pt-5 pb-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-[#84CC16] flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-black fill-black" />
-                </div>
-                <div>
-                  <h2 className="text-[20px] sm:text-[23px] font-black text-[#111] leading-none">
-                    Solar Solutions for Every Need
-                  </h2>
-                  <p className="text-[10px] sm:text-[11px] text-gray-500 mt-1">
-                    Residential, commercial, industrial and energy solutions
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/services"
-                className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-[#111] hover:text-gray-600 transition"
-              >
-                View All
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border-t border-gray-100">
-            {services.map((service) => {
-              const Icon = service.icon;
-              return (
-                <Link
-                  key={service.title}
-                  href={service.href}
-                  className="group min-h-[175px] p-4 sm:p-5 border-r border-b border-gray-100 hover:bg-[#F7FEE7] transition"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-md bg-gray-100 group-hover:bg-[#84CC16] flex items-center justify-center transition">
-                      <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#222]" />
-                    </div>
-                    <ArrowUpRight className="w-4 h-4 text-gray-300 group-hover:text-black transition" />
-                  </div>
-                  <h3 className="mt-4 text-[12px] sm:text-[13px] font-black text-[#111] leading-tight">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-[9px] sm:text-[10px] text-gray-500 leading-[1.45] line-clamp-3">
-                    {service.description}
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="sm:hidden p-4 border-t border-gray-100">
-            <Link
-              href="/services"
-              className="w-full h-[38px] bg-[#111] text-[#84CC16] rounded-md flex items-center justify-center gap-1 text-[10px] font-bold"
-            >
-              View All Services
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
 
         {/* FREE ASSESSMENT CTA */}
         <div className="bg-[#111] rounded-lg overflow-hidden">
@@ -236,7 +173,7 @@ export default function SolamoWhySolamo() {
               </div>
             </div>
             <Link
-              href="/free-quote"
+              href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
               className="shrink-0 inline-flex items-center justify-center gap-1.5 bg-[#84CC16] hover:bg-[#65A30D] text-black font-black text-[11px] sm:text-xs px-5 py-3 rounded-md transition"
             >
               Get Free Quote

@@ -9,15 +9,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   BatteryCharging,
-  Cable,
-  Package,
-  ShieldAlert,
-  ShieldCheck,
-  ShoppingBag,
   Smartphone,
   Sun,
   Zap,
-  Flame,
 } from "lucide-react";
 
 // @ts-ignore Swiper CSS is handled by the app's bundler.
@@ -28,6 +22,7 @@ import "swiper/css/pagination";
 // =============================================================
 // HERO SLIDES DATA
 // Each slide = one banner in the carousel (noon-style rotating hero)
+// The first slide holds the main SEO heading (rendered as <h1>).
 // =============================================================
 
 type HeroSlide = {
@@ -38,9 +33,59 @@ type HeroSlide = {
   secondaryCta?: { label: string; href: string };
   media: string;
   mediaType: "video" | "image";
+  compact?: boolean; // smaller heading for long titles
 };
 
+const VIDEO = "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4";
+const QUOTE_LINK =
+  "https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services.";
+
 const heroSlides: HeroSlide[] = [
+  // ---------- NEW SEO SLIDES ----------
+  {
+    badge: "Solamo.pk",
+    compact: true,
+    heading: (
+      <>
+        Buy <span className="text-[#84CC16]">Solar Panels, Inverters &amp; Batteries</span>{" "}
+        Online in Pakistan
+      </>
+    ),
+    description:
+      "Find the right solar panels, inverters, batteries, and accessories for your energy needs. Explore available products, compare specifications, and check prices in one place. Whether you are planning a home solar system or buying equipment for a business, Solamo.pk helps you shop with confidence.",
+    primaryCta: { label: "Shop Solar Products", href: "/category/solar-panels" },
+    media: VIDEO,
+    mediaType: "video",
+  },
+  {
+    badge: "About Us",
+    heading: (
+      <>
+        About <span className="text-[#84CC16]">Solamo.pk</span>
+      </>
+    ),
+    description:
+      "Solamo.pk helps customers explore solar products online. Our goal is to make it easier to compare equipment, understand product specifications, and shop with confidence.",
+    primaryCta: { label: "Explore Products", href: "/category/solar-panels" },
+    media: VIDEO,
+    mediaType: "video",
+  },
+  {
+    badge: "Shop Online",
+    heading: (
+      <>
+        Find the <span className="text-[#84CC16]">Solar Products</span> You Need
+      </>
+    ),
+    description:
+      "Explore our product categories and find the equipment that suits your requirements and budget.",
+    primaryCta: { label: "Shop Solar Panels", href: "/category/solar-panels" },
+    secondaryCta: { label: "Shop Batteries", href: "/category/batteries" },
+    media: VIDEO,
+    mediaType: "video",
+  },
+
+  // ---------- EXISTING SLIDES ----------
   {
     badge: "Karachi's #1 Partner",
     heading: (
@@ -51,9 +96,8 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Cut your electricity bills by up to 80%. Premium solar solutions for homes, businesses, farms & industries across Karachi.",
-    primaryCta: { label: "Get Free Quote", href: "https://solamoenergy.com/free-quote" },
-    secondaryCta: { label: "WhatsApp Now", href: "https://wa.me/923141349717" },
-    media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
+    primaryCta: { label: "Get Free Quote", href: QUOTE_LINK },
+    media: VIDEO,
     mediaType: "video",
   },
   {
@@ -65,9 +109,8 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Our team visits your location, evaluates your roof and power needs, and gives you a custom system recommendation, no cost, no obligation.",
-    primaryCta: { label: "Book Free Assessment", href: "https://solamoenergy.com/free-quote" },
-    secondaryCta: { label: "WhatsApp Us", href: "https://wa.me/923141349717" },
-    media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
+    primaryCta: { label: "Book Free Assessment", href: QUOTE_LINK },
+    media: VIDEO,
     mediaType: "video",
   },
   {
@@ -80,12 +123,91 @@ const heroSlides: HeroSlide[] = [
     ),
     description:
       "Dust and grime can cut solar output by up to 20%. Book professional cleaning and maintenance to protect your investment.",
-    primaryCta: { label: "Book Maintenance Visit", href: "https://solamoenergy.com/free-quote" },
-    secondaryCta: { label: "View Plans", href: "/" },
-    media: "https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4",
+    primaryCta: { label: "Book Maintenance Visit", href: QUOTE_LINK },
+    media: VIDEO,
     mediaType: "video",
   },
 ];
+
+// =============================================================
+// PRODUCT CATEGORY CARDS (shown in the "More reasons" / "In focus" blocks)
+// =============================================================
+const categoryCards = [
+  {
+    badge: "BATTERY",
+    title: "Solar Batteries",
+    description:
+      "Explore battery options for energy storage and backup power. Check capacity, compatibility, and product details.",
+    cta: "Shop Batteries",
+    href: "/category/batteries",
+    bg: "bg-[#fff0d8]",
+    icon: BatteryCharging,
+    iconColor: "text-gray-700",
+  },
+  {
+    badge: "INVERTER",
+    title: "Solar Inverters",
+    description:
+      "Find inverter options for different solar setups. Compare features and specifications before making your choice.",
+    cta: "Shop Inverters",
+    href: "/category/inverters",
+    bg: "bg-[#e8f1ff]",
+    icon: Zap,
+    iconColor: "text-[#2563eb]",
+  },
+  {
+    badge: "PANEL",
+    title: "Solar Panels",
+    description:
+      "Explore solar panels from available brands. Compare wattage, technology, specifications, and prices to find the right option.",
+    cta: "Shop Solar Panels",
+    href: "/category/solar-panels",
+    bg: "bg-[#e6f8d7]",
+    icon: Sun,
+    iconColor: "text-[#65A30D]",
+  },
+  {
+    badge: "POWER BANK",
+    title: "Solar Power Banks",
+    // NOTE: your original copy here talked about EV chargers; this is the power bank version.
+    description:
+      "Explore portable power banks for charging and backup on the go. Check capacity, output, and product details.",
+    cta: "Shop Power Banks",
+    href: "/category/power-banks",
+    bg: "bg-[#fff1d4]",
+    icon: Smartphone,
+    iconColor: "text-gray-700",
+  },
+];
+
+function CategoryCard({ card }: { card: (typeof categoryCards)[number] }) {
+  const Icon = card.icon;
+  return (
+    <Link
+      href={card.href}
+      className={`relative min-h-[235px] lg:h-[235px] rounded-lg overflow-hidden ${card.bg} group`}
+    >
+      <div className="p-3 sm:p-4 relative z-10 h-full flex flex-col">
+        <span className="w-fit bg-black text-[#84CC16] text-[7px] sm:text-[8px] font-bold px-2 py-1 rounded">
+          {card.badge}
+        </span>
+        <h3 className="mt-2 text-[14px] sm:text-[15px] font-black leading-tight">
+          {card.title}
+        </h3>
+        <p className="mt-2 text-[8px] sm:text-[9px] text-gray-600 leading-[1.5]">
+          {card.description}
+        </p>
+        <span className="mt-auto w-fit bg-[#84CC16] text-black font-bold text-[9px] sm:text-[10px] px-3 py-1.5 rounded-md inline-flex items-center gap-1 group-hover:bg-[#65A30D] transition">
+          {card.cta}
+          <ArrowUpRight className="w-3 h-3" />
+        </span>
+      </div>
+      <div className="absolute right-[-22px] bottom-[-22px] w-[95px] h-[95px] rounded-full bg-white/60 flex items-center justify-center group-hover:scale-105 transition">
+        <Icon className={`w-10 h-10 ${card.iconColor}`} strokeWidth={1.3} />
+      </div>
+    </Link>
+  );
+}
 
 export default function SolamoHero() {
   const categoryRef = useRef<HTMLDivElement>(null);
@@ -111,7 +233,6 @@ export default function SolamoHero() {
       href: "category/inverters",
       bg: "bg-[#e8f1ff]",
     },
-    
   ];
 
   const scrollCategories = (direction: "left" | "right") => {
@@ -148,7 +269,7 @@ export default function SolamoHero() {
           </div>
 
           <Link
-            href="/free-quote"
+            href={QUOTE_LINK}
             className="shrink-0 bg-[#84CC16] text-black font-bold text-[9px] sm:text-xs px-3 sm:px-5 py-1.5 rounded-md whitespace-nowrap hover:bg-[#65A30D] transition"
           >
             Get Free Quote
@@ -157,8 +278,6 @@ export default function SolamoHero() {
 
         {/* =========================================================
             2. HERO CAROUSEL + FEATURE CARD
-            Left: rotating banner slider (autoplay, pagination, arrows)
-            Right: static feature card — matches noon's split hero grid
         ========================================================= */}
         <div className="grid grid-cols-1 md:grid-cols-[7fr_3fr] gap-0 overflow-hidden rounded-lg">
           {/* LEFT: CAROUSEL */}
@@ -202,95 +321,104 @@ export default function SolamoHero() {
               pagination={{ clickable: true, el: ".hero-pagination" }}
               className="w-full"
             >
-              {heroSlides.map((slide, i) => (
-                <SwiperSlide key={i}>
-                  <div
-                    className="
-                      relative overflow-hidden bg-black
-                      min-h-[360px] sm:min-h-[380px] md:h-[300px] md:min-h-0
-                    "
-                  >
-                    {slide.mediaType === "video" ? (
-                      <video
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        className="absolute inset-0 w-full h-full object-cover"
-                        src={slide.media}
-                      />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={slide.media}
-                        alt=""
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                    )}
+              {heroSlides.map((slide, i) => {
+                // Only the first slide is the page's <h1>; others are <h2>
+                const Heading = i === 0 ? "h1" : "h2";
+                return (
+                  <SwiperSlide key={i}>
+                    <div
+                      className="
+                        relative overflow-hidden bg-black
+                        min-h-[360px] sm:min-h-[380px] md:h-[300px] md:min-h-0
+                      "
+                    >
+                      {slide.mediaType === "video" ? (
+                        <video
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          className="absolute inset-0 w-full h-full object-cover"
+                          src={slide.media}
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={slide.media}
+                          alt=""
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      )}
 
-                    <div className="absolute inset-0 bg-black/40" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-black/40" />
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
 
-                    <div className="relative z-10 h-full flex flex-col justify-center px-5 sm:px-8 lg:px-10 xl:px-12 py-8">
-                      <span
-                        className="
-                          w-fit inline-flex items-center gap-1.5 bg-[#84CC16] text-black
-                          font-bold text-[8px] sm:text-[10px] px-2.5 sm:px-3 py-1.5
-                          rounded-full mb-3
-                        "
-                      >
-                        <Zap className="w-3 h-3 fill-black shrink-0" />
-                        {slide.badge}
-                      </span>
-
-                      <h1
-                        className="
-                          text-white font-black text-[28px] leading-[1.04]
-                          sm:text-[34px] md:text-[32px] lg:text-[40px] xl:text-[44px]
-                          max-w-[700px]
-                        "
-                      >
-                        {slide.heading}
-                      </h1>
-
-                      <p className="text-gray-100 text-[10px] sm:text-xs lg:text-sm mt-3 max-w-[580px] leading-5">
-                        {slide.description}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2 mt-4">
-                        <Link
-                          href={slide.primaryCta.href}
+                      <div className="relative z-10 h-full flex flex-col justify-center px-5 sm:px-8 lg:px-10 xl:px-12 py-8 md:py-5">
+                        <span
                           className="
-                            min-h-[38px] bg-[#84CC16] text-black font-bold text-[10px] sm:text-xs
-                            px-3.5 sm:px-4 py-2.5 rounded-md flex items-center justify-center gap-1
-                            hover:bg-[#65A30D] transition
+                            w-fit inline-flex items-center gap-1.5 bg-[#84CC16] text-black
+                            font-bold text-[8px] sm:text-[10px] px-2.5 sm:px-3 py-1.5
+                            rounded-full mb-3
                           "
                         >
-                          {slide.primaryCta.label}
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </Link>
+                          <Zap className="w-3 h-3 fill-black shrink-0" />
+                          {slide.badge}
+                        </span>
 
-                        {slide.secondaryCta && (
-                          <a
-                            href={slide.secondaryCta.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <Heading
+                          className={`
+                            text-white font-black leading-[1.04] max-w-[700px]
+                            ${
+                              slide.compact
+                                ? "text-[24px] sm:text-[30px] md:text-[26px] lg:text-[32px] xl:text-[36px]"
+                                : "text-[28px] sm:text-[34px] md:text-[32px] lg:text-[40px] xl:text-[44px]"
+                            }
+                          `}
+                        >
+                          {slide.heading}
+                        </Heading>
+
+                        <p
+                          className={`text-gray-100 text-[10px] sm:text-xs lg:text-sm mt-3 leading-5 ${
+                            slide.compact ? "max-w-[700px]" : "max-w-[580px]"
+                          }`}
+                        >
+                          {slide.description}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-2 mt-4">
+                          <Link
+                            href={slide.primaryCta.href}
                             className="
-                              min-h-[38px] bg-white/15 border border-white/40 backdrop-blur-sm
-                              text-white font-bold text-[10px] sm:text-xs px-3.5 sm:px-4 py-2.5
-                              rounded-md flex items-center justify-center hover:bg-white/25 transition
+                              min-h-[38px] bg-[#84CC16] text-black font-bold text-[10px] sm:text-xs
+                              px-3.5 sm:px-4 py-2.5 rounded-md flex items-center justify-center gap-1
+                              hover:bg-[#65A30D] transition
                             "
                           >
-                            {slide.secondaryCta.label}
-                          </a>
-                        )}
+                            {slide.primaryCta.label}
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </Link>
+
+                          {slide.secondaryCta && (
+                            <Link
+                              href={slide.secondaryCta.href}
+                              className="
+                                min-h-[38px] bg-white/15 border border-white/40 backdrop-blur-sm
+                                text-white font-bold text-[10px] sm:text-xs px-3.5 sm:px-4 py-2.5
+                                rounded-md flex items-center justify-center hover:bg-white/25 transition
+                              "
+                            >
+                              {slide.secondaryCta.label}
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </SwiperSlide>
-              ))}
+                  </SwiperSlide>
+                );
+              })}
             </Swiper>
 
             <div className="hero-pagination absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex gap-1.5" />
@@ -340,14 +468,14 @@ export default function SolamoHero() {
                 </div>
 
                 <Link
-                  href="/"
+                  href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20book%20a%20Free%20Site%20Assessment%20for%20my%20home%20or%20business%20with%20Solamo%20Energy."
                   className="
                     w-full min-h-[40px] bg-black text-[#84CC16] rounded-md
                     flex items-center justify-center gap-1 font-bold text-[10px] sm:text-xs
                     hover:bg-gray-900 transition
                   "
                 >
-                  Explore Shop
+                  Free Site Assessment
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -422,70 +550,24 @@ export default function SolamoHero() {
         </div>
 
         {/* =========================================================
-            4. CONTENT MODULES
+            4. CONTENT MODULES (same 3-column layout as before)
+            Left: 2 category cards | Center: video | Right: 2 category cards
         ========================================================= */}
         <div className="hidden md:grid mt-4 grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* MORE REASONS */}
+          {/* LEFT */}
           <div>
             <h2 className="text-[19px] sm:text-[21px] lg:text-[22px] font-bold text-[#111] mb-3 px-1">
               More reasons to go solar
             </h2>
 
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <Link
-                href="/category/solar-panels"
-                className="relative min-h-[175px] sm:min-h-[185px] rounded-lg overflow-hidden bg-[#e6f8d7] group"
-              >
-                <div className="p-3 sm:p-4 relative z-10">
-                  <span className="inline-block bg-[#ef4444] text-white text-[7px] sm:text-[8px] font-bold px-2 py-1 rounded">
-                    SAVE MORE
-                  </span>
-                  <h3 className="mt-2 text-[14px] sm:text-[15px] font-black leading-tight">
-                    Solar
-                    <br />
-                    Panels
-                  </h3>
-                  <p className="mt-2 text-[8px] sm:text-[9px] text-gray-600 max-w-[100px]">
-                    Premium panels for efficient energy generation.
-                  </p>
-                </div>
-                <div className="absolute right-[-20px] bottom-[-20px] w-[115px] h-[115px] sm:w-[125px] sm:h-[125px] rounded-full bg-white/60 flex items-center justify-center group-hover:scale-105 transition">
-                  <Sun
-                    className="w-14 h-14 sm:w-16 sm:h-16 text-[#65A30D]"
-                    strokeWidth={1.3}
-                  />
-                </div>
-              </Link>
-
-              <Link
-                href="/category/batteries"
-                className="relative min-h-[175px] sm:min-h-[185px] rounded-lg overflow-hidden bg-[#fff0d8] group"
-              >
-                <div className="p-3 sm:p-4 relative z-10">
-                  <span className="inline-block bg-black text-[#84CC16] text-[7px] sm:text-[8px] font-bold px-2 py-1 rounded">
-                    POPULAR
-                  </span>
-                  <h3 className="mt-2 text-[14px] sm:text-[15px] font-black leading-tight">
-                    Inverters &
-                    <br />
-                    Batteries
-                  </h3>
-                  <p className="mt-2 text-[8px] sm:text-[9px] text-gray-600 max-w-[105px]">
-                    Reliable backup and hybrid energy solutions.
-                  </p>
-                </div>
-                <div className="absolute right-[-20px] bottom-[-20px] w-[115px] h-[115px] sm:w-[125px] sm:h-[125px] rounded-full bg-white/60 flex items-center justify-center group-hover:scale-105 transition">
-                  <BatteryCharging
-                    className="w-14 h-14 sm:w-16 sm:h-16 text-gray-700"
-                    strokeWidth={1.3}
-                  />
-                </div>
-              </Link>
+              <CategoryCard card={categoryCards[0]} />
+              <CategoryCard card={categoryCards[1]} />
             </div>
           </div>
 
           {/* CENTER FEATURE */}
-          <div className="relative min-h-[200px] sm:min-h-[220px] lg:h-[185px] lg:min-h-0 lg:mt-[39px] rounded-lg overflow-hidden bg-black">
+          <div className="relative min-h-[200px] sm:min-h-[220px] lg:h-[235px] lg:min-h-0 lg:mt-[39px] rounded-lg overflow-hidden bg-black">
             <video
               autoPlay
               muted
@@ -493,7 +575,7 @@ export default function SolamoHero() {
               playsInline
               preload="metadata"
               className="absolute inset-0 w-full h-full object-cover"
-              src="https://solamoenergy.com/wp-content/uploads/2026/05/Karachi-1.mp4"
+              src={VIDEO}
             />
             <div className="absolute inset-0 bg-black/45" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
@@ -508,7 +590,7 @@ export default function SolamoHero() {
                 with solar.
               </h2>
               <Link
-                href="https://solamoenergy.com/free-quote"
+                href={QUOTE_LINK}
                 className="w-fit mt-3 bg-[#84CC16] text-black font-bold text-[10px] px-4 py-2 rounded-md flex items-center gap-1 hover:bg-[#65A30D] transition"
               >
                 Get Free Quote
@@ -517,43 +599,15 @@ export default function SolamoHero() {
             </div>
           </div>
 
-          {/* IN FOCUS */}
+          {/* RIGHT */}
           <div>
             <h2 className="text-[19px] sm:text-[21px] lg:text-[22px] font-bold text-[#111] mb-3 px-1">
               In focus
             </h2>
 
-            <div className="relative min-h-[200px] sm:min-h-[220px] lg:h-[185px] rounded-lg overflow-hidden bg-[#F7FEE7]">
-              <div className="absolute right-[-20px] top-[-25px] w-[150px] h-[150px] rounded-full bg-[#84CC16]/35" />
-
-              <div className="relative z-10 p-5">
-                <span className="inline-block bg-black text-[#84CC16] text-[8px] font-bold px-2.5 py-1 rounded">
-                  SOLAMO ENERGY
-                </span>
-                <h3 className="mt-3 text-[22px] sm:text-[23px] font-black leading-[1.02]">
-                  Complete
-                  <br />
-                  energy
-                  <br />
-                  solutions.
-                </h3>
-                <p className="mt-2 text-[9px] text-gray-600 max-w-[220px]">
-                  Solar panels, inverters and batteries for homes and
-                  businesses.
-                </p>
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-1 mt-3 bg-black text-[#84CC16] font-bold text-[10px] px-4 py-2 rounded-md hover:bg-gray-900 transition"
-                >
-                  Shop Now
-                  <ArrowUpRight className="w-3 h-3" />
-                </Link>
-              </div>
-
-              <ShieldCheck
-                className="absolute right-5 bottom-4 w-20 h-20 sm:w-24 sm:h-24 text-black/10"
-                strokeWidth={1}
-              />
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+              <CategoryCard card={categoryCards[2]} />
+              <CategoryCard card={categoryCards[3]} />
             </div>
           </div>
         </div>

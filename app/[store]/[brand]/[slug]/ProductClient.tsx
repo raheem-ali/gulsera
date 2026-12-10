@@ -475,7 +475,7 @@ export default function ProductDetailPage() {
     "solar panel": "/solar-panels",
     "solar panels": "/solar-panels",
   };
-  const categoryHref = categoryRouteMap[categoryName.toLowerCase()] || "/shop";
+  const categoryHref = categoryRouteMap[categoryName.toLowerCase()] || "/";
 
   const brandHref = `/brand/${params.brand}`;
   const sellerImage = absUrl(product.tenant_profile_image || product.tenant_logo);
@@ -603,7 +603,7 @@ export default function ProductDetailPage() {
 
                 {/* Explore other products in category */}
                 <a
-                  href={categoryHref}
+                  href="/"
                   className="mt-3 flex min-h-[40px] items-center justify-between rounded-[6px] bg-[#f2f9e6] px-3 py-2 text-[14px] font-normal text-[#1f2937] transition-colors hover:bg-[#e8f3d2]"
                 >
                   <div className="flex min-w-0 items-center gap-2">
@@ -759,7 +759,7 @@ export default function ProductDetailPage() {
 
                   <div className="p-4">
                     <a
-                      href="/free-quote"
+                      href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
                       className="flex h-[44px] w-full items-center justify-center rounded-[6px] bg-[#79B900] text-[14px] font-bold uppercase text-white transition-colors hover:bg-[#5f9200]"
                     >
                       Get Free Quote

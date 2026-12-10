@@ -43,7 +43,7 @@ export default function SolamoCtaBanner() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-7">
               <Link
-                href="/free-quote"
+                href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20consultation%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
                 className="
                   group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-md
                   border border-white/50 bg-white/10 backdrop-blur-sm text-white font-bold text-sm

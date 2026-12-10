@@ -41,7 +41,7 @@ export default function SolamoInstallationReminder({
 
         <div className="flex flex-col w-full gap-2.5">
           <Link
-            href="/free-quote"
+            href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
             className="w-full inline-flex items-center justify-center gap-2 bg-[#84CC16] hover:bg-[#65A30D] text-black font-bold px-4 py-2.5 rounded-xl transition shadow-sm text-sm"
           >
             <FileText className="w-4 h-4" />
@@ -83,7 +83,7 @@ export default function SolamoInstallationReminder({
 
         <div className="flex flex-wrap items-center gap-3 shrink-0 w-full lg:w-auto justify-end">
           <Link
-            href="/free-quote"
+            href="https://wa.me/923141349717?text=Hello%2C%20I%20would%20like%20to%20get%20a%20free%20quote%20for%20Solamo%20Energy%20solar%20systems%20and%20installation%20services."
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#84CC16] hover:bg-[#65A30D] text-black font-bold px-6 py-3 rounded-xl transition shadow-sm text-sm"
           >
             <FileText className="w-4 h-4" />

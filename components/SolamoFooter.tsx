@@ -4,31 +4,18 @@ import Image from "next/image";
 import { Info, Mail, Phone, MapPin } from "lucide-react";
 
 const solarPanelLinks = [
-  { name: "Monocrystalline", href: "/shop/monocrystalline" },
-  { name: "Bifacial Panels", href: "/shop/bifacial" },
+  { name: "Batteries", href: "/category/batteries" },
+  { name: "Inverters", href: "/category/inverters" },
+  { name: "Solar Panels", href: "/category/solar-panels" },
+  { name: "Power Banks", href: "/category/power-banks" },
 ];
 
 const inverterBatteryLinks = [
-  { name: "Hybrid Inverters", href: "/shop/hybrid-inverters" },
-  { name: "Lithium Batteries", href: "/shop/lithium-batteries" },
-  { name: "Tubular Batteries", href: "/shop/tubular-batteries" },
+  { name: "Wishlist", href: "/wishlist" },
+  { name: "Login/Sign Up", href: "https://seller.solamo.pk" },
 ];
 
-const accessoryLinks = [
-  { name: "DC Cables & Connectors", href: "/shop/cables" },
-  { name: "Mounting Structures", href: "/shop/structures" },
-];
 
-const serviceLinks = [
-  { name: "Hybrid Solar Systems", href: "/services/hybrid" },
-  { name: "On-Grid Systems", href: "/services/on-grid" },
-  { name: "Off-Grid Systems", href: "/services/off-grid" },
-  { name: "Commercial Rooftop", href: "/services/commercial" },
-  { name: "Agricultural Tube Wells", href: "/services/agricultural" },
-  { name: "Net Metering Support", href: "/services/net-metering" },
-  { name: "System Inspection", href: "/services/inspection" },
-  { name: "Panel Cleaning", href: "/services/cleaning" },
-];
 
 const topBrandLinks = [
   { name: "Jinko Solar", href: "/brand/jinko-solar/" },
@@ -42,10 +29,10 @@ const topBrandLinks = [
 ];
 
 const companyLinks = [
+  { name: "Home", href: "/home" },
   { name: "About Us", href: "/about-us" },
-  { name: "Blog", href: "/blog" },
   { name: "Contact Us", href: "/contact-us" },
-  { name: "Free Quote", href: "/free-quote" },
+  { name: "Become a Seller", href: "/become-a-seller" },
 ];
 
 function FooterColumn({
@@ -127,15 +114,18 @@ export default function SolamoFooter() {
       </div>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-8">
-          <FooterColumn title="Solar Panels" links={solarPanelLinks} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-8">
+
+          <FooterColumn title="Categories" links={solarPanelLinks} />
           <FooterColumn
-            title="Inverters & Batteries"
+            title="Quick Links"
             links={inverterBatteryLinks}
           />
-          <FooterColumn title="Accessories" links={accessoryLinks} />
-          <FooterColumn title="Services" links={serviceLinks} />
+          {/* <FooterColumn title="Accessories" links={accessoryLinks} /> */}
+          {/* <FooterColumn title="Services" links={serviceLinks} /> */}
+
           <FooterColumn title="Top Brands" links={topBrandLinks} />
+
           <FooterColumn title="Company" links={companyLinks} />
         </div>
 
@@ -159,14 +149,8 @@ export default function SolamoFooter() {
               className="h-8 w-auto object-contain"
             />
             <p className="text-xs text-gray-500">
-              © 2026 Solamo Energy. All Rights Reserved. |{" "}
-              <Link href="/privacy-policy" className="hover:underline">
-                Privacy Policy
-              </Link>{" "}
-              |{" "}
-              <Link href="/terms-of-service" className="hover:underline">
-                Terms of Service
-              </Link>
+              © 2026 Solamo Energy. All Rights Reserved.
+              
             </p>
           </div>
 
