@@ -9,4 +9,7 @@ dist/
 build/
 .dart_tool/
 *.log
+*.zip
+old/
 "@ | Out-File -FilePath .gitignore -Encoding utf8
+
