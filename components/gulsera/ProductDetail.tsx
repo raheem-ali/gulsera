@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, Mail, Ruler, RotateCcw, Truck, X } from "lucide-react";
 import { categoryBySlug, money, products, sellerBySlug, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
+import { FREE_DELIVERY_FROM } from "@/lib/gulsera/orders";
 import { BagButton, Page } from "./Shell";
 import { Button, ProductCard, SaveButton } from "./ui";
 
@@ -121,7 +122,7 @@ export default function ProductDetail({ p }: { p: Product }) {
           )}
 
           <div className="mt-6 space-y-3 rounded-xl border border-gs-border p-4 text-[13px] text-gs-muted">
-            <p className="flex gap-3"><Truck className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Delivery in 2–4 working days. Free delivery on orders over AED 200.</p>
+            <p className="flex gap-3"><Truck className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Delivery in 2–4 working days. Free delivery on orders over {money(FREE_DELIVERY_FROM)}.</p>
             <p className="flex gap-3"><RotateCcw className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Returns within 7 days if unworn with tags.</p>
             <p className="flex gap-3"><Mail className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Sold by {seller.name}. Your order goes to the shop by email.</p>
           </div>

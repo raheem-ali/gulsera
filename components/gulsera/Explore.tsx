@@ -15,9 +15,9 @@ const SORTS = [
 ];
 const SIZES = ["XS", "S", "M", "L", "XL"];
 const PRICES = [
-  { v: "0-100", l: "Under AED 100" },
-  { v: "100-150", l: "AED 100 – 150" },
-  { v: "150-9999", l: "AED 150 and up" },
+  { v: "0-5000", l: "Under PKR 5,000" },
+  { v: "5000-7500", l: "PKR 5,000 – 7,500" },
+  { v: "7500-999999", l: "PKR 7,500 and up" },
 ];
 
 export default function Explore() {

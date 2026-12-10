@@ -107,7 +107,7 @@ export function Checkout() {
   const { ready, user, address, saveAddress, addOrder, clearBag } = useShop();
   const lines = useLines();
   const groups = groupBySeller(lines);
-  const [a, setA] = useState<Address>(() => ({ name: "", phone: "", email: "", line1: "", area: "", city: "Dubai" }));
+  const [a, setA] = useState<Address>(() => ({ name: "", phone: "", email: "", line1: "", area: "", city: "Karachi" }));
   const [loaded, setLoaded] = useState(false);
   const [delivery, setDelivery] = useState<"standard" | "express">("standard");
   const [payment, setPayment] = useState<"cod" | "card_on_delivery">("cod");
@@ -188,7 +188,7 @@ export function Checkout() {
             <h2 className="text-[16px] font-semibold">Contact &amp; delivery address</h2>
             <Field label="Full name" autoComplete="name" value={a.name} onChange={up("name")} error={errors.name} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Phone" type="tel" autoComplete="tel" value={a.phone} onChange={up("phone")} error={errors.phone} placeholder="+971 5x xxx xxxx" />
+              <Field label="Phone" type="tel" autoComplete="tel" value={a.phone} onChange={up("phone")} error={errors.phone} placeholder="03xx xxxxxxx" />
               <Field label="Email" type="email" autoComplete="email" value={a.email} onChange={up("email")} error={errors.email} />
             </div>
             <Field label="Building / street" autoComplete="address-line1" value={a.line1} onChange={up("line1")} error={errors.line1} />

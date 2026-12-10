@@ -52,6 +52,24 @@ function Hero() {
   );
 }
 
+function ShopByBrands() {
+  return (
+    <section className="mt-7">
+      <SectionHeader title="Shop by Brands" href="/brand" />
+      <div className="no-scrollbar flex gap-4 overflow-x-auto px-4">
+        {sellers.map((s) => (
+          <Link key={s.slug} href={`/brand/${s.slug}`} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center md:w-24">
+            <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-gs-border bg-gs-blush font-serif text-[28px] text-gs-burgundy md:h-20 md:w-20">
+              {s.name[0]}
+            </span>
+            <span className="line-clamp-2 text-[12px] leading-tight text-gs-ink">{s.name}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function CategoryRail() {
   return (
     <section className="mt-7">
@@ -203,6 +221,7 @@ export default function Home() {
   return (
     <Page>
       <Hero />
+      <ShopByBrands />
       <CategoryRail />
       <CampaignTiles />
       <NewArrivals />

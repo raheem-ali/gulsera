@@ -24,8 +24,8 @@ import type { Order, OrderLine } from "./shop";
 
 export const ORDERS_LIVE = process.env.NEXT_PUBLIC_ORDERS_LIVE === "true";
 
-export const DELIVERY_FEES = { standard: 15, express: 30 } as const;
-export const FREE_DELIVERY_FROM = 200;
+export const DELIVERY_FEES = { standard: 250, express: 500 } as const;
+export const FREE_DELIVERY_FROM = 10000;
 
 export function groupBySeller(lines: OrderLine[]) {
   const map = new Map<string, OrderLine[]>();
