@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronRight, Heart, LogOut, MapPin, Mail, Package, Search, Settings, Store } from "lucide-react";
 import { money, products, sellerBySlug, sellers, type Seller } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
+import { CITIES } from "@/lib/gulsera/delivery";
 import { Page } from "./Shell";
 import { Button, EmptyState, Field, ProductCard } from "./ui";
 
@@ -71,12 +72,40 @@ export function BrandProfile({ slug }: { slug: string }) {
             <p className="mt-1 text-[14px] text-gs-muted">{s.about}</p>
           </div>
         </div>
+        <DeliveryTable slug={s.slug} />
         <h2 className="mt-6 text-[18px] font-semibold text-gs-burgundy">Products ({list.length})</h2>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       </div>
     </Page>
+  );
+}
+
+function DeliveryTable({ slug }: { slug: string }) {
+  const { deliveryOf } = useShop();
+  const d = deliveryOf(slug);
+  if (!d) return null;
+  const rows = CITIES.map((c) => [c, Object.prototype.hasOwnProperty.call(d.rates, c) ? d.rates[c] : d.otherCities] as const);
+  const show = (v: number | null | undefined) => (v === null || v === undefined ? "No delivery" : v === 0 ? "Free" : money(v));
+  return (
+    <details className="mt-4 rounded-xl border border-gs-border">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 text-[14px] font-semibold">Delivery charges by city · {d.days}</summary>
+      <div className="border-t border-gs-border px-4 py-3">
+        <table className="w-full text-[13px]">
+          <tbody>
+            {rows.map(([c, v]) => (
+              <tr key={c} className="border-b border-gs-border last:border-0">
+                <td className="py-1.5 text-gs-muted">{c}</td>
+                <td className={`py-1.5 text-right ${v === null || v === undefined ? "text-gs-muted" : "font-semibold"}`}>{show(v)}</td>
+              </tr>
+            ))}
+            <tr><td className="py-1.5 text-gs-muted">Other cities</td><td className="py-1.5 text-right font-semibold">{show(d.otherCities)}</td></tr>
+          </tbody>
+        </table>
+        {d.freeFrom ? <p className="mt-2 text-[12px] text-gs-muted">Free delivery on orders over {money(d.freeFrom)} from this shop.</p> : null}
+      </div>
+    </details>
   );
 }
 
@@ -208,7 +237,10 @@ function SellerCard() {
     <section id="seller" className="mt-6 scroll-mt-4 rounded-2xl bg-gs-ivory p-5">
       <p className="flex items-center gap-2 font-serif text-[22px] text-gs-burgundy"><Store className="h-5 w-5" /> Sell on Gulsera</p>
       <p className="mt-1 text-[13px] text-gs-muted">Open your shop, list your products, and receive every order by email.</p>
-      <Button href="mailto:sellers@gulsera.example?subject=I%20want%20to%20sell%20on%20Gulsera" variant="outline" className="mt-3">Become a seller</Button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button href="mailto:sellers@gulsera.example?subject=I%20want%20to%20sell%20on%20Gulsera" variant="outline">Become a seller</Button>
+        <Button href="/seller/delivery" variant="outline">Seller: delivery charges</Button>
+      </div>
     </section>
   );
 }

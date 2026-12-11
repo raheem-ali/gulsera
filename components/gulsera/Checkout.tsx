@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Lock, Mail, Minus, Plus, Trash2 } from "lucide-react";
+import { Lock, Mail, MapPin, Minus, Plus, Trash2, Truck } from "lucide-react";
 import { money, sellerBySlug } from "@/lib/gulsera/data";
 import { productById, useShop, type Address, type OrderLine } from "@/lib/gulsera/shop";
-import { DELIVERY_FEES, FREE_DELIVERY_FROM, ORDERS_LIVE, OrderError, groupBySeller, placeOrder } from "@/lib/gulsera/orders";
+import { ORDERS_LIVE, OrderError, groupBySeller, placeOrder } from "@/lib/gulsera/orders";
+import { CITIES, OTHER_CITY, quote, type DeliveryQuote } from "@/lib/gulsera/delivery";
 import { Page } from "./Shell";
 import { Button, EmptyState, Field } from "./ui";
 
@@ -22,13 +23,52 @@ function useLines(): OrderLine[] {
   );
 }
 
-const fee = (subtotal: number, d: "standard" | "express") => (d === "standard" && subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEES[d]);
+type Group = ReturnType<typeof groupBySeller>[number];
+
+/** Each shop's own delivery charge for the chosen city. */
+function useDelivery(groups: Group[]) {
+  const { city, deliveryOf } = useShop();
+  const rows = groups.map((g) => {
+    const d = deliveryOf(g.seller.slug);
+    const q: DeliveryQuote = d ? quote(d, city, g.subtotal) : { available: false };
+    return { g, q, freeFrom: d?.freeFrom ?? null };
+  });
+  const total = rows.reduce((s, r) => s + (r.q.available ? r.q.fee : 0), 0);
+  const blocked = rows.filter((r) => !r.q.available);
+  return { city, rows, total, blocked };
+}
+
+function CityPicker({ label = "Deliver to" }: { label?: string }) {
+  const { city, setCity } = useShop();
+  return (
+    <label className="flex items-center gap-2 text-[13px]">
+      <MapPin className="h-4 w-4 text-gs-burgundy" />
+      <span className="text-gs-muted">{label}</span>
+      <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Delivery city" className="min-h-10 flex-1 rounded-lg border border-gs-border bg-white px-2 font-semibold outline-none focus:border-gs-burgundy">
+        {[...CITIES, OTHER_CITY].map((c) => <option key={c}>{c}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** One line per shop: its charge for the city, or that it does not deliver there. */
+function DeliveryLine({ q, name, city, freeFrom, subtotal }: { q: DeliveryQuote; name: string; city: string; freeFrom: number | null; subtotal: number }) {
+  if (!q.available)
+    return <p className="flex gap-2 text-[12px] text-red-700"><Truck className="h-4 w-4 shrink-0" /> {name} does not deliver to {city === OTHER_CITY ? "other cities" : city}. Choose another city or remove these items.</p>;
+  return (
+    <p className="flex flex-wrap gap-x-2 text-[12px] text-gs-muted">
+      <Truck className="h-4 w-4 shrink-0 text-gs-burgundy" />
+      <span>Delivery to {city === OTHER_CITY ? "your city" : city}: <b className="text-gs-ink">{q.fee === 0 ? "Free" : money(q.fee)}</b> · {q.days}</span>
+      {!q.free && freeFrom && subtotal < freeFrom && <span>(free over {money(freeFrom)} from this shop)</span>}
+    </p>
+  );
+}
 
 function Totals({ subtotal, delivery }: { subtotal: number; delivery: number }) {
   return (
     <dl className="space-y-2 text-[14px]">
       <div className="flex justify-between"><dt className="text-gs-muted">Subtotal</dt><dd>{money(subtotal)}</dd></div>
-      <div className="flex justify-between"><dt className="text-gs-muted">Delivery</dt><dd>{delivery === 0 ? "Free" : money(delivery)}</dd></div>
+      <div className="flex justify-between"><dt className="text-gs-muted">Delivery (set by each shop)</dt><dd>{delivery === 0 ? "Free" : money(delivery)}</dd></div>
       <div className="flex justify-between border-t border-gs-border pt-2 text-[16px] font-bold"><dt>Total</dt><dd className="text-gs-burgundy">{money(subtotal + delivery)}</dd></div>
     </dl>
   );
@@ -40,6 +80,7 @@ export function Bag() {
   const lines = useLines();
   const groups = groupBySeller(lines);
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const del = useDelivery(groups);
 
   if (!ready) return <Page search={false}><div className="h-64" /></Page>;
   if (lines.length === 0)
@@ -83,14 +124,21 @@ export function Bag() {
                   );
                 })}
               </ul>
+              {(() => {
+                const r = del.rows.find((x) => x.g.seller.slug === g.seller.slug)!;
+                return <div className="border-t border-gs-border bg-gs-ivory/60 px-4 py-2.5"><DeliveryLine q={r.q} name={g.seller.name} city={del.city} freeFrom={r.freeFrom} subtotal={g.subtotal} /></div>;
+              })()}
             </section>
           ))}
         </div>
         <aside className="mt-6 md:mt-12">
           <div className="rounded-xl bg-gs-ivory p-4">
-            <Totals subtotal={subtotal} delivery={fee(subtotal, "standard")} />
-            {subtotal < FREE_DELIVERY_FROM && <p className="mt-2 text-[12px] text-gs-muted">Add {money(FREE_DELIVERY_FROM - subtotal)} more for free delivery.</p>}
-            <Button href="/checkout" className="mt-4 w-full">Checkout</Button>
+            <div className="mb-4"><CityPicker /></div>
+            <Totals subtotal={subtotal} delivery={del.total} />
+            {del.blocked.length > 0 ? (
+              <p className="mt-3 text-[12px] text-red-700">Some shops do not deliver to {del.city}. Change the city or remove their items to continue.</p>
+            ) : null}
+            {del.blocked.length > 0 ? <Button disabled className="mt-4 w-full">Checkout</Button> : <Button href="/checkout" className="mt-4 w-full">Checkout</Button>}
           </div>
         </aside>
       </div>
@@ -104,12 +152,12 @@ const phoneRe = /^\+?[0-9\s-]{9,16}$/;
 
 export function Checkout() {
   const router = useRouter();
-  const { ready, user, address, saveAddress, addOrder, clearBag } = useShop();
+  const { ready, user, address, saveAddress, addOrder, clearBag, city, setCity } = useShop();
   const lines = useLines();
   const groups = groupBySeller(lines);
   const [a, setA] = useState<Address>(() => ({ name: "", phone: "", email: "", line1: "", area: "", city: "Karachi" }));
   const [loaded, setLoaded] = useState(false);
-  const [delivery, setDelivery] = useState<"standard" | "express">("standard");
+  const del = useDelivery(groups);
   const [payment, setPayment] = useState<"cod" | "card_on_delivery">("cod");
   const [notes, setNotes] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -120,10 +168,13 @@ export function Checkout() {
   if (ready && !loaded) {
     setLoaded(true);
     setA((x) => ({ ...x, ...(address ?? {}), name: address?.name || user?.name || "", email: address?.email || user?.email || "", phone: address?.phone || user?.phone || "" }));
+    // Saved address city wins only if it is one of our cities; otherwise keep the bag's choice.
+    if (address?.city && CITIES.includes(address.city) && address.city !== city) setCity(address.city);
   }
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
-  const deliveryFee = fee(subtotal, delivery);
+  const deliveryFee = del.total;
+  const otherCity = city === OTHER_CITY;
 
   if (ready && lines.length === 0)
     return (
@@ -144,7 +195,8 @@ export function Checkout() {
     if (!phoneRe.test(a.phone.trim())) er.phone = "Enter a valid phone number.";
     if (!emailRe.test(a.email.trim())) er.email = "Enter a valid email. Your order confirmation is sent here.";
     if (a.line1.trim().length < 4) er.line1 = "Enter your building / street.";
-    if (!a.city.trim()) er.city = "Enter your city.";
+    if (otherCity && a.city.trim().length < 2) er.city = "Enter your city.";
+    if (del.blocked.length) er.city = `${del.blocked.map((b) => b.g.seller.name).join(", ")} ${del.blocked.length > 1 ? "do" : "does"} not deliver to ${otherCity ? "other cities" : city}.`;
     setErrors(er);
     if (Object.keys(er).length) {
       setFormError("Please check the highlighted fields.");
@@ -153,8 +205,9 @@ export function Checkout() {
     setBusy(true);
     setFormError("");
     try {
-      const clean = Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.trim()])) as Address;
-      const order = await placeOrder({ lines, address: clean, delivery, payment, notes: notes.trim(), subtotal, deliveryFee, total: subtotal + deliveryFee });
+      const clean = { ...(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.trim()])) as Address), city: otherCity ? a.city.trim() : city };
+      const deliveryBySeller = del.rows.map((r) => ({ seller: r.g.seller.slug, fee: r.q.available ? r.q.fee : 0 }));
+      const order = await placeOrder({ lines, address: clean, deliveryBySeller, payment, notes: notes.trim(), subtotal, deliveryFee, total: subtotal + deliveryFee });
       saveAddress(clean);
       addOrder(order);
       clearBag();
@@ -194,13 +247,25 @@ export function Checkout() {
             <Field label="Building / street" autoComplete="address-line1" value={a.line1} onChange={up("line1")} error={errors.line1} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Area (optional)" autoComplete="address-line2" value={a.area} onChange={up("area")} />
-              <Field label="City" autoComplete="address-level2" value={a.city} onChange={up("city")} error={errors.city} />
+              <div>
+                <span className="mb-1.5 block text-[13px] font-medium text-gs-ink">City</span>
+                <select value={city} onChange={(e) => { setCity(e.target.value); if (e.target.value === OTHER_CITY) setA({ ...a, city: "" }); if (errors.city) setErrors({ ...errors, city: "" }); }} aria-label="City" className={`h-12 w-full rounded-xl border bg-white px-3 text-[15px] outline-none focus:border-gs-burgundy ${errors.city ? "border-red-500" : "border-gs-border"}`}>
+                  {[...CITIES, OTHER_CITY].map((c) => <option key={c}>{c}</option>)}
+                </select>
+                {errors.city && !otherCity && <span className="mt-1 block text-[12px] text-red-600">{errors.city}</span>}
+              </div>
             </div>
+            {otherCity && <Field label="Your city" autoComplete="address-level2" value={a.city} onChange={up("city")} error={errors.city} />}
           </section>
           <section className="space-y-3">
             <h2 className="text-[16px] font-semibold">Delivery</h2>
-            <Option on={delivery === "standard"} onClick={() => setDelivery("standard")} title={`Standard · ${fee(subtotal, "standard") === 0 ? "Free" : money(DELIVERY_FEES.standard)}`} sub={`2–4 working days. Free over ${money(FREE_DELIVERY_FROM)}.`} />
-            <Option on={delivery === "express"} onClick={() => setDelivery("express")} title={`Express · ${money(DELIVERY_FEES.express)}`} sub="1–2 working days." />
+            <p className="text-[13px] text-gs-muted">Each shop sets its own delivery charge for your city.</p>
+            {del.rows.map((r) => (
+              <div key={r.g.seller.slug} className={`rounded-xl border p-4 ${r.q.available ? "border-gs-border" : "border-red-300 bg-red-50"}`}>
+                <p className="text-[14px] font-semibold">{r.g.seller.name}</p>
+                <div className="mt-1"><DeliveryLine q={r.q} name={r.g.seller.name} city={city} freeFrom={r.freeFrom} subtotal={r.g.subtotal} /></div>
+              </div>
+            ))}
           </section>
           <section className="space-y-3">
             <h2 className="text-[16px] font-semibold">Payment</h2>
@@ -229,6 +294,15 @@ export function Checkout() {
                     <p className="text-[13px] font-semibold">{money(l.price * l.qty)}</p>
                   </div>
                 ))}
+                {(() => {
+                  const r = del.rows.find((x) => x.g.seller.slug === g.seller.slug)!;
+                  return (
+                    <p className="mt-2 flex justify-between text-[12px] text-gs-muted">
+                      <span>Delivery by {g.seller.name}</span>
+                      <span>{r.q.available ? (r.q.fee === 0 ? "Free" : money(r.q.fee)) : "Not available"}</span>
+                    </p>
+                  );
+                })()}
               </div>
             ))}
             <div className="mt-3"><Totals subtotal={subtotal} delivery={deliveryFee} /></div>
@@ -237,7 +311,7 @@ export function Checkout() {
               {groups.length > 1 ? `Your order goes by email to ${groups.length} shops.` : `Your order goes by email to ${groups[0]?.seller.name ?? "the shop"}.`} You get a copy by email.
             </p>
             {formError && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700" role="alert">{formError}</p>}
-            <Button type="submit" disabled={busy || !ready} className="mt-4 w-full">
+            <Button type="submit" disabled={busy || !ready || del.blocked.length > 0} className="mt-4 w-full">
               <Lock className="h-4 w-4" /> {busy ? "Placing order…" : `Place order · ${money(subtotal + deliveryFee)}`}
             </Button>
             {!ORDERS_LIVE && <p className="mt-2 text-center text-[11px] text-gs-muted">Preview: no email is sent yet. The order is saved in this browser.</p>}
@@ -266,7 +340,9 @@ export function OrderPlaced({ id }: { id: string }) {
             <div key={g.seller.slug} className="rounded-xl border border-gs-border p-4">
               <p className="flex items-center gap-2 text-[14px] font-semibold"><Mail className="h-4 w-4 text-gs-burgundy" /> Sent to {g.seller.name} by email</p>
               <p className="mt-1 text-[13px] text-gs-muted">{g.items.map((l) => `${l.name} (${l.size}) ×${l.qty}`).join(", ")}</p>
-              <p className="mt-1 text-[12px] text-gs-muted">The shop will confirm your order and arrange delivery.</p>
+              <p className="mt-1 text-[12px] text-gs-muted">
+                Delivery to {o.address.city}: {(() => { const f = o.deliveryBySeller?.find((d) => d.seller === g.seller.slug)?.fee ?? 0; return f === 0 ? "Free" : money(f); })()}. The shop will confirm your order and arrange delivery.
+              </p>
             </div>
           ))}
         </div>

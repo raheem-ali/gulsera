@@ -5,6 +5,8 @@
 export const CURRENCY = "PKR";
 export const money = (n: number) => `${CURRENCY} ${n.toLocaleString("en-US")}`;
 
+import type { DeliverySettings } from "./delivery";
+
 const img = (f: string) => `/gulsera/${f}`;
 
 export type Category = { slug: string; name: string; image: string };
@@ -18,6 +20,8 @@ export type Seller = {
   /** Orders for this shop are emailed here by the backend. */
   orderEmail: string;
   logoText: string;
+  /** Set by the seller: charge per city. */
+  delivery: DeliverySettings;
 };
 export type Product = {
   id: string;
@@ -64,11 +68,11 @@ export const collections: Collection[] = [
 ];
 
 export const sellers: Seller[] = [
-  { slug: "noor-atelier", name: "Noor Atelier", city: "Karachi", logoText: "NOOR ATELIER", orderEmail: "orders@noor-atelier.example", about: "Hand-embroidered kurtis and festive pieces, made in small batches." },
-  { slug: "zarina-studio", name: "Zarina Studio", city: "Lahore", logoText: "ZARINA", orderEmail: "orders@zarina-studio.example", about: "Easy co-ords and everyday separates in breathable fabrics." },
-  { slug: "mehr-boutique", name: "Mehr Boutique", city: "Islamabad", logoText: "MEHR", orderEmail: "orders@mehr-boutique.example", about: "Modest wear and abayas with clean, elegant cuts." },
-  { slug: "lawn-house", name: "Lawn House", city: "Karachi", logoText: "LAWN HOUSE", orderEmail: "orders@lawn-house.example", about: "Printed lawn and summer classics, ready to wear." },
-  { slug: "rida-couture", name: "Rida Couture", city: "Faisalabad", logoText: "RIDA", orderEmail: "orders@rida-couture.example", about: "Wedding and occasion wear by an independent designer." },
+  { slug: "noor-atelier", name: "Noor Atelier", city: "Karachi", logoText: "NOOR ATELIER", orderEmail: "orders@noor-atelier.example", about: "Hand-embroidered kurtis and festive pieces, made in small batches.", delivery: { rates: { Karachi: 200, Hyderabad: 300, Lahore: 350, Islamabad: 400, Rawalpindi: 400 }, otherCities: 450, freeFrom: 10000, days: "2–4 days" } },
+  { slug: "zarina-studio", name: "Zarina Studio", city: "Lahore", logoText: "ZARINA", orderEmail: "orders@zarina-studio.example", about: "Easy co-ords and everyday separates in breathable fabrics.", delivery: { rates: { Lahore: 150, Faisalabad: 250, Sialkot: 250, Islamabad: 300, Rawalpindi: 300, Karachi: 400 }, otherCities: 400, days: "3–5 days" } },
+  { slug: "mehr-boutique", name: "Mehr Boutique", city: "Islamabad", logoText: "MEHR", orderEmail: "orders@mehr-boutique.example", about: "Modest wear and abayas with clean, elegant cuts.", delivery: { rates: { Islamabad: 150, Rawalpindi: 150, Peshawar: 300, Lahore: 300, Karachi: 450 }, otherCities: null, freeFrom: 15000, days: "2–5 days" } },
+  { slug: "lawn-house", name: "Lawn House", city: "Karachi", logoText: "LAWN HOUSE", orderEmail: "orders@lawn-house.example", about: "Printed lawn and summer classics, ready to wear.", delivery: { rates: { Karachi: 0, Hyderabad: 200 }, otherCities: 350, days: "1–3 days" } },
+  { slug: "rida-couture", name: "Rida Couture", city: "Faisalabad", logoText: "RIDA", orderEmail: "orders@rida-couture.example", about: "Wedding and occasion wear by an independent designer.", delivery: { rates: { Faisalabad: 200, Lahore: 250, Multan: 300, Karachi: 500, Quetta: null }, otherCities: 450, days: "4–6 days" } },
 ];
 
 const S = ["XS", "S", "M", "L", "XL"];

@@ -8,8 +8,10 @@
 //   POST {NEXT_PUBLIC_API_URL}/orders
 //   body: {
 //     customer: { name, phone, email, address: { line1, area, city } },
-//     delivery: "standard" | "express", payment: "cod" | "card_on_delivery", notes,
-//     sellers: [{ seller_slug, seller_email, items: [{ product_id, name, size, color, qty, unit_price }], subtotal }],
+//     payment: "cod" | "card_on_delivery", notes,
+//     sellers: [{ seller_slug, seller_email, items: [{ product_id, name, size, color, qty, unit_price }],
+//                 subtotal, delivery_fee }],   // delivery_fee = that seller's charge for customer.address.city
+
 //     subtotal, delivery_fee, total, currency
 //   }
 //   201 -> { order_id: "GS-12345" }
@@ -24,8 +26,6 @@ import type { Order, OrderLine } from "./shop";
 
 export const ORDERS_LIVE = process.env.NEXT_PUBLIC_ORDERS_LIVE === "true";
 
-export const DELIVERY_FEES = { standard: 250, express: 500 } as const;
-export const FREE_DELIVERY_FROM = 10000;
 
 export function groupBySeller(lines: OrderLine[]) {
   const map = new Map<string, OrderLine[]>();
@@ -51,7 +51,6 @@ export async function placeOrder(o: Omit<Order, "id" | "createdAt" | "status">):
       email: o.address.email,
       address: { line1: o.address.line1, area: o.address.area, city: o.address.city },
     },
-    delivery: o.delivery,
     payment: o.payment,
     notes: o.notes ?? "",
     sellers: groupBySeller(o.lines).map((g) => ({
@@ -59,6 +58,7 @@ export async function placeOrder(o: Omit<Order, "id" | "createdAt" | "status">):
       seller_email: g.seller.orderEmail,
       items: g.items.map((l) => ({ product_id: l.productId, name: l.name, size: l.size, color: l.color, qty: l.qty, unit_price: l.price })),
       subtotal: g.subtotal,
+      delivery_fee: o.deliveryBySeller.find((d) => d.seller === g.seller.slug)?.fee ?? 0,
     })),
     subtotal: o.subtotal,
     delivery_fee: o.deliveryFee,
