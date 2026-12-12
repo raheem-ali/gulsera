@@ -79,7 +79,7 @@ const S = ["XS", "S", "M", "L", "XL"];
 const day = 86_400_000;
 const T = Date.UTC(2026, 11, 10);
 
-export const products: Product[] = [
+const baseProducts: Product[] = [
   { id: "g1", slug: "embroidered-lawn-kurti", name: "Embroidered Lawn Kurti", price: 4400, compareAt: 6000, images: [img("p1.jpg"), img("cat-eastern.jpg")], category: "kurtis", occasions: ["everyday", "workwear"], collection: "lawn-classics", seller: "noor-atelier", sizes: S, colors: [{ name: "Powder Blue", hex: "#A9C3CF" }, { name: "Mint", hex: "#BFD9CF" }], stock: 12, fabric: "Lawn", description: "A light lawn kurti with tonal thread embroidery on the yoke and sleeves. Straight cut, side slits.", newArrival: true, createdAt: T },
   { id: "g2", slug: "linen-co-ord-set", name: "Linen Co-ord Set", price: 6400, images: [img("p2.jpg"), img("cat-coords.jpg")], category: "co-ords", occasions: ["everyday", "holiday"], collection: "summer-edit", seller: "zarina-studio", sizes: S, colors: [{ name: "Ivory Floral", hex: "#EFE4CF" }], stock: 7, fabric: "Linen blend", description: "Printed floral shirt with matching straight trousers. Relaxed fit, soft linen blend.", newArrival: true, createdAt: T - day },
   { id: "g3", slug: "embroidered-dress", name: "Embroidered Dress", price: 10000, compareAt: 12400, images: [img("p3.jpg"), img("camp-festive.jpg")], category: "dresses", occasions: ["festive", "wedding"], seller: "rida-couture", sizes: S.slice(1), colors: [{ name: "Burgundy", hex: "#790C36" }], stock: 4, fabric: "Chiffon with organza dupatta", description: "Burgundy chiffon dress with dense embroidery and a sheer organza dupatta.", newArrival: true, createdAt: T - 2 * day },
@@ -93,6 +93,34 @@ export const products: Product[] = [
   { id: "g11", slug: "beige-everyday-shirt", name: "Beige Everyday Shirt", price: 3400, images: [img("camp-everyday.jpg"), img("cat-coords.jpg")], category: "co-ords", occasions: ["everyday", "workwear"], seller: "zarina-studio", sizes: S, colors: [{ name: "Beige", hex: "#D9C2A3" }], stock: 20, fabric: "Cotton", description: "A simple beige shirt that goes with everything.", createdAt: T - 14 * day },
   { id: "g12", slug: "modest-everyday-abaya", name: "Modest Everyday Abaya", price: 7400, images: [img("col-modest.jpg"), img("cat-abayas.jpg")], category: "abayas", occasions: ["everyday", "holiday"], collection: "modest-wear", seller: "mehr-boutique", sizes: ["S", "M", "L", "XL"], colors: [{ name: "Black", hex: "#1C1C1C" }], stock: 10, fabric: "Crepe", description: "Lightweight crepe abaya for every day.", createdAt: T - 9 * day },
 ];
+
+
+// Extra sample listings so grids look like a real catalogue. Delete when the backend is connected.
+const VARIANTS = [
+  { pre: "Classic", mul: 0.85, off: 1.3 },
+  { pre: "Premium", mul: 1.25, off: 1.2 },
+  { pre: "Printed", mul: 0.95, off: 0 },
+];
+const extraProducts: Product[] = VARIANTS.flatMap((v, vi) =>
+  baseProducts.map((b, i) => {
+    const price = Math.round((b.price * v.mul) / 100) * 100;
+    const seller = sellers[(i + vi + 1) % sellers.length].slug;
+    return {
+      ...b,
+      id: `${b.id}-v${vi}`,
+      slug: `${v.pre.toLowerCase()}-${b.slug}`,
+      name: `${v.pre} ${b.name}`,
+      price,
+      compareAt: v.off ? Math.round((price * v.off) / 100) * 100 : undefined,
+      images: [...b.images].reverse(),
+      seller,
+      stock: (i * 7 + vi * 3) % 11 === 0 ? 0 : 5 + ((i * 5 + vi) % 20),
+      newArrival: (i + vi) % 3 === 0,
+      createdAt: b.createdAt - (vi + 1) * 86_400_000 * 2,
+    } as Product;
+  })
+);
+export const products: Product[] = [...baseProducts, ...extraProducts];
 
 export const heroSlides = [
   { kicker: "THE NEW EDIT", title: "Lawn\nCollection", copy: "Light fabrics. Effortless style.", image: img("hero-lawn.jpg"), href: "/explore?collection=lawn-classics" },

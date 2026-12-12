@@ -55,6 +55,7 @@ export default function Explore() {
       }
       return true;
     });
+    if (f.sort === "deals") l = l.filter((p) => p.compareAt).sort((a, b) => (b.compareAt! - b.price) / b.compareAt! - (a.compareAt! - a.price) / a.compareAt!);
     if (f.sort === "new") l = [...l].sort((a, b) => b.createdAt - a.createdAt);
     if (f.sort === "price-asc") l = [...l].sort((a, b) => a.price - b.price);
     if (f.sort === "price-desc") l = [...l].sort((a, b) => b.price - a.price);

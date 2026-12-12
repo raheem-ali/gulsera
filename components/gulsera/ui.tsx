@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Heart } from "lucide-react";
+import { ArrowRight, Heart, ShoppingBag, Star } from "lucide-react";
 import { money, sellerBySlug, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
 
@@ -38,27 +38,55 @@ export function SaveButton({ id, className = "" }: { id: string; className?: str
   );
 }
 
+const hash = (id: string) => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+export const ratingOf = (id: string) => ({ r: 4 + (hash(id) % 10) / 10, n: 12 + (hash(id) % 240) });
+
+export function Stars({ r, n }: { r: number; n?: number }) {
+  return (
+    <span className="flex items-center gap-1 text-[12px] text-gs-muted">
+      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+      <span className="font-medium text-gs-ink">{r.toFixed(1)}</span>
+      {n !== undefined && <span>({n})</span>}
+    </span>
+  );
+}
+
 export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean }) {
   const seller = sellerBySlug(p.seller);
+  const { addToBag } = useShop();
+  const { r, n } = ratingOf(p.id);
+  const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
   return (
-    <Link href={`/product/${p.slug}`} className={`group block ${rail ? "w-[42vw] max-w-[220px] shrink-0 md:w-[220px]" : ""}`}>
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-gs-ivory">
-        <img src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
-        <SaveButton id={p.id} className="absolute right-0 top-0" />
-        {p.stock === 0 && <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-gs-muted">Sold out</span>}
-        {p.compareAt && p.stock > 0 && (
-          <span className="absolute bottom-2 left-2 rounded-full bg-gs-burgundy px-2.5 py-1 text-[11px] font-semibold text-white">
-            -{Math.round((1 - p.price / p.compareAt) * 100)}%
-          </span>
-        )}
+    <div className={`group relative flex flex-col overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-rose hover:shadow-lg ${rail ? "w-[42vw] max-w-[200px] shrink-0 md:w-[176px]" : ""}`}>
+      <Link href={`/product/${p.slug}`} className="block">
+        <div className="relative aspect-[4/5] overflow-hidden bg-gs-ivory">
+          <img src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
+          {off > 0 && p.stock > 0 && <span className="absolute left-2 top-2 rounded bg-gs-burgundy px-1.5 py-0.5 text-[11px] font-bold text-white">-{off}%</span>}
+          {p.newArrival && <span className="absolute bottom-2 left-2 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-gs-burgundy">NEW</span>}
+          {p.stock === 0 && <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 text-center text-[11px] font-medium text-gs-muted">Sold out</span>}
+        </div>
+        <div className="space-y-1 px-2.5 pt-2">
+          <p className="line-clamp-2 min-h-[2.5rem] text-[13.5px] leading-snug text-gs-ink">{p.name}</p>
+          <p className="flex items-baseline gap-1.5">
+            <span className="text-[16px] font-bold text-gs-burgundy">{money(p.price)}</span>
+            {p.compareAt && <span className="text-[11.5px] text-gs-muted line-through">{money(p.compareAt)}</span>}
+          </p>
+          <Stars r={r} n={n} />
+          {seller && <p className="truncate text-[11.5px] text-gs-muted">Sold by <span className="font-medium text-gs-ink">{seller.name}</span> · {seller.city}</p>}
+        </div>
+      </Link>
+      <SaveButton id={p.id} className="absolute right-0 top-0 rounded-bl-xl bg-white/80" />
+      <div className="mt-auto p-2.5">
+        <button
+          type="button"
+          disabled={p.stock === 0}
+          onClick={() => addToBag({ productId: p.id, size: p.sizes[0], color: p.colors[0]?.name ?? "", qty: 1 })}
+          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-gs-burgundy text-[13px] font-semibold text-gs-burgundy transition hover:bg-gs-burgundy hover:text-white disabled:opacity-40"
+        >
+          <ShoppingBag className="h-4 w-4" /> Add to cart
+        </button>
       </div>
-      <p className="mt-2 line-clamp-1 text-[14px] text-gs-ink">{p.name}</p>
-      {!rail && seller && <p className="text-[12px] text-gs-muted">{seller.name}</p>}
-      <p className="mt-0.5 flex items-baseline gap-2">
-        <span className="text-[16px] font-bold text-gs-burgundy">{money(p.price)}</span>
-        {p.compareAt && <span className="text-[12px] text-gs-muted line-through">{money(p.compareAt)}</span>}
-      </p>
-    </Link>
+    </div>
   );
 }
 
