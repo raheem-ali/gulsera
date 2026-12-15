@@ -8,6 +8,7 @@ import type { DeliverySettings } from "./delivery";
 
 export type BagLine = { productId: string; size: string; color: string; qty: number };
 export type Address = { name: string; phone: string; email: string; line1: string; area: string; city: string };
+export type Review = { rating: number; name: string; text: string; date: string };
 export type User = { name: string; email: string; phone: string };
 export type OrderLine = BagLine & { name: string; price: number; image: string; seller: string };
 export type Order = {
@@ -49,10 +50,13 @@ type Shop = {
   /** Seller's delivery settings (with edits from the seller page). */
   deliveryOf: (sellerSlug: string) => DeliverySettings | undefined;
   saveDelivery: (sellerSlug: string, d: DeliverySettings) => void;
+  /** Reviews written in this browser, by product id (until the server stores them). */
+  reviews: Record<string, Review[]>;
+  addReview: (productId: string, r: Review) => void;
 };
 
 const Ctx = createContext<Shop | null>(null);
-const K = { bag: "gs_bag", saved: "gs_saved", user: "gs_user", address: "gs_address", orders: "gs_orders", city: "gs_city", delivery: "gs_seller_delivery" };
+const K = { bag: "gs_bag", saved: "gs_saved", user: "gs_user", address: "gs_address", orders: "gs_orders", city: "gs_city", delivery: "gs_seller_delivery", reviews: "gs_reviews" };
 
 function load<T>(k: string, fallback: T): T {
   try {
@@ -72,6 +76,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [city, setCity] = useState("Karachi");
   const [deliveryEdits, setDeliveryEdits] = useState<Record<string, DeliverySettings>>({});
+  const [reviews, setReviews] = useState<Record<string, Review[]>>({});
 
   useEffect(() => {
     setBag(load(K.bag, []));
@@ -81,6 +86,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setOrders(load(K.orders, []));
     setCity(load(K.city, "Karachi"));
     setDeliveryEdits(load(K.delivery, {}));
+    setReviews(load(K.reviews, {}));
     setReady(true);
   }, []);
 
@@ -91,6 +97,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (ready) localStorage.setItem(K.orders, JSON.stringify(orders)); }, [orders, ready]);
   useEffect(() => { if (ready) localStorage.setItem(K.city, JSON.stringify(city)); }, [city, ready]);
   useEffect(() => { if (ready) localStorage.setItem(K.delivery, JSON.stringify(deliveryEdits)); }, [deliveryEdits, ready]);
+  useEffect(() => { if (ready) localStorage.setItem(K.reviews, JSON.stringify(reviews)); }, [reviews, ready]);
 
   const addToBag = useCallback((l: BagLine) => {
     setBag((b) => {
@@ -125,8 +132,10 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       setCity,
       deliveryOf: (slug) => deliveryEdits[slug] ?? sellerBySlug(slug)?.delivery,
       saveDelivery: (slug, d) => setDeliveryEdits((e) => ({ ...e, [slug]: d })),
+      reviews,
+      addReview: (id, rv) => setReviews((all) => ({ ...all, [id]: [rv, ...(all[id] ?? [])] })),
     }),
-    [ready, bag, saved, user, address, orders, addToBag, city, deliveryEdits],
+    [ready, bag, saved, user, address, orders, addToBag, city, deliveryEdits, reviews],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
