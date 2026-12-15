@@ -498,8 +498,8 @@ export default function Home() {
       <TopBlock />
       <QuickLinks />
       <Deals />
-      <Reviews />
       <Categories />
+      <Reviews />
       <Campaigns />
       <Trending />
       <CategoryRow slug="kurtis" />
