@@ -75,7 +75,7 @@ export default function Explore() {
   const title = f.category ? label("category", f.category) : f.collection ? label("collection", f.collection) : f.occasion ? label("occasion", f.occasion) : q ? `Results for “${get("q")}”` : "Explore";
 
   const Chip = ({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) => (
-    <button type="button" onClick={onClick} aria-pressed={on} className={`min-h-10 rounded-full border px-4 text-[13px] ${on ? "border-gs-burgundy bg-gs-burgundy text-white" : "border-gs-border text-gs-ink hover:border-gs-rose"}`}>
+    <button type="button" onClick={onClick} aria-pressed={on} className={`min-h-10 rounded-full border px-4 text-[13px] ${on ? "border-gs-pink bg-gs-pink text-white" : "border-gs-border text-gs-ink hover:border-gs-pink"}`}>
       {children}
     </button>
   );
@@ -100,7 +100,7 @@ export default function Explore() {
   return (
     <Page>
       <div className="px-4">
-        <h1 className="text-[22px] font-semibold text-gs-burgundy">{title}</h1>
+        <h1 className="text-[22px] font-semibold text-gs-ink">{title}</h1>
         {/* categories quick row */}
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
           <Chip on={!f.category} onClick={() => set("category", "")}>All</Chip>
@@ -121,11 +121,11 @@ export default function Explore() {
         {active.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {active.map((k) => (
-              <button key={k} type="button" onClick={() => set(k, "")} className="flex min-h-9 items-center gap-1 rounded-full bg-gs-blush px-3 text-[12px] text-gs-burgundy">
+              <button key={k} type="button" onClick={() => set(k, "")} className="flex min-h-9 items-center gap-1 rounded-full bg-gs-blush px-3 text-[12px] text-gs-pink">
                 {label(k, f[k])} <X className="h-3.5 w-3.5" />
               </button>
             ))}
-            <button type="button" onClick={() => router.replace(q ? `${path}?q=${encodeURIComponent(get("q"))}` : path, { scroll: false })} className="min-h-9 px-2 text-[12px] font-semibold text-gs-burgundy underline">
+            <button type="button" onClick={() => router.replace(q ? `${path}?q=${encodeURIComponent(get("q"))}` : path, { scroll: false })} className="min-h-9 px-2 text-[12px] font-semibold text-gs-pink underline">
               Clear filters
             </button>
           </div>
@@ -153,7 +153,7 @@ export default function Explore() {
           </div>
           <div className="flex-1 overflow-y-auto p-4">{filters}</div>
           <div className="pb-safe border-t border-gs-border p-4">
-            <button type="button" onClick={() => setOpen(false)} className="min-h-12 w-full rounded-xl bg-gs-burgundy font-semibold text-white">Show {list.length} items</button>
+            <button type="button" onClick={() => setOpen(false)} className="min-h-12 w-full rounded-xl bg-gs-pink font-semibold text-white">Show {list.length} items</button>
           </div>
         </div>
       )}

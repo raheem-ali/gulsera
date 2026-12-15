@@ -74,13 +74,13 @@ export default function SellerDelivery() {
   const rowEdit = ({ label, r, set }: { label: string; r: Row; set: (r: Row) => void }) => (
     <div key={label} className="flex items-center gap-3 border-b border-gs-border py-2.5 last:border-0">
       <label className="flex min-h-10 flex-1 items-center gap-3 text-[14px]">
-        <input type="checkbox" checked={r.on} onChange={(e) => { set({ ...r, on: e.target.checked }); setSaved(false); }} className="h-5 w-5 accent-[#790C36]" />
+        <input type="checkbox" checked={r.on} onChange={(e) => { set({ ...r, on: e.target.checked }); setSaved(false); }} className="h-5 w-5 accent-[#D81B60]" />
         {label}
       </label>
       {r.on ? (
         <div className="flex items-center gap-1.5">
           <span className="text-[12px] text-gs-muted">PKR</span>
-          <input inputMode="numeric" value={r.fee} onChange={(e) => { set({ ...r, fee: e.target.value }); setSaved(false); }} aria-label={`Delivery charge for ${label}`} placeholder="0" className="h-10 w-24 rounded-lg border border-gs-border px-2 text-right text-[14px] outline-none focus:border-gs-burgundy" />
+          <input inputMode="numeric" value={r.fee} onChange={(e) => { set({ ...r, fee: e.target.value }); setSaved(false); }} aria-label={`Delivery charge for ${label}`} placeholder="0" className="h-10 w-24 rounded-lg border border-gs-border px-2 text-right text-[14px] outline-none focus:border-gs-ink" />
         </div>
       ) : (
         <span className="w-[120px] text-right text-[12px] text-gs-muted">No delivery</span>
@@ -92,12 +92,12 @@ export default function SellerDelivery() {
     <Page search={false}>
       <div className="mx-auto max-w-xl px-4">
         <p className="text-[12px] font-semibold tracking-[.12em] text-gs-muted">SELLER</p>
-        <h1 className="text-[22px] font-semibold text-gs-burgundy">Delivery charges</h1>
+        <h1 className="text-[22px] font-semibold text-gs-ink">Delivery charges</h1>
         <p className="mt-1 text-[14px] text-gs-muted">Set your own charge for each city. Customers see it in the bag and at checkout. Use 0 for free delivery; untick a city if you do not deliver there.</p>
 
         <label className="mt-5 block">
           <span className="mb-1.5 block text-[13px] font-medium">Shop (preview: no seller login yet)</span>
-          <select value={slug} onChange={(e) => setSlug(e.target.value)} className="h-12 w-full rounded-xl border border-gs-border bg-white px-3 text-[15px] outline-none focus:border-gs-burgundy">
+          <select value={slug} onChange={(e) => setSlug(e.target.value)} className="h-12 w-full rounded-xl border border-gs-border bg-white px-3 text-[15px] outline-none focus:border-gs-ink">
             {sellers.map((s) => <option key={s.slug} value={s.slug}>{s.name}</option>)}
           </select>
         </label>
@@ -110,11 +110,11 @@ export default function SellerDelivery() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium">Free delivery over (optional)</span>
-            <input inputMode="numeric" value={freeFrom} onChange={(e) => { setFreeFrom(e.target.value); setSaved(false); }} placeholder="e.g. 10000" className="h-12 w-full rounded-xl border border-gs-border px-4 text-[15px] outline-none focus:border-gs-burgundy" />
+            <input inputMode="numeric" value={freeFrom} onChange={(e) => { setFreeFrom(e.target.value); setSaved(false); }} placeholder="e.g. 10000" className="h-12 w-full rounded-xl border border-gs-border px-4 text-[15px] outline-none focus:border-gs-ink" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium">Delivery time</span>
-            <input value={days} onChange={(e) => { setDays(e.target.value); setSaved(false); }} placeholder="e.g. 2–4 days" className="h-12 w-full rounded-xl border border-gs-border px-4 text-[15px] outline-none focus:border-gs-burgundy" />
+            <input value={days} onChange={(e) => { setDays(e.target.value); setSaved(false); }} placeholder="e.g. 2–4 days" className="h-12 w-full rounded-xl border border-gs-border px-4 text-[15px] outline-none focus:border-gs-ink" />
           </label>
         </div>
 

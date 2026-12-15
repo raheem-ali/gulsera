@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Lock, Mail, MapPin, Minus, Plus, Trash2, Truck } from "lucide-react";
+import { ArrowRight, Lock, Mail, MapPin, Minus, Plus, Trash2, Truck } from "lucide-react";
 import { money, sellerBySlug } from "@/lib/gulsera/data";
 import { productById, useShop, type Address, type OrderLine } from "@/lib/gulsera/shop";
 import { ORDERS_LIVE, OrderError, groupBySeller, placeOrder } from "@/lib/gulsera/orders";
@@ -42,9 +42,9 @@ function CityPicker({ label = "Deliver to" }: { label?: string }) {
   const { city, setCity } = useShop();
   return (
     <label className="flex items-center gap-2 text-[13px]">
-      <MapPin className="h-4 w-4 text-gs-burgundy" />
+      <MapPin className="h-4 w-4 text-gs-ink" />
       <span className="text-gs-muted">{label}</span>
-      <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Delivery city" className="min-h-10 flex-1 rounded-lg border border-gs-border bg-white px-2 font-semibold outline-none focus:border-gs-burgundy">
+      <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Delivery city" className="min-h-10 flex-1 rounded-lg border border-gs-border bg-white px-2 font-semibold outline-none focus:border-gs-ink">
         {[...CITIES, OTHER_CITY].map((c) => <option key={c}>{c}</option>)}
       </select>
     </label>
@@ -57,7 +57,7 @@ function DeliveryLine({ q, name, city, freeFrom, subtotal }: { q: DeliveryQuote;
     return <p className="flex gap-2 text-[12px] text-red-700"><Truck className="h-4 w-4 shrink-0" /> {name} does not deliver to {city === OTHER_CITY ? "other cities" : city}. Choose another city or remove these items.</p>;
   return (
     <p className="flex flex-wrap gap-x-2 text-[12px] text-gs-muted">
-      <Truck className="h-4 w-4 shrink-0 text-gs-burgundy" />
+      <Truck className="h-4 w-4 shrink-0 text-gs-ink" />
       <span>Delivery to {city === OTHER_CITY ? "your city" : city}: <b className="text-gs-ink">{q.fee === 0 ? "Free" : money(q.fee)}</b> · {q.days}</span>
       {!q.free && freeFrom && subtotal < freeFrom && <span>(free over {money(freeFrom)} from this shop)</span>}
     </p>
@@ -69,7 +69,7 @@ function Totals({ subtotal, delivery }: { subtotal: number; delivery: number }) 
     <dl className="space-y-2 text-[14px]">
       <div className="flex justify-between"><dt className="text-gs-muted">Subtotal</dt><dd>{money(subtotal)}</dd></div>
       <div className="flex justify-between"><dt className="text-gs-muted">Delivery (set by each shop)</dt><dd>{delivery === 0 ? "Free" : money(delivery)}</dd></div>
-      <div className="flex justify-between border-t border-gs-border pt-2 text-[16px] font-bold"><dt>Total</dt><dd className="text-gs-burgundy">{money(subtotal + delivery)}</dd></div>
+      <div className="flex justify-between border-t border-gs-border pt-2 text-[16px] font-bold"><dt>Total</dt><dd className="text-gs-pink">{money(subtotal + delivery)}</dd></div>
     </dl>
   );
 }
@@ -94,10 +94,10 @@ export function Bag() {
     <Page search={false}>
       <div className="px-4 md:grid md:grid-cols-[1fr_340px] md:gap-8">
         <div>
-          <h1 className="text-[22px] font-semibold text-gs-burgundy">Your Bag <span className="text-[15px] font-normal text-gs-muted">({lines.reduce((s, l) => s + l.qty, 0)} items)</span></h1>
+          <h1 className="text-[22px] font-semibold text-gs-ink">Your Bag <span className="text-[15px] font-normal text-gs-muted">({lines.reduce((s, l) => s + l.qty, 0)} items)</span></h1>
           {groups.map((g) => (
             <section key={g.seller.slug} className="mt-4 rounded-xl border border-gs-border">
-              <p className="border-b border-gs-border px-4 py-2.5 text-[13px] font-semibold">Sold by <Link className="text-gs-burgundy" href={`/brand/${g.seller.slug}`}>{g.seller.name}</Link></p>
+              <p className="border-b border-gs-border px-4 py-2.5 text-[13px] font-semibold">Sold by <Link className="text-gs-pink" href={`/brand/${g.seller.slug}`}>{g.seller.name}</Link></p>
               <ul>
                 {g.items.map((l) => {
                   const i = bag.findIndex((b) => b.productId === l.productId && b.size === l.size && b.color === l.color);
@@ -110,7 +110,7 @@ export function Bag() {
                       <div className="flex min-w-0 flex-1 flex-col">
                         <Link href={`/product/${slug}`} className="line-clamp-2 text-[14px]">{l.name}</Link>
                         <p className="text-[12px] text-gs-muted">{l.color} · Size {l.size}</p>
-                        <p className="mt-1 text-[15px] font-bold text-gs-burgundy">{money(l.price * l.qty)}</p>
+                        <p className="mt-1 text-[15px] font-bold text-gs-pink">{money(l.price * l.qty)}</p>
                         <div className="mt-auto flex items-center gap-2">
                           <div className="flex items-center rounded-lg border border-gs-border">
                             <button type="button" aria-label="Less" onClick={() => setQty(i, l.qty - 1)} disabled={l.qty <= 1} className="grid h-10 w-10 place-items-center disabled:opacity-30"><Minus className="h-4 w-4" /></button>
@@ -138,7 +138,7 @@ export function Bag() {
             {del.blocked.length > 0 ? (
               <p className="mt-3 text-[12px] text-red-700">Some shops do not deliver to {del.city}. Change the city or remove their items to continue.</p>
             ) : null}
-            {del.blocked.length > 0 ? <Button disabled className="mt-4 w-full">Checkout</Button> : <Button href="/checkout" className="mt-4 w-full">Checkout</Button>}
+            {del.blocked.length > 0 ? <Button disabled className="mt-4 w-full">Checkout</Button> : <Button href="/checkout" className="mt-4 w-full">Proceed to Checkout <ArrowRight className="h-4 w-4" /></Button>}
           </div>
         </aside>
       </div>
@@ -221,8 +221,8 @@ export function Checkout() {
   };
 
   const Option = ({ on, onClick, title, sub }: { on: boolean; onClick: () => void; title: string; sub: string }) => (
-    <button type="button" onClick={onClick} aria-pressed={on} className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left ${on ? "border-gs-burgundy bg-gs-blush" : "border-gs-border"}`}>
-      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-gs-burgundy" : "border-gs-rose"}`}>{on && <span className="h-2.5 w-2.5 rounded-full bg-gs-burgundy" />}</span>
+    <button type="button" onClick={onClick} aria-pressed={on} className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left ${on ? "border-gs-pink bg-gs-blush" : "border-gs-border"}`}>
+      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-gs-pink" : "border-gs-border"}`}>{on && <span className="h-2.5 w-2.5 rounded-full bg-gs-pink" />}</span>
       <span><span className="block text-[14px] font-semibold">{title}</span><span className="block text-[12px] text-gs-muted">{sub}</span></span>
     </button>
   );
@@ -231,10 +231,10 @@ export function Checkout() {
     <Page search={false}>
       <form onSubmit={submit} noValidate className="px-4 md:grid md:grid-cols-[1fr_360px] md:gap-8">
         <div className="space-y-7">
-          <h1 className="text-[22px] font-semibold text-gs-burgundy">Checkout</h1>
+          <h1 className="text-[22px] font-semibold text-gs-ink">Checkout</h1>
           {!user && (
             <p className="rounded-xl bg-gs-ivory px-4 py-3 text-[13px] text-gs-muted">
-              Checking out as a guest. <Link href="/account?next=/checkout" className="font-semibold text-gs-burgundy underline">Sign in</Link> to keep your orders in one place.
+              Checking out as a guest. <Link href="/account?next=/checkout" className="font-semibold text-gs-pink underline">Sign in</Link> to keep your orders in one place.
             </p>
           )}
           <section className="space-y-4">
@@ -249,7 +249,7 @@ export function Checkout() {
               <Field label="Area (optional)" autoComplete="address-line2" value={a.area} onChange={up("area")} />
               <div>
                 <span className="mb-1.5 block text-[13px] font-medium text-gs-ink">City</span>
-                <select value={city} onChange={(e) => { setCity(e.target.value); if (e.target.value === OTHER_CITY) setA({ ...a, city: "" }); if (errors.city) setErrors({ ...errors, city: "" }); }} aria-label="City" className={`h-12 w-full rounded-xl border bg-white px-3 text-[15px] outline-none focus:border-gs-burgundy ${errors.city ? "border-red-500" : "border-gs-border"}`}>
+                <select value={city} onChange={(e) => { setCity(e.target.value); if (e.target.value === OTHER_CITY) setA({ ...a, city: "" }); if (errors.city) setErrors({ ...errors, city: "" }); }} aria-label="City" className={`h-12 w-full rounded-xl border bg-white px-3 text-[15px] outline-none focus:border-gs-ink ${errors.city ? "border-red-500" : "border-gs-border"}`}>
                   {[...CITIES, OTHER_CITY].map((c) => <option key={c}>{c}</option>)}
                 </select>
                 {errors.city && !otherCity && <span className="mt-1 block text-[12px] text-red-600">{errors.city}</span>}
@@ -274,7 +274,7 @@ export function Checkout() {
           </section>
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium">Note for the seller (optional)</span>
-            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={500} className="w-full rounded-xl border border-gs-border p-3 text-[14px] outline-none focus:border-gs-burgundy" />
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={500} className="w-full rounded-xl border border-gs-border p-3 text-[14px] outline-none focus:border-gs-ink" />
           </label>
         </div>
 
@@ -332,13 +332,13 @@ export function OrderPlaced({ id }: { id: string }) {
   return (
     <Page search={false}>
       <div className="mx-auto max-w-xl px-4 text-center">
-        <div className="mx-auto mt-6 grid h-20 w-20 place-items-center rounded-full bg-gs-blush text-gs-burgundy"><Mail className="h-9 w-9" strokeWidth={1.5} /></div>
-        <h1 className="mt-4 font-serif text-[32px] text-gs-burgundy">Order placed</h1>
+        <div className="mx-auto mt-6 grid h-20 w-20 place-items-center rounded-full bg-gs-blush text-gs-pink"><Mail className="h-9 w-9" strokeWidth={1.5} /></div>
+        <h1 className="font-semibold mt-4 text-[32px] text-gs-ink">Order placed</h1>
         <p className="mt-1 text-[14px] text-gs-muted">Order <span className="font-semibold text-gs-ink">{o.id}</span> · {money(o.total)} · {o.payment === "cod" ? "Cash on delivery" : "Card on delivery"}</p>
         <div className="mt-6 space-y-3 text-left">
           {groups.map((g) => (
             <div key={g.seller.slug} className="rounded-xl border border-gs-border p-4">
-              <p className="flex items-center gap-2 text-[14px] font-semibold"><Mail className="h-4 w-4 text-gs-burgundy" /> Sent to {g.seller.name} by email</p>
+              <p className="flex items-center gap-2 text-[14px] font-semibold"><Mail className="h-4 w-4 text-gs-ink" /> Sent to {g.seller.name} by email</p>
               <p className="mt-1 text-[13px] text-gs-muted">{g.items.map((l) => `${l.name} (${l.size}) ×${l.qty}`).join(", ")}</p>
               <p className="mt-1 text-[12px] text-gs-muted">
                 Delivery to {o.address.city}: {(() => { const f = o.deliveryBySeller?.find((d) => d.seller === g.seller.slug)?.fee ?? 0; return f === 0 ? "Free" : money(f); })()}. The shop will confirm your order and arrange delivery.

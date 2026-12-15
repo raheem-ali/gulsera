@@ -25,12 +25,12 @@ export function Wordmark({ className = "h-9" }: { className?: string }) {
 
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
-  return <span className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gs-burgundy px-1 text-[10px] font-bold text-white">{n}</span>;
+  return <span className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gs-pink px-1 text-[10px] font-bold text-white">{n}</span>;
 }
 
 function IconLink({ href, label, children, count = 0 }: { href: string; label: string; children: React.ReactNode; count?: number }) {
   return (
-    <Link href={href} aria-label={label} className="relative flex min-w-[56px] flex-col items-center gap-0.5 px-1 py-1 text-gs-ink hover:text-gs-burgundy">
+    <Link href={href} aria-label={label} className="relative flex min-w-[56px] flex-col items-center gap-0.5 px-1 py-1 text-gs-ink hover:text-gs-pink">
       <span className="relative">{children}<Badge n={count} /></span>
       <span className="hidden max-w-[72px] truncate text-[11px] font-medium md:block">{label}</span>
     </Link>
@@ -59,16 +59,16 @@ function AccountMenu() {
               <p className="text-[14px] font-semibold">Welcome to Gulsera</p>
               <p className="text-[12px] text-gs-muted">Sign in to track orders and save favourites.</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                <Link href="/account" className="rounded-full bg-gs-burgundy py-2 text-center text-[13px] font-semibold text-white">Login</Link>
-                <Link href="/account" className="rounded-full border border-gs-burgundy py-2 text-center text-[13px] font-semibold text-gs-burgundy">Sign up</Link>
+                <Link href="/account" className="rounded-full bg-gs-pink py-2 text-center text-[13px] font-semibold text-white">Login</Link>
+                <Link href="/account" className="rounded-full border border-gs-ink py-2 text-center text-[13px] font-semibold text-gs-ink">Sign up</Link>
               </div>
             </div>
           )}
-          <Link href="/account#orders" className={row}><Package className="h-4 w-4 text-gs-burgundy" />My orders</Link>
-          <Link href="/wishlist" className={row}><Heart className="h-4 w-4 text-gs-burgundy" />Saved items<span className="ml-auto text-[12px] text-gs-muted">{saved.length}</span></Link>
-          <Link href="/account#support" className={row}><Headphones className="h-4 w-4 text-gs-burgundy" />Help &amp; support</Link>
-          <Link href="/become-a-seller" className={row}><Store className="h-4 w-4 text-gs-burgundy" />Sell on Gulsera</Link>
-          {user && <button onClick={signOut} className={`${row} w-full border-t border-gs-border text-left`}><LogOut className="h-4 w-4 text-gs-burgundy" />Sign out</button>}
+          <Link href="/account#orders" className={row}><Package className="h-4 w-4 text-gs-ink" />My orders</Link>
+          <Link href="/wishlist" className={row}><Heart className="h-4 w-4 text-gs-ink" />Saved items<span className="ml-auto text-[12px] text-gs-muted">{saved.length}</span></Link>
+          <Link href="/account#support" className={row}><Headphones className="h-4 w-4 text-gs-ink" />Help &amp; support</Link>
+          <Link href="/become-a-seller" className={row}><Store className="h-4 w-4 text-gs-ink" />Sell on Gulsera</Link>
+          {user && <button onClick={signOut} className={`${row} w-full border-t border-gs-border text-left`}><LogOut className="h-4 w-4 text-gs-ink" />Sign out</button>}
         </div>
       </div>
     </div>
@@ -86,16 +86,16 @@ function MiniCart() {
         <div className="w-80 overflow-hidden rounded-2xl border border-gs-border bg-white shadow-xl">
           <p className="border-b border-gs-border px-4 py-3 text-[14px] font-semibold">Your bag ({bagCount})</p>
           {lines.length === 0 ? (
-            <div className="px-4 py-8 text-center"><ShoppingBag className="mx-auto h-8 w-8 text-gs-rose" strokeWidth={1.4} /><p className="mt-2 text-[13px] text-gs-muted">Your bag is empty.</p><Link href="/explore" className="mt-3 inline-block rounded-full bg-gs-burgundy px-5 py-2 text-[13px] font-semibold text-white">Start shopping</Link></div>
+            <div className="px-4 py-8 text-center"><ShoppingBag className="mx-auto h-8 w-8 text-gs-muted" strokeWidth={1.4} /><p className="mt-2 text-[13px] text-gs-muted">Your bag is empty.</p><Link href="/explore" className="mt-3 inline-block rounded-full bg-gs-pink px-5 py-2 text-[13px] font-semibold text-white">Start shopping</Link></div>
           ) : (
             <>
               <ul className="max-h-64 divide-y divide-gs-border overflow-y-auto">
                 {lines.slice(0, 4).map(({ l, p }, k) => (
-                  <li key={k} className="flex gap-3 px-4 py-3"><img src={p!.images[0]} alt="" className="h-14 w-11 rounded-md object-cover object-top" /><div className="min-w-0 flex-1"><p className="truncate text-[13px]">{p!.name}</p><p className="text-[11.5px] text-gs-muted">{l.size} · {l.color} · Qty {l.qty}</p><p className="text-[13px] font-bold text-gs-burgundy">{money(p!.price * l.qty)}</p></div></li>
+                  <li key={k} className="flex gap-3 px-4 py-3"><img src={p!.images[0]} alt="" className="h-14 w-11 rounded-md object-cover object-top" /><div className="min-w-0 flex-1"><p className="truncate text-[13px]">{p!.name}</p><p className="text-[11.5px] text-gs-muted">{l.size} · {l.color} · Qty {l.qty}</p><p className="text-[13px] font-bold text-gs-pink">{money(p!.price * l.qty)}</p></div></li>
                 ))}
               </ul>
               {lines.length > 4 && <p className="px-4 pb-2 text-[12px] text-gs-muted">+ {lines.length - 4} more items</p>}
-              <div className="border-t border-gs-border p-4"><p className="flex justify-between text-[14px] font-semibold"><span>Subtotal</span><span>{money(total)}</span></p><div className="mt-3 grid grid-cols-2 gap-2"><Link href="/cart" className="rounded-full border border-gs-burgundy py-2 text-center text-[13px] font-semibold text-gs-burgundy">View bag</Link><Link href="/checkout" className="rounded-full bg-gs-burgundy py-2 text-center text-[13px] font-semibold text-white">Checkout</Link></div></div>
+              <div className="border-t border-gs-border p-4"><p className="flex justify-between text-[14px] font-semibold"><span>Subtotal</span><span>{money(total)}</span></p><div className="mt-3 grid grid-cols-2 gap-2"><Link href="/cart" className="rounded-full border border-gs-ink py-2 text-center text-[13px] font-semibold text-gs-ink">View bag</Link><Link href="/checkout" className="rounded-full bg-gs-pink py-2 text-center text-[13px] font-semibold text-white">Checkout</Link></div></div>
             </>
           )}
         </div>
@@ -123,34 +123,34 @@ export function SearchBox({ initial = "", autoFocus = false }: { initial?: strin
   };
   return (
     <div className="relative w-full" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}>
-      <form role="search" onSubmit={(e) => { e.preventDefault(); run(q); }} className="flex h-11 items-center overflow-hidden rounded-full border border-gs-border bg-gs-ivory transition focus-within:border-gs-burgundy focus-within:bg-white">
+      <form role="search" onSubmit={(e) => { e.preventDefault(); run(q); }} className="flex h-11 items-center overflow-hidden rounded-full border border-gs-border bg-gs-ivory transition focus-within:border-gs-ink focus-within:bg-white">
         <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category" className="hidden h-full w-36 cursor-pointer border-r border-gs-border bg-transparent pl-4 pr-2 text-[13px] text-gs-ink outline-none lg:block">
           <option value="">All categories</option>
           {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
         <Search className="ml-4 h-5 w-5 shrink-0 text-gs-muted lg:hidden" strokeWidth={1.8} />
         <input value={q} autoFocus={autoFocus} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} placeholder="Search for kurtis, co-ords, abayas, stores…" aria-label="Search products" className="h-full min-w-0 flex-1 bg-transparent px-3 text-[14px] outline-none placeholder:text-gs-muted" />
-        <button type="submit" aria-label="Search" className="m-1 grid h-9 w-11 place-items-center rounded-full bg-gs-burgundy text-white hover:bg-gs-deep"><Search className="h-[18px] w-[18px]" strokeWidth={2} /></button>
+        <button type="submit" aria-label="Search" className="m-1 grid h-9 w-11 place-items-center rounded-full bg-gs-pink text-white hover:bg-gs-pinkHover"><Search className="h-[18px] w-[18px]" strokeWidth={2} /></button>
       </form>
       {open && (
         <div className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl border border-gs-border bg-white p-4 shadow-xl">
           {term ? (
             <>
-              {storeHits.length > 0 && <div className="mb-3"><p className="mb-1.5 text-[12px] font-semibold text-gs-muted">Stores</p><div className="flex flex-wrap gap-2">{storeHits.map((s) => <Link key={s.slug} href={`/brand/${s.slug}`} onClick={() => setOpen(false)} className="rounded-full bg-gs-blush px-3 py-1.5 text-[13px] text-gs-burgundy">{s.name} · {s.city}</Link>)}</div></div>}
+              {storeHits.length > 0 && <div className="mb-3"><p className="mb-1.5 text-[12px] font-semibold text-gs-muted">Stores</p><div className="flex flex-wrap gap-2">{storeHits.map((s) => <Link key={s.slug} href={`/brand/${s.slug}`} onClick={() => setOpen(false)} className="rounded-full bg-gs-blush px-3 py-1.5 text-[13px] text-gs-pink">{s.name} · {s.city}</Link>)}</div></div>}
               <p className="mb-1.5 text-[12px] font-semibold text-gs-muted">Products ({hits.length})</p>
               {hits.length === 0 && <p className="py-4 text-center text-[13px] text-gs-muted">No matches. Try another word.</p>}
               <ul className="grid gap-1 md:grid-cols-2">
                 {hits.slice(0, 6).map((p) => (
-                  <li key={p.id}><Link href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-gs-blush"><img src={p.images[0]} alt="" className="h-14 w-11 rounded-md object-cover object-top" /><span className="min-w-0"><span className="block truncate text-[13.5px]">{p.name}</span><span className="text-[13px] font-bold text-gs-burgundy">{money(p.price)}</span></span></Link></li>
+                  <li key={p.id}><Link href={`/product/${p.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-gs-blush"><img src={p.images[0]} alt="" className="h-14 w-11 rounded-md object-cover object-top" /><span className="min-w-0"><span className="block truncate text-[13.5px]">{p.name}</span><span className="text-[13px] font-bold text-gs-pink">{money(p.price)}</span></span></Link></li>
                 ))}
               </ul>
-              {hits.length > 0 && <button type="button" onClick={() => run(q)} className="mt-3 w-full rounded-full border border-gs-burgundy py-2 text-[13px] font-semibold text-gs-burgundy hover:bg-gs-burgundy hover:text-white">See all {hits.length} results</button>}
+              {hits.length > 0 && <button type="button" onClick={() => run(q)} className="mt-3 w-full rounded-full border border-gs-ink py-2 text-[13px] font-semibold text-gs-ink hover:bg-gs-ivory">See all {hits.length} results</button>}
             </>
           ) : (
             <div className="grid gap-5 md:grid-cols-3">
-              <div><p className="mb-2 text-[12px] font-semibold text-gs-muted">Trending searches</p><div className="flex flex-wrap gap-2">{TRENDING.map((t) => <button key={t} type="button" onClick={() => { setQ(t); run(t); }} className="rounded-full border border-gs-border px-3 py-1.5 text-[13px] hover:border-gs-burgundy hover:text-gs-burgundy">{t}</button>)}</div></div>
+              <div><p className="mb-2 text-[12px] font-semibold text-gs-muted">Trending searches</p><div className="flex flex-wrap gap-2">{TRENDING.map((t) => <button key={t} type="button" onClick={() => { setQ(t); run(t); }} className="rounded-full border border-gs-border px-3 py-1.5 text-[13px] hover:border-gs-pink hover:text-gs-pink">{t}</button>)}</div></div>
               <div><p className="mb-2 text-[12px] font-semibold text-gs-muted">Popular categories</p><div className="grid grid-cols-3 gap-2">{categories.map((c) => <Link key={c.slug} href={`/explore?category=${c.slug}`} onClick={() => setOpen(false)} className="text-center text-[12px]"><img src={c.image} alt="" className="aspect-square w-full rounded-full object-cover object-top" /><span className="mt-1 block">{c.name}</span></Link>)}</div></div>
-              <div><p className="mb-2 text-[12px] font-semibold text-gs-muted">Popular stores</p><ul className="space-y-1.5">{sellers.map((s) => <li key={s.slug}><Link href={`/brand/${s.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-2 text-[13px] hover:text-gs-burgundy"><span className="grid h-7 w-7 place-items-center rounded-full bg-gs-blush font-serif text-gs-burgundy">{s.name[0]}</span>{s.name}<span className="ml-auto text-[11.5px] text-gs-muted">{s.city}</span></Link></li>)}</ul></div>
+              <div><p className="mb-2 text-[12px] font-semibold text-gs-muted">Popular stores</p><ul className="space-y-1.5">{sellers.map((s) => <li key={s.slug}><Link href={`/brand/${s.slug}`} onClick={() => setOpen(false)} className="flex items-center gap-2 text-[13px] hover:text-gs-pink"><span className="grid h-7 w-7 place-items-center rounded-full bg-gs-blush text-gs-ink">{s.name[0]}</span>{s.name}<span className="ml-auto text-[11.5px] text-gs-muted">{s.city}</span></Link></li>)}</ul></div>
             </div>
           )}
         </div>
@@ -183,7 +183,7 @@ const TAG: Record<string, string> = { "co-ords": "Hot", "winter-wear": "New" };
 export function Header({ search = true }: { search?: boolean }) {
   const path = usePathname();
   const { user, saved } = useShop();
-  const link = "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-[13.5px] font-medium text-gs-ink transition hover:text-gs-burgundy";
+  const link = "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-[13.5px] font-medium text-gs-ink transition hover:text-gs-pink";
   return (
     <>
       <TopBar />
@@ -201,47 +201,47 @@ export function Header({ search = true }: { search?: boolean }) {
         {search && <div className="px-4 pb-2 md:hidden"><SearchBox /></div>}
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5 md:hidden">
           {categories.map((c) => <Link key={c.slug} href={`/explore?category=${c.slug}`} className="shrink-0 rounded-full border border-gs-border px-3.5 py-1.5 text-[12.5px] font-medium">{c.name}</Link>)}
-          <Link href="/explore?sort=deals" className="shrink-0 rounded-full bg-gs-burgundy px-3.5 py-1.5 text-[12.5px] font-medium text-white">Sale</Link>
+          <Link href="/explore?sort=deals" className="shrink-0 rounded-full bg-gs-pink px-3.5 py-1.5 text-[12.5px] font-medium text-white">Sale</Link>
         </div>
         <nav aria-label="Categories" className="hidden border-t border-gs-border md:block">
           <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-4">
             <div className="group static">
-              <button className="flex items-center gap-1.5 rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-burgundy"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
+              <button className="flex items-center gap-1.5 rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-pink"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
               <div className="invisible absolute inset-x-0 top-full border-b border-gs-border bg-white opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_170px_170px_170px_240px] gap-7 px-4 py-6">
                   <div className="grid grid-cols-6 gap-3">
                     {categories.map((c) => (
                       <Link key={c.slug} href={`/explore?category=${c.slug}`} className="group/c text-center">
                         <img src={c.image} alt="" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
-                        <span className="mt-1.5 block text-[13px] font-medium group-hover/c:text-gs-burgundy">{c.name}</span>
+                        <span className="mt-1.5 block text-[13px] font-medium group-hover/c:text-gs-pink">{c.name}</span>
                         <span className="block text-[11.5px] text-gs-muted">{products.filter((p) => p.category === c.slug).length} items</span>
                       </Link>
                     ))}
                   </div>
-                  <div><p className="mb-2 text-[13px] font-semibold text-gs-burgundy">By occasion</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{occasions.map((o) => <li key={o.slug}><Link href={`/explore?occasion=${o.slug}`} className="hover:text-gs-burgundy">{o.name}</Link></li>)}</ul></div>
-                  <div><p className="mb-2 text-[13px] font-semibold text-gs-burgundy">Collections</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{collections.map((c) => <li key={c.slug}><Link href={`/explore?collection=${c.slug}`} className="hover:text-gs-burgundy">{c.name}</Link></li>)}<li><Link href="/explore?sort=new" className="font-semibold text-gs-burgundy">New arrivals</Link></li></ul></div>
-                  <div><p className="mb-2 text-[13px] font-semibold text-gs-burgundy">By price</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{[["Under PKR 5,000", "0-5000"], ["PKR 5,000 – 8,000", "5000-8000"], ["PKR 8,000 – 10,000", "8000-10000"], ["Above PKR 10,000", "10000-999999"]].map(([l, v]) => <li key={v}><Link href={`/explore?price=${v}`} className="hover:text-gs-burgundy">{l}</Link></li>)}</ul></div>
+                  <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">By occasion</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{occasions.map((o) => <li key={o.slug}><Link href={`/explore?occasion=${o.slug}`} className="hover:text-gs-pink">{o.name}</Link></li>)}</ul></div>
+                  <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">Collections</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{collections.map((c) => <li key={c.slug}><Link href={`/explore?collection=${c.slug}`} className="hover:text-gs-pink">{c.name}</Link></li>)}<li><Link href="/explore?sort=new" className="font-semibold text-gs-pink">New arrivals</Link></li></ul></div>
+                  <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">By price</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{[["Under PKR 5,000", "0-5000"], ["PKR 5,000 – 8,000", "5000-8000"], ["PKR 8,000 – 10,000", "8000-10000"], ["Above PKR 10,000", "10000-999999"]].map(([l, v]) => <li key={v}><Link href={`/explore?price=${v}`} className="hover:text-gs-pink">{l}</Link></li>)}</ul></div>
                   <Link href="/explore?sort=deals" className="relative block overflow-hidden rounded-xl bg-gs-blush">
                     <img src="/gulsera/camp-festive.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-gs-deep/85 to-transparent" />
-                    <div className="relative flex h-full min-h-[210px] flex-col justify-end p-4 text-white"><p className="font-serif text-[22px] leading-tight">Festive sale</p><p className="text-[12px] opacity-90">Up to 40% off embroidered pieces</p><span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold">Shop deals <ChevronRight className="h-4 w-4" /></span></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 to-transparent" />
+                    <div className="relative flex h-full min-h-[210px] flex-col justify-end p-4 text-white"><p className="font-promo text-[22px] leading-tight">Festive sale</p><p className="text-[12px] opacity-90">Up to 40% off embroidered pieces</p><span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold">Shop deals <ChevronRight className="h-4 w-4" /></span></div>
                   </Link>
                 </div>
               </div>
             </div>
             {categories.slice(0, 5).map((c) => (
-              <Link key={c.slug} href={`/explore?category=${c.slug}`} className={link}>{c.name}{TAG[c.slug] && <span className="rounded bg-gs-burgundy px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[c.slug]}</span>}</Link>
+              <Link key={c.slug} href={`/explore?category=${c.slug}`} className={link}>{c.name}{TAG[c.slug] && <span className="rounded bg-gs-pink px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[c.slug]}</span>}</Link>
             ))}
             <div className="group relative">
-              <Link href="/brand" className={`${link} ${path.startsWith("/brand") ? "text-gs-burgundy" : ""}`}>Stores<ChevronDown className="h-3.5 w-3.5" /></Link>
+              <Link href="/brand" className={`${link} ${path.startsWith("/brand") ? "text-gs-pink" : ""}`}>Stores<ChevronDown className="h-3.5 w-3.5" /></Link>
               <div className="invisible absolute left-0 top-full z-50 w-64 rounded-b-2xl border border-gs-border bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
-                {sellers.map((s) => <Link key={s.slug} href={`/brand/${s.slug}`} className="flex items-center gap-3 px-4 py-2 text-[13px] hover:bg-gs-blush"><span className="grid h-8 w-8 place-items-center rounded-full bg-gs-blush font-serif text-gs-burgundy">{s.name[0]}</span><span>{s.name}<span className="block text-[11.5px] text-gs-muted">{s.city}</span></span></Link>)}
-                <Link href="/brand" className="mt-1 block border-t border-gs-border px-4 pt-2 text-[13px] font-semibold text-gs-burgundy">View all stores</Link>
+                {sellers.map((s) => <Link key={s.slug} href={`/brand/${s.slug}`} className="flex items-center gap-3 px-4 py-2 text-[13px] hover:bg-gs-blush"><span className="grid h-8 w-8 place-items-center rounded-full bg-gs-blush text-gs-ink">{s.name[0]}</span><span>{s.name}<span className="block text-[11.5px] text-gs-muted">{s.city}</span></span></Link>)}
+                <Link href="/brand" className="mt-1 block border-t border-gs-border px-4 pt-2 text-[13px] font-semibold text-gs-pink">View all stores</Link>
               </div>
             </div>
             <Link href="/explore?sort=new" className={link}>New in</Link>
-            <Link href="/explore?sort=deals" className={`${link} !text-gs-burgundy font-semibold`}>Sale</Link>
-            <span className="ml-auto flex shrink-0 items-center gap-4 text-[12.5px] text-gs-muted"><span className="hidden items-center gap-1.5 xl:flex"><ShieldCheck className="h-4 w-4 text-gs-burgundy" />Verified stores</span><span className="hidden items-center gap-1.5 xl:flex"><Wallet className="h-4 w-4 text-gs-burgundy" />Cash on delivery</span><Link href="/become-a-seller" className="rounded-full border border-gs-burgundy px-4 py-1 text-[12.5px] font-semibold text-gs-burgundy hover:bg-gs-burgundy hover:text-white">Sell on Gulsera</Link></span>
+            <Link href="/explore?sort=deals" className={`${link} !text-gs-pink font-semibold`}>Sale</Link>
+            <span className="ml-auto flex shrink-0 items-center gap-4 text-[12.5px] text-gs-muted"><span className="hidden items-center gap-1.5 xl:flex"><ShieldCheck className="h-4 w-4 text-gs-ink" />Verified stores</span><span className="hidden items-center gap-1.5 xl:flex"><Wallet className="h-4 w-4 text-gs-ink" />Cash on delivery</span><Link href="/become-a-seller" className="rounded-full border border-gs-ink px-4 py-1 text-[12.5px] font-semibold text-gs-ink hover:bg-gs-ivory">Sell on Gulsera</Link></span>
           </div>
         </nav>
       </header>
@@ -257,7 +257,7 @@ export function BottomNav() {
         {NAV.map(({ href, label, Icon }) => {
           const on = isActive(path, href);
           return (
-            <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-gs-burgundy" : "text-gs-muted"}`}>
+            <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-gs-pink" : "text-gs-muted"}`}>
               <Icon className="h-6 w-6" strokeWidth={on ? 2.1 : 1.6} fill={on && label === "Home" ? "currentColor" : "none"} />
               {label}
             </Link>
@@ -272,7 +272,7 @@ export function Footer() {
   const col = (t: string, items: [string, string][]) => (
     <div>
       <p className="mb-3 text-[14px] font-semibold text-gs-ink">{t}</p>
-      <ul className="space-y-2">{items.map(([l, h]) => <li key={l}><Link href={h} className="hover:text-gs-burgundy">{l}</Link></li>)}</ul>
+      <ul className="space-y-2">{items.map(([l, h]) => <li key={l}><Link href={h} className="hover:text-gs-pink">{l}</Link></li>)}</ul>
     </div>
   );
   return (
@@ -280,12 +280,12 @@ export function Footer() {
       <div className="bg-gs-blush">
         <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-4 px-4 py-8 md:flex-row md:items-center">
           <div>
-            <p className="font-serif text-[24px] text-gs-burgundy md:text-[28px]">Be first to know</p>
+            <p className="font-semibold text-[24px] text-gs-ink md:text-[28px]">Be first to know</p>
             <p className="text-[13.5px] text-gs-muted">New drops, store launches and member-only offers. No spam.</p>
           </div>
-          <form onSubmit={(e) => e.preventDefault()} className="flex w-full max-w-md overflow-hidden rounded-full border border-gs-rose bg-white md:w-auto md:min-w-[420px]">
+          <form onSubmit={(e) => e.preventDefault()} className="flex w-full max-w-md overflow-hidden rounded-full border border-gs-border bg-white md:w-auto md:min-w-[420px]">
             <input type="email" required placeholder="Your email address" aria-label="Email address" className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] outline-none" />
-            <button className="bg-gs-burgundy px-6 text-[14px] font-semibold text-white hover:bg-gs-deep">Subscribe</button>
+            <button className="bg-gs-pink px-6 text-[14px] font-semibold text-white hover:bg-gs-pinkHover">Subscribe</button>
           </form>
         </div>
       </div>

@@ -10,14 +10,16 @@ const config: Config = {
     extend: {
       colors: {
         gs: {
-          burgundy: "#790C36",
-          deep: "#590A29",
-          blush: "#F9EDEF",
-          ivory: "#F8F3EF",
-          rose: "#DDBFC4",
-          ink: "#202020",
-          muted: "#666166",
-          border: "#E8E3E3",
+          // Gulsera Brand & Colour Guide (Dec 2026). Follow strictly.
+          burgundy: "#790D36", // logo, brand panels, top bar only (about 2%)
+          pink: "#D81B60", // shopping actions and offers: Add to Bag, Shop Now, Checkout, discounts
+          pinkHover: "#C2185B", // hover on pink buttons
+          ink: "#111111", // text, headings, icons
+          muted: "#666666", // secondary text
+          ivory: "#F5F5F5", // sections and cards
+          border: "#E5E5E5", // borders and dividers
+          blush: "#FCE4EC", // discount background
+          green: "#15803D", // in stock text
         },
         solamo: {
           green: "#79B900",
@@ -32,7 +34,8 @@ const config: Config = {
         sans: ["var(--font-albert-sans)", "sans-serif"],
         josefin: ["var(--font-josefin)", "sans-serif"],
         inter: ["Inter", "system-ui", "sans-serif"],
-        serif: ["'Playfair Display'", "Georgia", "serif"],
+        // Playfair Display only on promotional banners (hero, campaigns, collections, sell banner). Inter everywhere else.
+        promo: ["'Playfair Display'", "Georgia", "serif"],
       },
     },
   },

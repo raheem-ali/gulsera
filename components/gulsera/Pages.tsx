@@ -17,7 +17,7 @@ export function Brands() {
   return (
     <Page search={false}>
       <div className="px-4">
-        <h1 className="text-[22px] font-semibold text-gs-burgundy">Brands &amp; Boutiques</h1>
+        <h1 className="text-[22px] font-semibold text-gs-ink">Brands &amp; Boutiques</h1>
         <p className="mt-1 text-[14px] text-gs-muted">Independent shops selling on Gulsera.</p>
         <label className="mt-4 flex h-12 items-center gap-3 rounded-full border border-gs-border px-4">
           <Search className="h-5 w-5 text-gs-muted" />
@@ -31,7 +31,7 @@ export function Brands() {
               const n = products.filter((p) => p.seller === s.slug).length;
               return (
                 <li key={s.slug}>
-                  <Link href={`/brand/${s.slug}`} className="flex items-center gap-4 rounded-xl border border-gs-border p-4 hover:border-gs-rose">
+                  <Link href={`/brand/${s.slug}`} className="flex items-center gap-4 rounded-xl border border-gs-border p-4 hover:border-gs-pink">
                     <BrandLogo s={s} />
                     <div className="flex-1">
                       <p className="text-[15px] font-semibold">{s.name}</p>
@@ -51,7 +51,7 @@ export function Brands() {
 
 function BrandLogo({ s, big = false }: { s: Seller; big?: boolean }) {
   return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-gs-blush font-serif text-gs-burgundy ${big ? "h-20 w-20 text-[30px]" : "h-12 w-12 text-[20px]"}`}>
+    <span className={`grid shrink-0 place-items-center rounded-full bg-gs-blush font-semibold text-gs-ink ${big ? "h-20 w-20 text-[30px]" : "h-12 w-12 text-[20px]"}`}>
       {s.name[0]}
     </span>
   );
@@ -73,7 +73,7 @@ export function BrandProfile({ slug }: { slug: string }) {
           </div>
         </div>
         <DeliveryTable slug={s.slug} />
-        <h2 className="mt-6 text-[18px] font-semibold text-gs-burgundy">Products ({list.length})</h2>
+        <h2 className="mt-6 text-[18px] font-semibold text-gs-ink">Products ({list.length})</h2>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
           {list.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
@@ -116,7 +116,7 @@ export function Saved() {
   return (
     <Page search={false}>
       <div className="px-4">
-        <h1 className="text-[22px] font-semibold text-gs-burgundy">Saved</h1>
+        <h1 className="text-[22px] font-semibold text-gs-ink">Saved</h1>
       </div>
       {!ready ? <div className="h-64" /> : list.length === 0 ? (
         <EmptyState title="Nothing saved yet" text="Tap the heart on any item to keep it here." action="Explore" href="/explore" />
@@ -143,7 +143,7 @@ export function Account() {
     return (
       <Page search={false}>
         <div className="mx-auto max-w-md px-4">
-          <h1 className="font-serif text-[30px] text-gs-burgundy">Welcome to Gulsera</h1>
+          <h1 className="font-semibold text-[30px] text-gs-ink">Welcome to Gulsera</h1>
           <p className="mt-1 text-[14px] text-gs-muted">Sign in to see your orders and saved addresses. You can also shop as a guest.</p>
           <form
             className="mt-6 space-y-4"
@@ -174,7 +174,7 @@ export function Account() {
     <Page search={false}>
       <div className="mx-auto max-w-2xl px-4">
         <div className="flex items-center gap-4 rounded-2xl bg-gs-blush p-5">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-gs-burgundy font-serif text-[22px] text-white">{user.name[0]?.toUpperCase()}</span>
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-gs-pink font-semibold text-[22px] text-white">{user.name[0]?.toUpperCase()}</span>
           <div className="min-w-0">
             <p className="text-[18px] font-semibold">Hi, {user.name.split(" ")[0]}</p>
             <p className="truncate text-[13px] text-gs-muted">{user.email}</p>
@@ -182,14 +182,14 @@ export function Account() {
         </div>
 
         <section id="orders" className="mt-6 scroll-mt-4">
-          <h2 className="flex items-center gap-2 text-[17px] font-semibold"><Package className="h-5 w-5 text-gs-burgundy" /> My orders</h2>
+          <h2 className="flex items-center gap-2 text-[17px] font-semibold"><Package className="h-5 w-5 text-gs-ink" /> My orders</h2>
           {orders.length === 0 ? (
-            <p className="mt-2 text-[14px] text-gs-muted">No orders yet. <Link className="font-semibold text-gs-burgundy" href="/explore">Start shopping</Link></p>
+            <p className="mt-2 text-[14px] text-gs-muted">No orders yet. <Link className="font-semibold text-gs-pink" href="/explore">Start shopping</Link></p>
           ) : (
             <ul className="mt-3 space-y-2">
               {orders.map((o) => (
                 <li key={o.id}>
-                  <Link href={`/order/${o.id}`} className="flex items-center gap-3 rounded-xl border border-gs-border p-3 hover:border-gs-rose">
+                  <Link href={`/order/${o.id}`} className="flex items-center gap-3 rounded-xl border border-gs-border p-3 hover:border-gs-pink">
                     <img src={o.lines[0]?.image} alt="" className="h-14 w-11 rounded-md object-cover object-top" />
                     <div className="flex-1 text-[13px]">
                       <p className="font-semibold">{o.id} · {money(o.total)}</p>
@@ -212,7 +212,7 @@ export function Account() {
 
         <SellerCard />
 
-        <button type="button" onClick={signOut} className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-gs-border text-[14px] font-semibold text-gs-burgundy">
+        <button type="button" onClick={signOut} className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-gs-border text-[14px] font-semibold text-gs-pink">
           <LogOut className="h-4 w-4" /> Sign out
         </button>
       </div>
@@ -223,7 +223,7 @@ export function Account() {
 function Row({ Icon, title, sub, href, id }: { Icon: React.ElementType; title: string; sub: string; href?: string; id?: string }) {
   const inner = (
     <>
-      <Icon className="h-5 w-5 text-gs-burgundy" strokeWidth={1.6} />
+      <Icon className="h-5 w-5 text-gs-ink" strokeWidth={1.6} />
       <span className="flex-1"><span className="block text-[14px] font-medium">{title}</span><span className="block text-[12px] text-gs-muted">{sub}</span></span>
       {href && <ChevronRight className="h-5 w-5 text-gs-muted" />}
     </>
@@ -235,7 +235,7 @@ function Row({ Icon, title, sub, href, id }: { Icon: React.ElementType; title: s
 function SellerCard() {
   return (
     <section id="seller" className="mt-6 scroll-mt-4 rounded-2xl bg-gs-ivory p-5">
-      <p className="flex items-center gap-2 font-serif text-[22px] text-gs-burgundy"><Store className="h-5 w-5" /> Sell on Gulsera</p>
+      <p className="font-semibold flex items-center gap-2 text-[22px] text-gs-ink"><Store className="h-5 w-5" /> Sell on Gulsera</p>
       <p className="mt-1 text-[13px] text-gs-muted">Open your shop, list your products, and receive every order by email.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button href="mailto:sellers@gulsera.example?subject=I%20want%20to%20sell%20on%20Gulsera" variant="outline">Become a seller</Button>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Shop kurtis, co-ords, dresses, abayas and eastern wear from independent boutiques and brands on Gulsera.",
 };
 
-export const viewport: Viewport = { themeColor: "#790C36", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#790D36", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
