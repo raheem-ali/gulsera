@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Check, Mail, Ruler, RotateCcw, Truck, X } from "lucide-react";
+import { ArrowLeft, Banknote, Check, Ruler, RotateCcw, Store, Truck, X } from "lucide-react";
 import { categoryBySlug, money, products, sellerBySlug, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
-import { CITIES, OTHER_CITY, quote } from "@/lib/gulsera/delivery";
 import { BagButton, Page } from "./Shell";
 import { Button, ProductCard, SaveButton } from "./ui";
 
@@ -18,7 +17,7 @@ const SIZE_GUIDE = [
 ];
 
 export default function ProductDetail({ p }: { p: Product }) {
-  const { addToBag, city, setCity, deliveryOf } = useShop();
+  const { addToBag, deliveryOf } = useShop();
   const seller = sellerBySlug(p.seller)!;
   const [img, setImg] = useState(0);
   const [size, setSize] = useState("");
@@ -27,7 +26,6 @@ export default function ProductDetail({ p }: { p: Product }) {
   const [added, setAdded] = useState(false);
   const [guide, setGuide] = useState(false);
   const soldOut = p.stock === 0;
-  const dq = (() => { const d = deliveryOf(p.seller); return d ? quote(d, city, p.price) : { available: false as const }; })();
   const more = products.filter((x) => x.id !== p.id && (x.category === p.category || x.seller === p.seller)).slice(0, 6);
 
   const add = () => {
@@ -122,24 +120,13 @@ export default function ProductDetail({ p }: { p: Product }) {
             </div>
           )}
 
-          <div className="mt-6 space-y-3 rounded-xl border border-gs-border p-4 text-[13px] text-gs-muted">
-            <div className="flex gap-3">
-              <Truck className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} />
-              <div className="flex-1">
-                <label className="flex flex-wrap items-center gap-x-2">
-                  Delivery to
-                  <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Delivery city" className="min-h-9 rounded-md border border-gs-border bg-white px-1.5 font-semibold text-gs-ink outline-none">
-                    {[...CITIES, OTHER_CITY].map((c) => <option key={c}>{c}</option>)}
-                  </select>
-                </label>
-                <p className="mt-1">
-                  {dq.available ? <><b className="text-gs-ink">{dq.fee === 0 ? "Free delivery" : money(dq.fee)}</b> · {dq.days} · charge set by {seller.name}</> : <span className="text-red-700">{seller.name} does not deliver to this city.</span>}
-                </p>
-              </div>
-            </div>
-            <p className="flex gap-3"><RotateCcw className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Returns within 7 days if unworn with tags.</p>
-            <p className="flex gap-3"><Mail className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Sold by {seller.name}. Your order goes to the shop by email.</p>
-          </div>
+          {/* delivery city and charge are picked at checkout, not here */}
+          <ul className="mt-6 space-y-3 rounded-xl border border-gs-border p-4 text-[13px] text-gs-ink">
+            <li className="flex items-center gap-3"><Store className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> <span>Sold by <Link href={`/brand/${seller.slug}`} className="font-semibold underline">{seller.name}</Link></span></li>
+            <li className="flex items-center gap-3"><Banknote className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Cash on delivery available</li>
+            <li className="flex items-center gap-3"><RotateCcw className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Easy 7-day returns</li>
+            <li className="flex items-center gap-3"><Truck className="h-5 w-5 shrink-0 text-gs-burgundy" strokeWidth={1.6} /> Delivery in {deliveryOf(p.seller)?.days ?? "3–5 days"}</li>
+          </ul>
 
           <div className="mt-6">
             <h2 className="text-[15px] font-semibold">Details</h2>
