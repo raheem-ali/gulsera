@@ -40,7 +40,7 @@ function Gallery({ p, img, setImg }: { p: Product; img: number; setImg: (i: numb
     <>
       <div className="relative md:hidden">
         <div className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-gs-ivory" onScroll={(e) => setImg(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-          {p.images.map((src, i) => <img key={src} src={src} alt={i ? "" : p.name} className="aspect-[4/5] w-full shrink-0 snap-center object-cover object-top" />)}
+          {p.images.map((src, i) => <img key={src} src={src} alt={i ? "" : p.name} className="aspect-[4/5] max-h-[65vh] w-full shrink-0 snap-center object-cover object-top" />)}
         </div>
         {p.images.length > 1 && <span className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-2.5 py-1 text-[12px] font-medium text-white">{img + 1} / {p.images.length}</span>}
         <SaveButton id={p.id} className="absolute right-3 top-3 rounded-full bg-white/90" />
@@ -56,7 +56,7 @@ function Gallery({ p, img, setImg }: { p: Product; img: number; setImg: (i: numb
           </div>
         )}
         <div
-          className="relative flex-1 cursor-zoom-in self-start overflow-hidden rounded-xl bg-gs-ivory"
+          className="relative mx-auto w-full max-w-[calc((100vh-230px)*0.8)] flex-1 cursor-zoom-in self-start overflow-hidden rounded-xl bg-gs-ivory"
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
             setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
@@ -204,7 +204,7 @@ export default function ProductDetail({ p }: { p: Product }) {
           {p.compareAt && p.compareAt > p.price && <p className="mt-1 text-[14px] font-medium text-gs-pink">You save {money(p.compareAt - p.price)}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
             <span className="rounded-md bg-gs-ivory px-2.5 py-1.5">{p.fabric}</span>
-            {soldOut ? <span className="rounded-md bg-gs-ivory px-2.5 py-1.5 font-medium">Sold out</span> : p.stock <= 5 ? <span className="rounded-md bg-gs-blush px-2.5 py-1.5 font-medium text-gs-pink">Only {p.stock} left</span> : <span className="rounded-md bg-gs-ivory px-2.5 py-1.5 font-medium text-gs-green">In stock</span>}
+            {soldOut ? <span className="rounded-md bg-red-600/90 px-2.5 py-1.5 font-medium text-white">Sold out</span> : p.stock <= 5 ? <span className="rounded-md bg-gs-blush px-2.5 py-1.5 font-medium text-gs-pink">Only {p.stock} left</span> : <span className="rounded-md bg-gs-ivory px-2.5 py-1.5 font-medium text-gs-green">In stock</span>}
             {p.newArrival && <span className="rounded-md bg-gs-blush px-2.5 py-1.5 font-medium text-gs-pink">New arrival</span>}
           </div>
 
@@ -243,7 +243,7 @@ export default function ProductDetail({ p }: { p: Product }) {
               <span className="w-6 text-center text-[15px] font-semibold" aria-label="Quantity">{qty}</span>
               <button type="button" aria-label="More" onClick={() => setQty(qty + 1)} disabled={qty >= maxQty} className="grid h-12 w-10 place-items-center disabled:opacity-30"><Plus className="h-4 w-4" /></button>
             </div>
-            <Button onClick={() => add()} disabled={soldOut} className="flex-1 whitespace-nowrap !px-2">{soldOut ? "Sold out" : "Add to Bag"}</Button>
+            <Button onClick={() => add()} disabled={soldOut} className={`flex-1 whitespace-nowrap !px-2 ${soldOut ? "!bg-red-600" : ""}`}>{soldOut ? "Sold out" : "Add to Bag"}</Button>
             {!soldOut && <Button onClick={() => add(true)} variant="outline" className="flex-1 whitespace-nowrap !px-2">Buy now</Button>}
           </div>
 

@@ -498,6 +498,7 @@ export default function Home() {
       <TopBlock />
       <QuickLinks />
       <Deals />
+      <Reviews />
       <Categories />
       <Campaigns />
       <Trending />
@@ -515,7 +516,6 @@ export default function Home() {
       <HowItWorks />
       <FeaturedBrands />
       <SellBanner />
-      <Reviews />
       <Benefits />
       <JustForYou />
       <Faq />

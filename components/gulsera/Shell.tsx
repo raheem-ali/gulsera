@@ -190,8 +190,8 @@ export function Header({ search = true }: { search?: boolean }) {
       <header className="sticky top-0 z-40 border-b border-gs-border bg-white">
         <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 py-2.5 md:gap-8">
           <Link href="/" aria-label="Gulsera home" className="shrink-0"><Wordmark className="h-8 md:h-11" /></Link>
-          {search && <div className="hidden max-w-3xl flex-1 md:block"><SearchBox /></div>}
-          <div className="ml-auto flex items-center md:ml-0">
+          {search && <div className="hidden min-w-0 flex-1 md:block"><SearchBox /></div>}
+          <div className="ml-auto flex shrink-0 items-center">
             <AccountMenu />
             <div className="md:hidden"><IconLink href="/account" label={user ? user.name : "Account"}><User className="h-[22px] w-[22px]" strokeWidth={1.6} /></IconLink></div>
             <IconLink href="/wishlist" label="Saved" count={saved.length}><Heart className="h-[22px] w-[22px]" strokeWidth={1.6} /></IconLink>

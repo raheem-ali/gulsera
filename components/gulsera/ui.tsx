@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Heart, ShoppingBag, Star } from "lucide-react";
 import { money, sellerBySlug, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
@@ -54,6 +55,9 @@ export function Stars({ r, n }: { r: number; n?: number }) {
 export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean }) {
   const seller = sellerBySlug(p.seller);
   const { addToBag } = useShop();
+  const router = useRouter();
+  /** Quick add from a card uses the first size and colour; the product page lets the buyer choose. */
+  const quick = { productId: p.id, size: p.sizes[0], color: p.colors[0]?.name ?? "", qty: 1 };
   const { r, n } = ratingOf(p.id);
   const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
   return (
@@ -63,7 +67,7 @@ export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean })
           <img src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
           {off > 0 && p.stock > 0 && <span className="absolute left-2 top-2 rounded bg-gs-pink px-1.5 py-0.5 text-[11px] font-bold text-white">-{off}%</span>}
           {p.newArrival && <span className="absolute bottom-2 left-2 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-gs-ink">NEW</span>}
-          {p.stock === 0 && <span className="absolute inset-x-0 bottom-0 bg-white/90 py-1 text-center text-[11px] font-medium text-gs-muted">Sold out</span>}
+          {p.stock === 0 && <span className="absolute inset-x-0 bottom-0 bg-red-600/90 py-1 text-center text-[11px] font-semibold text-white">Sold out</span>}
         </div>
         <div className="space-y-1 px-2.5 pt-2">
           <p className="line-clamp-2 min-h-[2.5rem] text-[13.5px] leading-snug text-gs-ink">{p.name}</p>
@@ -76,15 +80,19 @@ export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean })
         </div>
       </Link>
       <SaveButton id={p.id} className="absolute right-0 top-0 rounded-bl-xl bg-white/80" />
-      <div className="mt-auto p-2.5">
-        <button
-          type="button"
-          disabled={p.stock === 0}
-          onClick={() => addToBag({ productId: p.id, size: p.sizes[0], color: p.colors[0]?.name ?? "", qty: 1 })}
-          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-gs-ink text-[13px] font-semibold text-gs-ink transition hover:border-gs-pink hover:bg-gs-pink hover:text-white disabled:opacity-40"
-        >
-          <ShoppingBag className="h-4 w-4" /> Add to cart
-        </button>
+      <div className="mt-auto space-y-1.5 p-2.5">
+        {p.stock === 0 ? (
+          <span className="flex h-9 w-full items-center justify-center rounded-lg bg-red-600/90 text-[13px] font-semibold text-white">Sold out</span>
+        ) : (
+          <>
+            <button type="button" onClick={() => addToBag(quick)} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gs-pink text-[13px] font-semibold text-white transition hover:bg-gs-pinkHover">
+              <ShoppingBag className="h-4 w-4" /> Add to Bag
+            </button>
+            <button type="button" onClick={() => { addToBag(quick); router.push("/cart"); }} className="flex h-9 w-full items-center justify-center rounded-lg border border-gs-ink bg-white text-[13px] font-semibold text-gs-ink transition hover:bg-gs-ivory">
+              Buy now
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
