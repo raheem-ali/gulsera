@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Gem, Gift, Percent, Tag, ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Headphones, Package, Plus, Quote, RotateCcw, ShieldCheck, Sparkles, Store, Truck, Wallet, Zap } from "lucide-react";
-import { categories, collections, heroSlides, occasions, products, sellers } from "@/lib/gulsera/data";
+import { categories, collections, heroSlides, inCategory, occasions, products, sellers } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
 import { Page } from "./Shell";
 import { ProductCard, Stars } from "./ui";
@@ -71,7 +71,7 @@ function TopBlock() {
       <div className="grid min-w-0 gap-3">
         <Hero />
         <div className="grid grid-cols-3 gap-3">
-          {[{ t: "Up to 40% off", s: "Deals of the day", h: "/explore?sort=deals", i: "/gulsera/camp-festive.jpg" }, { t: "New this week", s: "Fresh arrivals", h: "/explore?sort=new", i: "/gulsera/p2.jpg" }, { t: "Modest wear", s: "Abayas & more", h: "/explore?category=abayas", i: "/gulsera/cat-abayas.jpg" }].map((x) => (
+          {[{ t: "Up to 40% off", s: "Deals of the day", h: "/explore?sort=deals", i: "/gulsera/camp-festive.jpg" }, { t: "New this week", s: "Fresh arrivals", h: "/explore?sort=new", i: "/gulsera/p2.jpg" }, { t: "Modest wear", s: "Abayas & more", h: "/explore?category=modest-wear&sub=abayas", i: "/gulsera/cat-abayas.jpg" }].map((x) => (
             <Link key={x.t} href={x.h} className="relative flex h-[88px] overflow-hidden rounded-xl bg-gs-blush md:h-[104px]">
               <img src={x.i} alt="" loading="lazy" className="absolute right-0 top-0 h-full w-2/5 object-cover object-top" />
               <span className="relative z-10 flex w-3/5 flex-col justify-center pl-3 md:pl-4"><b className="font-semibold text-[15px] leading-tight text-gs-ink md:text-[19px]">{x.t}</b><span className="text-[11px] text-gs-muted md:text-[12.5px]">{x.s}</span></span>
@@ -120,8 +120,9 @@ function QuickLinks() {
 }
 
 function CategoryRow({ slug }: { slug: string }) {
-  const c = categories.find((x) => x.slug === slug)!;
-  const list = products.filter((p) => p.category === slug).slice(0, 10);
+  const c = categories.find((x) => x.slug === slug);
+  if (!c) return null; // hidden until it has enough products
+  const list = products.filter((p) => inCategory(p, slug)).slice(0, 10);
   return (
     <section className={`${SEC} grid gap-3 lg:grid-cols-[230px_minmax(0,1fr)]`}>
       <Link href={`/explore?category=${slug}`} className="relative hidden overflow-hidden rounded-xl bg-gs-blush lg:block">
@@ -131,6 +132,7 @@ function CategoryRow({ slug }: { slug: string }) {
       </Link>
       <div>
         <Title href={`/explore?category=${slug}`}>{c.name}</Title>
+        <div className="no-scrollbar -mt-1 mb-3 flex gap-2 overflow-x-auto">{c.subs.map((x) => <Link key={x.slug} href={`/explore?category=${slug}&sub=${x.slug}`} className="shrink-0 whitespace-nowrap rounded-full border border-gs-border px-3 py-1 text-[12.5px] hover:border-gs-pink hover:text-gs-pink">{x.name}</Link>)}</div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       </div>
     </section>
@@ -266,7 +268,7 @@ function TopStores() {
 
 function Trending() {
   const [tab, setTab] = useState("all");
-  const list = (tab === "all" ? products : products.filter((p) => p.category === tab)).slice(0, 12);
+  const list = (tab === "all" ? products : products.filter((p) => inCategory(p, tab))).slice(0, 12);
   return (
     <section className={SEC}>
       <Title href="/explore" sub="What shoppers are adding to their bags this week">Trending now</Title>
@@ -502,13 +504,13 @@ export default function Home() {
       <Reviews />
       <Campaigns />
       <Trending />
-      <CategoryRow slug="kurtis" />
-      <CategoryRow slug="co-ords" />
+      <CategoryRow slug="ready-to-wear" />
+      <CategoryRow slug="luxury-pret" />
       <TopStores />
-      <CategoryRow slug="dresses" />
+      <CategoryRow slug="formal-wear" />
       <PriceTiles />
       <BestSellers />
-      <CategoryRow slug="abayas" />
+      <CategoryRow slug="modest-wear" />
       <Collections />
       <WomenSupportingWomen />
       <Occasions />

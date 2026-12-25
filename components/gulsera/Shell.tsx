@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Globe, Headphones, Heart, Home, LayoutGrid, LogOut, MapPin, Package, Search, ShieldCheck, ShoppingBag, Store, Truck, User, Wallet } from "lucide-react";
 import { productById, useShop } from "@/lib/gulsera/shop";
 import { CITIES } from "@/lib/gulsera/delivery";
-import { categories, collections, money, occasions, products, sellers } from "@/lib/gulsera/data";
+import { categories, inCategory, mainNav, money, occasions, products, sellers } from "@/lib/gulsera/data";
 
 export const NAV = [
   { href: "/", label: "Home", Icon: Home },
@@ -112,7 +112,7 @@ export function SearchBox({ initial = "", autoFocus = false }: { initial?: strin
   const [cat, setCat] = useState("");
   const [open, setOpen] = useState(false);
   const term = q.trim().toLowerCase();
-  const hits = term ? products.filter((p) => (!cat || p.category === cat) && `${p.name} ${p.category} ${p.fabric}`.toLowerCase().includes(term)) : [];
+  const hits = term ? products.filter((p) => (!cat || inCategory(p, cat)) && `${p.name} ${p.category} ${p.fabric}`.toLowerCase().includes(term)) : [];
   const storeHits = term ? sellers.filter((s) => s.name.toLowerCase().includes(term)) : [];
   const run = (t: string) => {
     setOpen(false);
@@ -178,7 +178,9 @@ function TopBar() {
   );
 }
 
-const TAG: Record<string, string> = { "co-ords": "Hot", "winter-wear": "New" };
+const TAG: Record<string, string> = { "luxury-pret": "Hot", unstitched: "New" };
+/** Sheet menu items whose category has enough products (Sale always shows). */
+const navShown = () => mainNav.filter((n) => !n.cat || categories.some((c) => c.slug === n.cat));
 
 export function Header({ search = true }: { search?: boolean }) {
   const path = usePathname();
@@ -200,8 +202,7 @@ export function Header({ search = true }: { search?: boolean }) {
         </div>
         {search && <div className="px-4 pb-2 md:hidden"><SearchBox /></div>}
         <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 pb-2.5 md:hidden">
-          {categories.map((c) => <Link key={c.slug} href={`/explore?category=${c.slug}`} className="shrink-0 rounded-full border border-gs-border px-3.5 py-1.5 text-[12.5px] font-medium">{c.name}</Link>)}
-          <Link href="/explore?sort=deals" className="shrink-0 rounded-full bg-gs-pink px-3.5 py-1.5 text-[12.5px] font-medium text-white">Sale</Link>
+          {navShown().map((n) => <Link key={n.label} href={n.href} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium ${n.cat ? "border border-gs-border" : "bg-gs-pink text-white"}`}>{n.label}</Link>)}
         </div>
         <nav aria-label="Categories" className="hidden border-t border-gs-border md:block">
           <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-4">
@@ -209,17 +210,16 @@ export function Header({ search = true }: { search?: boolean }) {
               <button className="flex items-center gap-1.5 rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-pink"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
               <div className="invisible absolute inset-x-0 top-full border-b border-gs-border bg-white opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_170px_170px_170px_240px] gap-7 px-4 py-6">
-                  <div className="grid grid-cols-6 gap-3">
+                  <div className="grid grid-cols-4 gap-x-5 gap-y-4">
                     {categories.map((c) => (
-                      <Link key={c.slug} href={`/explore?category=${c.slug}`} className="group/c text-center">
-                        <img src={c.image} alt="" className="aspect-[4/5] w-full rounded-xl object-cover object-top" />
-                        <span className="mt-1.5 block text-[13px] font-medium group-hover/c:text-gs-pink">{c.name}</span>
-                        <span className="block text-[11.5px] text-gs-muted">{products.filter((p) => p.category === c.slug).length} items</span>
-                      </Link>
+                      <div key={c.slug}>
+                        <Link href={`/explore?category=${c.slug}`} className="text-[13.5px] font-semibold text-gs-ink hover:text-gs-pink">{c.name} <span className="font-normal text-gs-muted">({products.filter((p) => inCategory(p, c.slug)).length})</span></Link>
+                        <ul className="mt-1 space-y-1 text-[13px] text-gs-muted">{c.subs.map((x) => <li key={x.slug}><Link href={`/explore?category=${c.slug}&sub=${x.slug}`} className="hover:text-gs-pink">{x.name}</Link></li>)}</ul>
+                      </div>
                     ))}
                   </div>
                   <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">By occasion</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{occasions.map((o) => <li key={o.slug}><Link href={`/explore?occasion=${o.slug}`} className="hover:text-gs-pink">{o.name}</Link></li>)}</ul></div>
-                  <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">Collections</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{collections.map((c) => <li key={c.slug}><Link href={`/explore?collection=${c.slug}`} className="hover:text-gs-pink">{c.name}</Link></li>)}<li><Link href="/explore?sort=new" className="font-semibold text-gs-pink">New arrivals</Link></li></ul></div>
+                  <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">By season</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{["Summer", "Winter", "All season"].map((x) => <li key={x}><Link href={`/explore?season=${encodeURIComponent(x)}`} className="hover:text-gs-pink">{x}</Link></li>)}<li><Link href="/explore?sort=new" className="font-semibold text-gs-pink">New arrivals</Link></li></ul></div>
                   <div><p className="mb-2 text-[13px] font-semibold text-gs-ink">By price</p><ul className="space-y-1.5 text-[13px] text-gs-muted">{[["Under PKR 5,000", "0-5000"], ["PKR 5,000 – 8,000", "5000-8000"], ["PKR 8,000 – 10,000", "8000-10000"], ["Above PKR 10,000", "10000-999999"]].map(([l, v]) => <li key={v}><Link href={`/explore?price=${v}`} className="hover:text-gs-pink">{l}</Link></li>)}</ul></div>
                   <Link href="/explore?sort=deals" className="relative block overflow-hidden rounded-xl bg-gs-blush">
                     <img src="/gulsera/camp-festive.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
@@ -229,8 +229,8 @@ export function Header({ search = true }: { search?: boolean }) {
                 </div>
               </div>
             </div>
-            {categories.slice(0, 5).map((c) => (
-              <Link key={c.slug} href={`/explore?category=${c.slug}`} className={link}>{c.name}{TAG[c.slug] && <span className="rounded bg-gs-pink px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[c.slug]}</span>}</Link>
+            {navShown().filter((n) => n.cat).map((n) => (
+              <Link key={n.label} href={n.href} className={link}>{n.label}{TAG[n.cat!] && <span className="rounded bg-gs-pink px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[n.cat!]}</span>}</Link>
             ))}
             <div className="group relative">
               <Link href="/brand" className={`${link} ${path.startsWith("/brand") ? "text-gs-pink" : ""}`}>Stores<ChevronDown className="h-3.5 w-3.5" /></Link>
@@ -239,7 +239,6 @@ export function Header({ search = true }: { search?: boolean }) {
                 <Link href="/brand" className="mt-1 block border-t border-gs-border px-4 pt-2 text-[13px] font-semibold text-gs-pink">View all stores</Link>
               </div>
             </div>
-            <Link href="/explore?sort=new" className={link}>New in</Link>
             <Link href="/explore?sort=deals" className={`${link} !text-gs-pink font-semibold`}>Sale</Link>
             <span className="ml-auto flex shrink-0 items-center gap-4 text-[12.5px] text-gs-muted"><span className="hidden items-center gap-1.5 xl:flex"><ShieldCheck className="h-4 w-4 text-gs-ink" />Verified stores</span><span className="hidden items-center gap-1.5 xl:flex"><Wallet className="h-4 w-4 text-gs-ink" />Cash on delivery</span><Link href="/become-a-seller" className="rounded-full border border-gs-ink px-4 py-1 text-[12.5px] font-semibold text-gs-ink hover:bg-gs-ivory">Sell on Gulsera</Link></span>
           </div>
@@ -294,7 +293,7 @@ export function Footer() {
           <Wordmark className="h-9" />
           <p className="mt-3 leading-relaxed">Pakistan&apos;s marketplace for women&apos;s fashion. Independent boutiques and brands, one cart, one checkout.</p>
         </div>
-        {col("Shop", categories.slice(0, 5).map((c) => [c.name, `/explore?category=${c.slug}`] as [string, string]))}
+        {col("Shop", navShown().map((n) => [n.label, n.href] as [string, string]))}
         {col("Customer care", [["Your orders", "/account#orders"], ["Contact support", "/account#support"], ["Returns & exchanges", "/account#support"], ["Contact us", "/contact-us"]])}
         {col("Sell on Gulsera", [["Open your shop", "/become-a-seller"], ["Delivery rates", "/seller/delivery"], ["Seller guide", "/become-a-seller"]])}
         {col("Company", [["About us", "/about-us"], ["All stores", "/brand"], ["Saved items", "/wishlist"]])}

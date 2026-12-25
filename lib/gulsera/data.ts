@@ -9,7 +9,8 @@ import type { DeliverySettings } from "./delivery";
 
 const img = (f: string) => `/gulsera/${f}`;
 
-export type Category = { slug: string; name: string; image: string };
+export type SubCategory = { slug: string; name: string };
+export type Category = { slug: string; name: string; image: string; subs: SubCategory[] };
 export type Occasion = { slug: string; name: string; icon: string };
 export type Collection = { slug: string; name: string; image: string };
 export type Seller = {
@@ -31,6 +32,13 @@ export type Product = {
   compareAt?: number;
   images: string[];
   category: string;
+  /** Sub-category slug (see categories[].subs). */
+  sub: string;
+  /** Every [category, sub] the product is listed in. The first is the main one. */
+  listings: [string, string][];
+  stitched: "Stitched" | "Unstitched";
+  pieces: number;
+  season: string;
   occasions: string[];
   collection?: string;
   seller: string;
@@ -43,14 +51,41 @@ export type Product = {
   createdAt: number;
 };
 
-export const categories: Category[] = [
-  { slug: "kurtis", name: "Kurtis", image: img("cat-kurtis.jpg") },
-  { slug: "co-ords", name: "Co-ords", image: img("cat-coords.jpg") },
-  { slug: "dresses", name: "Dresses", image: img("cat-dresses.jpg") },
-  { slug: "abayas", name: "Abayas", image: img("cat-abayas.jpg") },
-  { slug: "eastern-wear", name: "Eastern Wear", image: img("cat-eastern.jpg") },
-  { slug: "winter-wear", name: "Winter Wear", image: img("cat-winter.jpg") },
+const sub = (name: string, slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-")) => ({ slug, name });
+/** Category tree from the client sheet (Ecom Categories, Gulsera tab). */
+const allCategories: Category[] = [
+  { slug: "unstitched", name: "Unstitched", image: img("col-lawn.jpg"), subs: [sub("1 Piece", "unstitched-1-piece"), sub("2 Piece", "unstitched-2-piece"), sub("3 Piece", "unstitched-3-piece")] },
+  { slug: "ready-to-wear", name: "Ready to Wear", image: img("cat-kurtis.jpg"), subs: [sub("Kurtis"), sub("Pret"), sub("2 Piece", "rtw-2-piece"), sub("3 Piece", "rtw-3-piece")] },
+  { slug: "luxury-pret", name: "Luxury Pret", image: img("p3.jpg"), subs: [sub("Embroidered"), sub("Luxury Collections"), sub("Designer Wear")] },
+  { slug: "formal-wear", name: "Formal Wear", image: img("camp-festive.jpg"), subs: [sub("Party Wear"), sub("Wedding Wear"), sub("Evening Wear")] },
+  { slug: "bridal-wear", name: "Bridal Wear", image: img("camp-festive.jpg"), subs: [sub("Bridal Dresses"), sub("Mehndi"), sub("Barat"), sub("Walima")] },
+  { slug: "western-wear", name: "Western Wear", image: img("cat-coords.jpg"), subs: [sub("Tops"), sub("Shirts", "western-shirts"), sub("Dresses"), sub("Jeans"), sub("Trousers")] },
+  { slug: "modest-wear", name: "Modest Wear", image: img("cat-abayas.jpg"), subs: [sub("Abayas"), sub("Hijabs"), sub("Scarves"), sub("Kaftans")] },
+  { slug: "plus-size", name: "Plus Size", image: img("cat-eastern.jpg"), subs: [sub("Eastern Wear", "plus-eastern"), sub("Western Wear", "plus-western"), sub("Formal Wear", "plus-formal")] },
+  { slug: "winter-wear", name: "Winter Wear", image: img("cat-winter.jpg"), subs: [sub("Shawls"), sub("Sweaters"), sub("Jackets"), sub("Cardigans")] },
+  { slug: "activewear", name: "Activewear", image: img("camp-everyday.jpg"), subs: [sub("Gym Wear"), sub("Leggings"), sub("Tracksuits")] },
+  { slug: "sleepwear", name: "Sleepwear", image: img("camp-everyday.jpg"), subs: [sub("Nightwear"), sub("Pajamas"), sub("Lounge Wear")] },
+  { slug: "footwear", name: "Footwear", image: img("p1.jpg"), subs: [sub("Heels"), sub("Flats"), sub("Sandals"), sub("Khussa")] },
+  { slug: "jewellery", name: "Jewellery", image: img("p1.jpg"), subs: [sub("Earrings"), sub("Rings"), sub("Necklaces"), sub("Bangles")] },
+  { slug: "bags", name: "Bags", image: img("p1.jpg"), subs: [sub("Handbags"), sub("Clutches"), sub("Crossbody Bags")] },
+  { slug: "accessories", name: "Accessories", image: img("p1.jpg"), subs: [sub("Sunglasses"), sub("Watches"), sub("Hair Accessories"), sub("Belts")] },
 ];
+
+/** Sheet rule: a category shows only when it has enough products. */
+export const MIN_CATEGORY_PRODUCTS = 3;
+
+/** Main menu from the sheet, in order. Sale is a dynamic view (discounted items). */
+export const mainNav: { label: string; href: string; cat?: string }[] = [
+  { label: "Unstitched", href: "/explore?category=unstitched", cat: "unstitched" },
+  { label: "Ready to Wear", href: "/explore?category=ready-to-wear", cat: "ready-to-wear" },
+  { label: "Luxury Pret", href: "/explore?category=luxury-pret", cat: "luxury-pret" },
+  { label: "Formal Wear", href: "/explore?category=formal-wear", cat: "formal-wear" },
+  { label: "Western Wear", href: "/explore?category=western-wear", cat: "western-wear" },
+  { label: "Modest Wear", href: "/explore?category=modest-wear", cat: "modest-wear" },
+  { label: "Accessories", href: "/explore?category=accessories", cat: "accessories" },
+  { label: "Sale", href: "/explore?sort=deals" },
+];
+export const SEASONS = ["Summer", "Winter", "All season"];
 
 export const occasions: Occasion[] = [
   { slug: "everyday", name: "Everyday", icon: "calendar" },
@@ -79,7 +114,8 @@ const S = ["XS", "S", "M", "L", "XL"];
 const day = 86_400_000;
 const T = Date.UTC(2026, 11, 10);
 
-const baseProducts: Product[] = [
+type Raw = Omit<Product, "sub" | "listings" | "stitched" | "pieces" | "season">;
+const rawBase: Raw[] = [
   { id: "g1", slug: "embroidered-lawn-kurti", name: "Embroidered Lawn Kurti", price: 4400, compareAt: 6000, images: [img("p1.jpg"), img("cat-eastern.jpg")], category: "kurtis", occasions: ["everyday", "workwear"], collection: "lawn-classics", seller: "noor-atelier", sizes: S, colors: [{ name: "Powder Blue", hex: "#A9C3CF" }, { name: "Mint", hex: "#BFD9CF" }], stock: 12, fabric: "Lawn", description: "A light lawn kurti with tonal thread embroidery on the yoke and sleeves. Straight cut, side slits.", newArrival: true, createdAt: T },
   { id: "g2", slug: "linen-co-ord-set", name: "Linen Co-ord Set", price: 6400, images: [img("p2.jpg"), img("cat-coords.jpg")], category: "co-ords", occasions: ["everyday", "holiday"], collection: "summer-edit", seller: "zarina-studio", sizes: S, colors: [{ name: "Ivory Floral", hex: "#EFE4CF" }], stock: 7, fabric: "Linen blend", description: "Printed floral shirt with matching straight trousers. Relaxed fit, soft linen blend.", newArrival: true, createdAt: T - day },
   { id: "g3", slug: "embroidered-dress", name: "Embroidered Dress", price: 10000, compareAt: 12400, images: [img("p3.jpg"), img("camp-festive.jpg")], category: "dresses", occasions: ["festive", "wedding"], seller: "rida-couture", sizes: S.slice(1), colors: [{ name: "Burgundy", hex: "#790C36" }], stock: 4, fabric: "Chiffon with organza dupatta", description: "Burgundy chiffon dress with dense embroidery and a sheer organza dupatta.", newArrival: true, createdAt: T - 2 * day },
@@ -93,6 +129,28 @@ const baseProducts: Product[] = [
   { id: "g11", slug: "beige-everyday-shirt", name: "Beige Everyday Shirt", price: 3400, images: [img("camp-everyday.jpg"), img("cat-coords.jpg")], category: "co-ords", occasions: ["everyday", "workwear"], seller: "zarina-studio", sizes: S, colors: [{ name: "Beige", hex: "#D9C2A3" }], stock: 20, fabric: "Cotton", description: "A simple beige shirt that goes with everything.", createdAt: T - 14 * day },
   { id: "g12", slug: "modest-everyday-abaya", name: "Modest Everyday Abaya", price: 7400, images: [img("col-modest.jpg"), img("cat-abayas.jpg")], category: "abayas", occasions: ["everyday", "holiday"], collection: "modest-wear", seller: "mehr-boutique", sizes: ["S", "M", "L", "XL"], colors: [{ name: "Black", hex: "#1C1C1C" }], stock: 10, fabric: "Crepe", description: "Lightweight crepe abaya for every day.", createdAt: T - 9 * day },
 ];
+/** Where each sample product sits in the sheet's tree: [category, sub, pieces, ...extra listings]. */
+const PLACE: Record<string, [string, string, number, ...[string, string][]]> = {
+  g1: ["ready-to-wear", "kurtis", 1, ["luxury-pret", "embroidered"]],
+  g2: ["ready-to-wear", "rtw-2-piece", 2],
+  g3: ["formal-wear", "party-wear", 1, ["luxury-pret", "embroidered"]],
+  g4: ["ready-to-wear", "kurtis", 1],
+  g5: ["western-wear", "western-shirts", 2, ["ready-to-wear", "rtw-2-piece"]],
+  g6: ["luxury-pret", "embroidered", 1, ["formal-wear", "evening-wear"]],
+  g7: ["modest-wear", "abayas", 1],
+  g8: ["ready-to-wear", "rtw-3-piece", 3, ["plus-size", "plus-eastern"]],
+  g9: ["ready-to-wear", "pret", 1, ["plus-size", "plus-eastern"]],
+  g10: ["formal-wear", "wedding-wear", 1, ["luxury-pret", "designer-wear"]],
+  g11: ["western-wear", "western-shirts", 1, ["western-wear", "tops"]],
+  g12: ["modest-wear", "abayas", 1, ["plus-size", "plus-eastern"]],
+};
+const seasonOf = (p: Raw) => (p.category === "winter-wear" ? "Winter" : /lawn|linen|cotton/i.test(p.fabric) ? "Summer" : "All season");
+const place = (p: Raw): Product => {
+  const [category, sub, pieces, ...also] = PLACE[p.id];
+  return { ...p, category, sub, pieces, listings: [[category, sub], ...also], stitched: "Stitched", season: seasonOf(p) };
+};
+const baseProducts: Product[] = rawBase.map(place);
+
 
 
 // Extra sample listings so grids look like a real catalogue. Delete when the backend is connected.
@@ -101,6 +159,7 @@ const VARIANTS = [
   { pre: "Premium", mul: 1.25, off: 1.2 },
   { pre: "Printed", mul: 0.95, off: 0 },
 ];
+const UNSTITCHED: Record<string, string> = { g1: "unstitched-1-piece", g4: "unstitched-1-piece", g8: "unstitched-3-piece" };
 const extraProducts: Product[] = VARIANTS.flatMap((v, vi) =>
   baseProducts.map((b, i) => {
     const price = Math.round((b.price * v.mul) / 100) * 100;
@@ -117,17 +176,27 @@ const extraProducts: Product[] = VARIANTS.flatMap((v, vi) =>
       stock: (i * 7 + vi * 3) % 11 === 0 ? 0 : 5 + ((i * 5 + vi) % 20),
       newArrival: (i + vi) % 3 === 0,
       createdAt: b.createdAt - (vi + 1) * 86_400_000 * 2,
+      // The "Printed" copies of the lawn kurtis and the 3-piece suit are sold as unstitched fabric.
+      ...(v.pre === "Printed" && UNSTITCHED[b.id] ? { category: "unstitched", sub: UNSTITCHED[b.id], listings: [["unstitched", UNSTITCHED[b.id]]] as [string, string][], stitched: "Unstitched" as const, sizes: ["Unstitched"] } : {}),
     } as Product;
   })
 );
 export const products: Product[] = [...baseProducts, ...extraProducts];
 
+/** Is the product listed in this category (and sub, if given)? */
+export const inCategory = (p: Product, cat: string, sub?: string) => p.listings.some(([c, s]) => c === cat && (!sub || s === sub));
+/** Categories with enough products, and only their non-empty subs. */
+export const categories: Category[] = allCategories
+  .filter((c) => products.filter((p) => inCategory(p, c.slug)).length >= MIN_CATEGORY_PRODUCTS)
+  .map((c) => ({ ...c, subs: c.subs.filter((x) => products.some((p) => inCategory(p, c.slug, x.slug))) }));
+export const subName = (slug: string) => allCategories.flatMap((c) => c.subs).find((x) => x.slug === slug)?.name;
+
 export const heroSlides = [
   { kicker: "THE NEW EDIT", title: "Lawn\nCollection", copy: "Light fabrics. Effortless style.", image: img("hero-lawn.jpg"), href: "/explore?collection=lawn-classics" },
   { kicker: "FESTIVE EDIT", title: "Made for\nCelebrations", copy: "Embroidered pieces for special days.", image: img("camp-festive.jpg"), href: "/explore?occasion=festive" },
-  { kicker: "MODEST WEAR", title: "Elegant\nAbayas", copy: "Clean cuts from independent boutiques.", image: img("col-modest.jpg"), href: "/explore?category=abayas" },
+  { kicker: "MODEST WEAR", title: "Elegant\nAbayas", copy: "Clean cuts from independent boutiques.", image: img("col-modest.jpg"), href: "/explore?category=modest-wear&sub=abayas" },
 ];
 
 export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);
 export const sellerBySlug = (slug: string) => sellers.find((s) => s.slug === slug);
-export const categoryBySlug = (slug: string) => categories.find((c) => c.slug === slug);
+export const categoryBySlug = (slug: string) => allCategories.find((c) => c.slug === slug);

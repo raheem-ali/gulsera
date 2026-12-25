@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Banknote, ChevronRight, ShieldCheck, Minus, Plus, RotateCcw, Ruler, Star, Truck, X } from "lucide-react";
-import { categoryBySlug, money, products, sellerBySlug, type Product } from "@/lib/gulsera/data";
+import { categoryBySlug, money, products, sellerBySlug, subName, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
 import { Page } from "./Shell";
 import { Button, Field, ProductCard, SaveButton, ratingOf } from "./ui";
@@ -133,7 +133,7 @@ export default function ProductDetail({ p }: { p: Product }) {
   const maxQty = Math.min(10, p.stock);
   const days = deliveryOf(p.seller)?.days ?? "3–5 days";
 
-  const similar = products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 12);
+  const similar = products.filter((x) => x.id !== p.id && x.category === p.category).sort((a, b) => Number(b.sub === p.sub) - Number(a.sub === p.sub)).slice(0, 12);
   const fromShop = products.filter((x) => x.id !== p.id && x.seller === p.seller && !similar.includes(x)).slice(0, 12);
   const extras = products.filter((x) => x.id !== p.id && x.seller === p.seller && x.stock > 0).slice(0, 3);
   const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
@@ -152,7 +152,10 @@ export default function ProductDetail({ p }: { p: Product }) {
   const crumb = <ChevronRight className="h-3.5 w-3.5" aria-hidden />;
   const specs: [string, string][] = [
     ["Fabric", p.fabric],
-    ["Category", cat?.name ?? ""],
+    ["Category", `${cat?.name ?? ""} · ${subName(p.sub) ?? ""}`],
+    ["Stitched / Unstitched", p.stitched],
+    ["Pieces", String(p.pieces)],
+    ["Season", p.season],
     ["Colour", p.colors.map((c) => c.name).join(", ")],
     ["Sizes", p.sizes.join(", ")],
     ["Shipped from", seller.city],
@@ -163,6 +166,7 @@ export default function ProductDetail({ p }: { p: Product }) {
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 px-4 py-4 text-[13px] text-gs-muted">
         <Link href="/" className="hover:text-gs-ink">Home</Link>{crumb}
         <Link href={`/explore?category=${p.category}`} className="hover:text-gs-ink">{cat?.name}</Link>{crumb}
+        <Link href={`/explore?category=${p.category}&sub=${p.sub}`} className="hover:text-gs-ink">{subName(p.sub)}</Link>{crumb}
         <span className="truncate text-gs-ink">{p.name}</span>
       </nav>
 
