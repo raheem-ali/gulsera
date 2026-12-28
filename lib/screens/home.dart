@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
 import '../design.dart';
@@ -14,6 +13,8 @@ import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'explore.dart';
+import 'seller.dart';
+import 'shop.dart';
 import 'search.dart';
 import 'wishlist.dart';
 
@@ -279,6 +280,18 @@ class _Feed extends StatelessWidget {
             },
           ),
         ),
+        SectionHeader('Shop by boutique', subtitle: '${sellers.length} boutiques, each with its own delivery').reveal(2),
+        SizedBox(
+          height: 196,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: sellers.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            itemBuilder: (_, i) => BoutiqueCard(sellers[i]).animate().fadeIn(delay: (80 * i).ms, duration: 400.ms).slideX(begin: .2, delay: (80 * i).ms, duration: 500.ms, curve: Curves.easeOutCubic),
+          ),
+        ),
       ],
       if (rail.isNotEmpty) ...[
         SectionHeader(kind == 'sale' ? 'On sale now' : 'New arrivals', onViewAll: () => _seeAll(context, newOnly: true)).reveal(2),
@@ -300,7 +313,7 @@ class _Feed extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
           child: Pressable(
-            onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication),
+            onTap: () => push(context, const SellerHubScreen()),
             child: Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(gradient: GColors.header, borderRadius: BorderRadius.circular(kMinimal ? 26 : 14)),
@@ -311,7 +324,7 @@ class _Feed extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text('Sell on Gulsera. Set your own prices and delivery charges.', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13, height: 1.4)),
                     const SizedBox(height: 14),
-                    ArrowButton('Start selling', white: true, onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication)),
+                    ArrowButton('Start selling', white: true, onTap: () => push(context, const SellerHubScreen())),
                   ]),
                 ),
                 const Icon(Icons.storefront_rounded, size: 68, color: Colors.white24),

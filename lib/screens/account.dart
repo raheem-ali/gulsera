@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'home.dart';
 import 'orders.dart';
+import 'seller.dart';
 import 'shop.dart';
 import 'wishlist.dart';
 
@@ -67,7 +68,8 @@ class AccountScreen extends StatelessWidget {
         ),
         SliverToBoxAdapter(
           child: _Group('Sell on Gulsera', [
-            _Item(Icons.add_business_outlined, 'Become a seller', () => _web('/become-a-seller')),
+            _Item(Icons.add_business_outlined, 'Become a seller', () => push(context, const SellerHubScreen())),
+            _Item(Icons.space_dashboard_outlined, 'Seller dashboard', () => push(context, const SellerHubScreen(start: 1))),
           ]),
         ),
         SliverToBoxAdapter(

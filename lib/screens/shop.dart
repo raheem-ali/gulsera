@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../data.dart';
+import '../design.dart';
+import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
 
@@ -127,4 +130,61 @@ class _RateChip extends StatelessWidget {
           style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: fee == null ? GColors.muted : GColors.burgundy),
         ),
       );
+}
+
+/// Wide boutique card for the home row: badge, city, three pieces, delivery to your city.
+class BoutiqueCard extends StatelessWidget {
+  final Seller s;
+  const BoutiqueCard(this.s, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final city = context.watch<Store>().city;
+    final items = products.where((p) => p.seller == s.slug).toList();
+    final q = s.delivery.quote(city, 0);
+    return Pressable(
+      onTap: () => push(context, ShopScreen(s)),
+      child: Container(
+        width: 236,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(kMinimal ? 22 : 12), border: Border.all(color: GColors.border)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            ShopBadge(s, size: 44),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14)),
+                Text('${s.city} · ${items.length} pieces', style: const TextStyle(fontSize: 11, color: GColors.muted)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            for (var i = 0; i < 3; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: i < items.length
+                      ? ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(items[i].images.first, fit: BoxFit.cover, alignment: Alignment.topCenter))
+                      : Container(decoration: BoxDecoration(color: GColors.blush, borderRadius: BorderRadius.circular(10))),
+                ),
+              ),
+            ],
+          ]),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(color: q == null ? const Color(0xFFF1EDEE) : GColors.blush, borderRadius: BorderRadius.circular(30)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.local_shipping_outlined, size: 13, color: q == null ? GColors.muted : GColors.burgundy),
+              const SizedBox(width: 5),
+              Text(q == null ? 'No delivery to $city' : 'To $city · ${q.fee == 0 ? 'Free' : money(q.fee)}',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: q == null ? GColors.muted : GColors.burgundy)),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
 }
