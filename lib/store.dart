@@ -59,11 +59,13 @@ class Store extends ChangeNotifier {
   final List<String> recentSearches = [];
   String city = 'Karachi';
   Address? savedAddress;
+  bool onboarded = false;
 
   Future<void> load() async {
     final p = _prefs = await SharedPreferences.getInstance();
     try {
       city = p.getString('city') ?? city;
+      onboarded = p.getBool('onboarded') ?? false;
       wishlist.addAll(p.getStringList('wish') ?? []);
       recentSearches.addAll(p.getStringList('recent') ?? []);
       final c = p.getString('cart');
@@ -91,6 +93,12 @@ class Store extends ChangeNotifier {
 
   void _changed() {
     _save();
+    notifyListeners();
+  }
+
+  void finishOnboarding() {
+    onboarded = true;
+    _prefs?.setBool('onboarded', true);
     notifyListeners();
   }
 

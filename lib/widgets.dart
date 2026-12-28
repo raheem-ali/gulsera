@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'data.dart';
+import 'design.dart';
 import 'screens/product.dart';
 import 'screens/wishlist.dart';
 import 'shell.dart';
@@ -19,7 +20,7 @@ class GulseraLogo extends StatelessWidget {
   const GulseraLogo({super.key, this.height = 26, this.white = true});
   @override
   Widget build(BuildContext context) =>
-      Image.asset(white ? 'assets/images/wordmark_white.png' : 'assets/images/wordmark.png', height: height, filterQuality: FilterQuality.high);
+      Image.asset(white ? 'assets/images/wordmark_white.png' : 'assets/images/wordmark.png', height: height, filterQuality: FilterQuality.high, color: !white && kMinimal ? const Color(0xFF111111) : null);
 }
 
 /// Burgundy top bar: logo, city, wishlist and bag, with an optional search box under it.
@@ -249,11 +250,13 @@ class ProductCard extends StatelessWidget {
       onTap: () => openProduct(context, p, tag: tag),
       child: Container(
         width: width,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: GColors.border), boxShadow: GColors.softShadow(.05)),
-        clipBehavior: Clip.antiAlias,
+        decoration: kMinimal ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: GColors.border), boxShadow: GColors.softShadow(.04)),
+        clipBehavior: kMinimal ? Clip.none : Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
             aspectRatio: .82,
+            child: ClipRRect(
+            borderRadius: BorderRadius.circular(kMinimal ? 16 : 0),
             child: Stack(fit: StackFit.expand, children: [
               Hero(
                 tag: '$tag-${p.id}',
@@ -265,10 +268,11 @@ class ProductCard extends StatelessWidget {
               if (out) const Positioned(bottom: 8, left: 8, child: Pill('Sold out', GColors.ink, solid: true)),
               if (p.stitched == 'Unstitched') const Positioned(bottom: 8, right: 8, child: Pill('Unstitched', GColors.burgundy, solid: true)),
             ]),
+            ),
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(11, 9, 11, 11),
+              padding: kMinimal ? const EdgeInsets.fromLTRB(2, 9, 2, 4) : const EdgeInsets.fromLTRB(11, 9, 11, 11),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.shop.logoText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: GColors.burgundy, letterSpacing: .8)),
                 const SizedBox(height: 3),

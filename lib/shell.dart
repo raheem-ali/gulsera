@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
+import 'design.dart';
 
 import 'screens/account.dart';
 import 'screens/bag.dart';
@@ -83,7 +87,9 @@ class _MainShellState extends State<MainShell> {
       );
 }
 
-/// White floating footer, icon with label under it, soft blush circle behind the active icon.
+/// Footer with a sliding highlight.
+/// Minimal: black floating pill, white bubble slides under the active icon.
+/// Classic: flat white bar with labels, a burgundy line slides along the top.
 class _FooterNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onTap;
@@ -96,59 +102,102 @@ class _FooterNav extends StatelessWidget {
     (Icons.person_outline_rounded, Icons.person_rounded, 'Account'),
   ];
 
+  Widget _badge(int n) => Container(
+        constraints: const BoxConstraints(minWidth: 18),
+        height: 18,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(color: const Color(0xFFB3184F), borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
+        alignment: Alignment.center,
+        child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+      ).animate(key: ValueKey(n)).scale(begin: const Offset(1.5, 1.5), duration: 350.ms, curve: Curves.easeOutBack);
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final bag = context.watch<Store>().bagCount;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, bottom > 0 ? bottom : 12),
-      child: Container(
-        height: 70,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .12), blurRadius: 28, offset: const Offset(0, 8))],
-        ),
-        child: Row(children: [
-          for (var i = 0; i < _items.length; i++)
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onTap(i);
-                },
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Stack(clipBehavior: Clip.none, children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      width: i == index ? 52 : 40,
-                      height: 34,
-                      decoration: BoxDecoration(color: i == index ? GColors.blush : Colors.transparent, borderRadius: BorderRadius.circular(17)),
-                      child: Icon(i == index ? _items[i].$2 : _items[i].$1, size: 23, color: i == index ? GColors.burgundy : GColors.muted),
-                    ),
-                    if (i == 2 && bag > 0)
-                      Positioned(
-                        right: i == index ? 4 : -2,
-                        top: -3,
-                        child: Container(
-                          constraints: const BoxConstraints(minWidth: 18),
-                          height: 18,
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          decoration: BoxDecoration(color: GColors.pink, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white, width: 1.5)),
-                          alignment: Alignment.center,
-                          child: Text('$bag', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-                        ),
-                      ),
-                  ]),
-                  const SizedBox(height: 3),
-                  Text(_items[i].$3,
-                      style: TextStyle(fontSize: 11.5, fontWeight: i == index ? FontWeight.w800 : FontWeight.w500, color: i == index ? GColors.ink : GColors.muted)),
-                ]),
+    const slide = Duration(milliseconds: 480);
+    const curve = Curves.easeOutBack;
+
+    Widget tab(int i, Color on, Color off, {required bool label}) => Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap(i);
+            },
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Stack(clipBehavior: Clip.none, children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Icon(i == index ? _items[i].$2 : _items[i].$1, key: ValueKey(i == index), size: 24, color: i == index ? on : off),
+                ),
+                if (i == 2 && bag > 0) Positioned(right: -10, top: -6, child: _badge(bag)),
+              ]),
+              if (label) ...[
+                const SizedBox(height: 3),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 220),
+                  style: GoogleFonts.getFont(kFont, fontSize: 11, fontWeight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? on : off),
+                  child: Text(_items[i].$3),
+                ),
+              ],
+            ]),
+          ),
+        );
+
+    if (kMinimal) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(48, 0, 48, bottom > 0 ? bottom : 14),
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            color: const Color(0xFF111111),
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 24, offset: const Offset(0, 10))],
+          ),
+          child: LayoutBuilder(builder: (_, c) {
+            final w = c.maxWidth / 4;
+            return Stack(children: [
+              AnimatedPositioned(
+                duration: slide,
+                curve: curve,
+                left: index * w + 7,
+                top: 7,
+                width: w - 14,
+                height: 50,
+                child: Container(decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(25))),
               ),
+              Row(children: [for (var i = 0; i < 4; i++) tab(i, const Color(0xFF111111), Colors.white.withValues(alpha: .6), label: false)]),
+            ]);
+          }),
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.only(bottom: bottom),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: const Border(top: BorderSide(color: GColors.border)),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .05), blurRadius: 20, offset: const Offset(0, -6))],
+      ),
+      child: SizedBox(
+        height: 68,
+        child: LayoutBuilder(builder: (_, c) {
+          final w = c.maxWidth / 4;
+          return Stack(children: [
+            AnimatedPositioned(
+              duration: slide,
+              curve: curve,
+              left: index * w + 22,
+              top: 0,
+              width: w - 44,
+              height: 3,
+              child: Container(decoration: const BoxDecoration(color: GColors.burgundy, borderRadius: BorderRadius.vertical(bottom: Radius.circular(3)))),
             ),
-        ]),
+            Row(children: [for (var i = 0; i < 4; i++) tab(i, GColors.burgundy, const Color(0xFF9A8D92), label: true)]),
+          ]);
+        }),
       ),
     );
   }

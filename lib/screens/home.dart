@@ -1,199 +1,338 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data.dart';
+import '../design.dart';
+import '../shell.dart';
+import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'categories.dart';
 import 'explore.dart';
 import 'search.dart';
-import 'shop.dart';
+import 'wishlist.dart';
 
 const websiteUrl = 'https://gulsera.vercel.app';
 
-class HomeScreen extends StatelessWidget {
+typedef HeroSlide = ({String kicker, String title, String copy, String image, String cat, String? sub});
+
+/// Home: light header, search, sliding category tabs, and a feed that slides in from
+/// the side when the tab changes (tap a tab or swipe the feed).
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    final newIn = products.where((p) => p.newArrival && p.inStock).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final deals = products.where((p) => p.onSale && p.inStock).toList()..sort((a, b) => b.discount.compareTo(a.discount));
-    const shelves = ['ready-to-wear', 'luxury-pret', 'formal-wear', 'modest-wear'];
-
-    return CustomScrollView(
-      physics: const BouncingScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: BrandHeader(
-            bottom: SearchBox(hint: 'Search kurtis, lawn, abayas…', readOnly: true, onTap: () => push(context, const SearchScreen())),
-          ),
-        ),
-        const SliverToBoxAdapter(child: _NavChips()),
-        const SliverToBoxAdapter(child: _HeroCarousel()),
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: TrustStrip([
-              (Icons.verified_outlined, 'Verified', 'Boutiques'),
-              (Icons.payments_outlined, 'Cash on', 'Delivery'),
-              (Icons.local_shipping_outlined, 'City-wise', 'Shipping'),
-              (Icons.support_agent_rounded, 'Friendly', 'Support'),
-            ]),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: SectionHeader('Shop by Category', padding: const EdgeInsets.fromLTRB(20, 22, 20, 12), onViewAll: () => push(context, const CategoriesScreen(canGoBack: true))),
-        ),
-        const SliverToBoxAdapter(child: _CategoryGrid()),
-        if (newIn.isNotEmpty) ...[
-          SliverToBoxAdapter(child: SectionHeader('New arrivals', subtitle: 'Fresh from our boutiques', onViewAll: () => push(context, const ExploreScreen(newOnly: true)))),
-          SliverToBoxAdapter(child: ProductRow(newIn.take(12).toList(), tag: 'new')),
-        ],
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-            child: _SaleCard(onTap: () => push(context, const ExploreScreen(sale: true))),
-          ),
-        ),
-        if (deals.isNotEmpty) ...[
-          SliverToBoxAdapter(child: SectionHeader('Top deals', subtitle: 'Biggest discounts right now', onViewAll: () => push(context, const ExploreScreen(sale: true)))),
-          SliverToBoxAdapter(child: ProductRow(deals.take(12).toList(), tag: 'deal')),
-        ],
-        for (final slug in shelves)
-          if (categoryBySlug(slug) case final c?) ...[
-            SliverToBoxAdapter(
-              child: SectionHeader(c.name, subtitle: c.subs.map((s) => s.name).take(3).join(' · '), onViewAll: () => push(context, ExploreScreen(category: c.slug))),
-            ),
-            SliverToBoxAdapter(child: ProductRow((products.where((p) => inCategory(p, c.slug) && p.inStock).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt))).take(12).toList(), tag: 'shelf-$slug')),
-          ],
-        const SliverToBoxAdapter(child: SectionHeader('Shop by occasion')),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 92,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: occasions.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 10),
-              itemBuilder: (_, i) {
-                final o = occasions[i];
-                return Pressable(
-                  onTap: () => push(context, ExploreScreen(occasion: o.slug)),
-                  child: Container(
-                    width: 92,
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: GColors.border)),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(color: GColors.blush, shape: BoxShape.circle),
-                        child: Icon(_occasionIcon(o.slug), color: GColors.burgundy, size: 21),
-                      ),
-                      const SizedBox(height: 7),
-                      Text(o.name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                    ]),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: SectionHeader('Boutiques', subtitle: 'Independent shops across Pakistan')),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 112,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: sellers.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => ShopCard(sellers[i], width: 236),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-            child: Pressable(
-              onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication),
-              child: Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(gradient: GColors.header, borderRadius: BorderRadius.circular(28)),
-                child: Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Own a boutique?', style: serif(22)),
-                      const SizedBox(height: 6),
-                      Text('Sell on Gulsera. Set your own prices and delivery charges.', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13, height: 1.4)),
-                      const SizedBox(height: 14),
-                      ArrowButton('Start selling', white: true, onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication)),
-                    ]),
-                  ),
-                  const Icon(Icons.storefront_rounded, size: 72, color: GColors.rose),
-                ]),
-              ),
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(child: SizedBox(height: 28)),
-      ],
-    );
-  }
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-IconData _occasionIcon(String slug) => switch (slug) {
-      'everyday' => Icons.wb_sunny_outlined,
-      'workwear' => Icons.work_outline_rounded,
-      'festive' => Icons.celebration_outlined,
-      'holiday' => Icons.beach_access_outlined,
-      'wedding' => Icons.favorite_outline_rounded,
-      _ => Icons.card_giftcard_rounded,
-    };
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  /// (label, kind): kind is 'all', 'sale' or a category slug.
+  late final List<(String, String)> _tabs = [
+    ('All', 'all'),
+    for (final (label, cat) in mainNav)
+      if (cat == null) (label, 'sale') else if (categoryShown(cat)) (label, cat),
+  ];
+  late final TabController _tc = TabController(length: _tabs.length, vsync: this);
+  int _cur = 0;
+  int _dir = 1;
 
-/// Main menu from the client sheet as chips under the header.
-class _NavChips extends StatelessWidget {
-  const _NavChips();
+  @override
+  void initState() {
+    super.initState();
+    _tc.addListener(() {
+      if (_tc.index != _cur) {
+        HapticFeedback.selectionClick();
+        setState(() {
+          _dir = _tc.index > _cur ? 1 : -1;
+          _cur = _tc.index;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tc.dispose();
+    super.dispose();
+  }
+
+  void _pick(String kind) {
+    final i = _tabs.indexWhere((t) => t.$2 == kind);
+    if (i >= 0) {
+      _tc.animateTo(i);
+    } else {
+      push(context, ExploreScreen(category: kind));
+    }
+  }
+
+  void _swipe(DragEndDetails d) {
+    final v = d.primaryVelocity ?? 0;
+    if (v.abs() < 300) return;
+    final i = (_cur + (v < 0 ? 1 : -1)).clamp(0, _tabs.length - 1);
+    if (i != _cur) _tc.animateTo(i);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final items = mainNav.where((n) => n.$2 == null || categoryShown(n.$2!)).toList();
-    return SizedBox(
-      height: 56,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-        itemCount: items.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) {
-          final (label, cat) = items[i];
-          final sale = cat == null;
-          return Pressable(
-            onTap: () => push(context, sale ? const ExploreScreen(sale: true) : ExploreScreen(category: cat)),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: sale ? GColors.blush : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: sale ? GColors.pink : GColors.border),
+    final s = context.watch<Store>();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: GColors.bg,
+        child: SafeArea(
+          bottom: false,
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Row(children: [
+                    SizedBox(
+                      width: 88,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: BadgeIcon(Icons.menu_rounded, light: false, onTap: () => MainShell.goTab(1)),
+                      ),
+                    ),
+                    const Expanded(child: Center(child: GulseraLogo(height: 24, white: false))),
+                    BadgeIcon(Icons.favorite_border_rounded, light: false, count: s.wishlist.length, onTap: () => push(context, const WishlistScreen())),
+                    const SizedBox(width: 8),
+                    BadgeIcon(Icons.shopping_bag_outlined, light: false, count: s.bagCount, onTap: () => MainShell.goTab(2)),
+                  ]),
+                ).reveal(0),
               ),
-              child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sale ? GColors.pink : GColors.ink)),
-            ),
-          );
-        },
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: Row(children: [
+                    Expanded(child: SearchBox(hint: 'Search kurtis, lawn, abayas', readOnly: true, onTap: () => push(context, const SearchScreen()))),
+                    const SizedBox(width: 10),
+                    Pressable(
+                      onTap: () => push(context, const ExploreScreen()),
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(color: GColors.burgundy, borderRadius: BorderRadius.circular(kMinimal ? 16 : 10)),
+                        child: const Icon(Icons.tune_rounded, color: Colors.white, size: 21),
+                      ),
+                    ),
+                  ]),
+                ).reveal(1),
+              ),
+              SliverToBoxAdapter(child: _SlidingTabs(controller: _tc, labels: [for (final t in _tabs) t.$1]).reveal(2)),
+              SliverToBoxAdapter(
+                child: GestureDetector(
+                  onHorizontalDragEnd: _swipe,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 420),
+                    switchInCurve: Curves.easeOutCubic,
+                    layoutBuilder: (cur, _) => cur ?? const SizedBox(),
+                    transitionBuilder: (c, a) => FadeTransition(
+                      opacity: a,
+                      child: SlideTransition(position: Tween(begin: Offset(.1 * _dir, 0), end: Offset.zero).animate(a), child: c),
+                    ),
+                    child: _Feed(key: ValueKey(_cur), kind: _tabs[_cur].$2, label: _tabs[_cur].$1, onPick: _pick),
+                  ),
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _HeroCarousel extends StatefulWidget {
-  const _HeroCarousel();
+/// Category tabs. Minimal: black pill slides behind the label. Classic: burgundy underline slides.
+class _SlidingTabs extends StatelessWidget {
+  final TabController controller;
+  final List<String> labels;
+  const _SlidingTabs({required this.controller, required this.labels});
+
   @override
-  State<_HeroCarousel> createState() => _HeroCarouselState();
+  Widget build(BuildContext context) {
+    final bar = TabBar(
+      controller: controller,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      dividerColor: Colors.transparent,
+      indicatorSize: kMinimal ? TabBarIndicatorSize.tab : TabBarIndicatorSize.label,
+      indicatorAnimation: TabIndicatorAnimation.elastic,
+      indicator: kMinimal
+          ? BoxDecoration(color: GColors.burgundy, borderRadius: BorderRadius.circular(30))
+          : const UnderlineTabIndicator(borderSide: BorderSide(width: 3, color: GColors.burgundy), borderRadius: BorderRadius.vertical(top: Radius.circular(3))),
+      labelColor: kMinimal ? Colors.white : GColors.burgundy,
+      unselectedLabelColor: GColors.muted,
+      labelStyle: GoogleFonts.getFont(kFont, fontSize: 13.5, fontWeight: FontWeight.w600),
+      unselectedLabelStyle: GoogleFonts.getFont(kFont, fontSize: 13.5, fontWeight: FontWeight.w500),
+      overlayColor: WidgetStateProperty.all(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+      padding: EdgeInsets.zero,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 16),
+      tabs: [for (final l in labels) Tab(height: kMinimal ? 38 : 44, text: l)],
+    );
+    if (kMinimal) {
+      return Container(
+        margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30), border: Border.all(color: GColors.border)),
+        child: bar,
+      );
+    }
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: GColors.border))),
+      child: bar,
+    );
+  }
 }
 
-class _HeroCarouselState extends State<_HeroCarousel> {
+class _Feed extends StatelessWidget {
+  final String kind, label;
+  final ValueChanged<String> onPick;
+  const _Feed({super.key, required this.kind, required this.label, required this.onPick});
+
+  List<Product> get _items {
+    final l = products.where((p) => kind == 'all' || (kind == 'sale' ? p.onSale : inCategory(p, kind))).toList();
+    l.sort((a, b) {
+      if (a.inStock != b.inStock) return a.inStock ? -1 : 1;
+      return b.createdAt.compareTo(a.createdAt);
+    });
+    return l;
+  }
+
+  void _seeAll(BuildContext context, {bool newOnly = false}) => push(
+        context,
+        kind == 'all'
+            ? ExploreScreen(newOnly: newOnly)
+            : kind == 'sale'
+                ? const ExploreScreen(sale: true)
+                : ExploreScreen(category: kind),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _items;
+    final fresh = items.where((p) => p.newArrival && p.inStock).toList();
+    final rail = (fresh.length > 2 ? fresh : items.where((p) => p.inStock).toList()).take(10).toList();
+    final cat = categoryBySlug(kind);
+    final List<HeroSlide> slides = kind == 'all'
+        ? heroSlides
+        : [
+            (
+              kicker: kind == 'sale' ? 'ON SALE' : 'COLLECTION',
+              title: kind == 'sale' ? 'Up to ${items.map((p) => p.discount).fold(0, (a, b) => a > b ? a : b)}%\noff' : label,
+              copy: '${items.length} pieces',
+              image: cat?.image ?? img('p3.jpg'),
+              cat: kind,
+              sub: null,
+            ),
+          ];
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Hero(slides: slides, onOpen: (s) => s.cat == 'sale' ? push(context, const ExploreScreen(sale: true)) : push(context, ExploreScreen(category: s.cat, sub: s.sub))).reveal(0),
+      if (kind == 'all') ...[
+        const SectionHeader('Shop by category').reveal(1),
+        SizedBox(
+          height: 96,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: categories.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            itemBuilder: (_, i) {
+              final c = categories[i];
+              return Pressable(
+                onTap: () => onPick(c.slug),
+                child: Column(children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: kMinimal ? BoxShape.circle : BoxShape.rectangle,
+                      borderRadius: kMinimal ? null : BorderRadius.circular(16),
+                      gradient: kMinimal ? null : const LinearGradient(colors: [Color(0xFFD81B60), GColors.burgundy]),
+                      color: kMinimal ? GColors.burgundy : null,
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: kMinimal ? BoxShape.circle : BoxShape.rectangle,
+                        borderRadius: kMinimal ? null : BorderRadius.circular(14),
+                        border: Border.all(color: GColors.bg, width: 2),
+                        image: DecorationImage(image: AssetImage(c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(c.name.split(' ').first, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                ]),
+              ).animate().fadeIn(delay: (60 * i).ms, duration: 400.ms).scale(begin: const Offset(.85, .85), delay: (60 * i).ms, duration: 450.ms, curve: Curves.easeOutBack);
+            },
+          ),
+        ),
+      ],
+      if (rail.isNotEmpty) ...[
+        SectionHeader(kind == 'sale' ? 'On sale now' : 'New arrivals', onViewAll: () => _seeAll(context, newOnly: true)).reveal(2),
+        _Rail(rail, tag: 'rail-$kind').reveal(3),
+      ],
+      SectionHeader('Popular', subtitle: '${items.length} pieces', onViewAll: () => _seeAll(context)).reveal(4),
+      LayoutBuilder(builder: (ctx, c) {
+        final w = (c.maxWidth - 32 - 12) / 2;
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 12, mainAxisExtent: ProductCard.heightFor(ctx, w)),
+          itemCount: items.length,
+          itemBuilder: (_, i) => ProductCard(items[i], tag: 'grid-$kind').reveal(5 + i % 6, .06),
+        );
+      }),
+      if (kind == 'all')
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          child: Pressable(
+            onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication),
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(gradient: GColors.header, borderRadius: BorderRadius.circular(kMinimal ? 26 : 14)),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Own a boutique?', style: serif(22)),
+                    const SizedBox(height: 6),
+                    Text('Sell on Gulsera. Set your own prices and delivery charges.', style: TextStyle(color: Colors.white.withValues(alpha: .8), fontSize: 13, height: 1.4)),
+                    const SizedBox(height: 14),
+                    ArrowButton('Start selling', white: true, onTap: () => launchUrl(Uri.parse('$websiteUrl/become-a-seller'), mode: LaunchMode.externalApplication)),
+                  ]),
+                ),
+                const Icon(Icons.storefront_rounded, size: 68, color: Colors.white24),
+              ]),
+            ),
+          ),
+        ),
+    ]);
+  }
+}
+
+/// Photo hero with a slow zoom, kicker, big title and a Discover button. Auto-slides when it has more than one slide.
+class _Hero extends StatefulWidget {
+  final List<HeroSlide> slides;
+  final ValueChanged<HeroSlide> onOpen;
+  const _Hero({required this.slides, required this.onOpen});
+  @override
+  State<_Hero> createState() => _HeroState();
+}
+
+class _HeroState extends State<_Hero> {
   final _pc = PageController();
   int _i = 0;
   Timer? _t;
@@ -201,10 +340,11 @@ class _HeroCarouselState extends State<_HeroCarousel> {
   @override
   void initState() {
     super.initState();
-    _t = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!_pc.hasClients) return;
-      _pc.animateToPage((_i + 1) % heroSlides.length, duration: const Duration(milliseconds: 600), curve: Curves.easeOutCubic);
-    });
+    if (widget.slides.length > 1) {
+      _t = Timer.periodic(const Duration(milliseconds: 3800), (_) {
+        if (_pc.hasClients) _pc.animateToPage((_i + 1) % widget.slides.length, duration: const Duration(milliseconds: 650), curve: Curves.easeOutCubic);
+      });
+    }
   }
 
   @override
@@ -216,118 +356,138 @@ class _HeroCarouselState extends State<_HeroCarousel> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(0, 14, 0, 0),
-        child: Column(children: [
-          SizedBox(
-            height: 200,
-            child: PageView.builder(
-              controller: _pc,
-              itemCount: heroSlides.length,
-              onPageChanged: (i) => setState(() => _i = i),
-              itemBuilder: (_, i) {
-                final s = heroSlides[i];
-                void open() => push(context, ExploreScreen(category: s.cat, sub: s.sub));
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Pressable(
-                    onTap: open,
-                    child: PhotoBanner(
-                      image: s.image,
-                      height: 200,
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(s.kicker, style: const TextStyle(color: GColors.gold, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
-                        const SizedBox(height: 6),
-                        Text(s.title, style: serif(25)),
-                        const SizedBox(height: 6),
-                        SizedBox(width: 150, child: Text(s.copy, style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: 11.5, height: 1.35))),
-                        const SizedBox(height: 12),
-                        ArrowButton('Shop now', onTap: open),
-                      ]),
-                    ),
-                  ),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(kMinimal ? 24 : 14),
+          child: SizedBox(
+            height: 210,
+            child: Stack(children: [
+              PageView.builder(
+                controller: _pc,
+                itemCount: widget.slides.length,
+                onPageChanged: (i) => setState(() => _i = i),
+                itemBuilder: (_, i) {
+                  final s = widget.slides[i];
+                  return GestureDetector(
+                    onTap: () => widget.onOpen(s),
+                    child: Stack(fit: StackFit.expand, children: [
+                      Image.asset(s.image, fit: BoxFit.cover, alignment: Alignment.topCenter)
+                          .animate(onPlay: (c) => c.repeat(reverse: true))
+                          .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 9.seconds, curve: Curves.easeInOut),
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [
+                            Color(kMinimal ? 0xC0000000 : 0xD92B0815),
+                            Color(kMinimal ? 0x40000000 : 0x592B0815),
+                            Color(0x00000000),
+                          ], stops: [0, .55, 1]),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(s.kicker, style: const TextStyle(color: Color(kMinimal ? 0xFFE8E2DA : 0xFFFFC7DA), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: .6)),
+                          const SizedBox(height: 6),
+                          Text(s.title, style: serif(28)),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(kMinimal ? 10 : 6)),
+                            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text('Discover', style: TextStyle(color: GColors.burgundy, fontWeight: FontWeight.w700, fontSize: 12.5)),
+                              SizedBox(width: 6),
+                              Icon(Icons.north_east_rounded, size: 15, color: GColors.burgundy),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ]),
+                  );
+                },
+              ),
+              if (widget.slides.length > 1)
+                Positioned(
+                  right: 18,
+                  bottom: 20,
+                  child: Row(children: [
+                    for (var k = 0; k < widget.slides.length; k++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 350),
+                        curve: Curves.easeOutBack,
+                        margin: const EdgeInsets.only(left: 5),
+                        width: k == _i ? 22 : 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: k == _i ? Colors.white : Colors.white54, borderRadius: BorderRadius.circular(4)),
+                      ),
+                  ]),
+                ),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// Horizontal product row with a small progress bar under it.
+class _Rail extends StatefulWidget {
+  final List<Product> items;
+  final String tag;
+  const _Rail(this.items, {required this.tag});
+  @override
+  State<_Rail> createState() => _RailState();
+}
+
+class _RailState extends State<_Rail> {
+  final _sc = ScrollController();
+
+  @override
+  void dispose() {
+    _sc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const w = 156.0;
+    return Column(children: [
+      SizedBox(
+        height: ProductCard.heightFor(context, w),
+        child: ListView.separated(
+          controller: _sc,
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: widget.items.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (_, i) => ProductCard(widget.items[i], tag: widget.tag, width: w),
+        ),
+      ),
+      const SizedBox(height: 12),
+      SizedBox(
+        width: 90,
+        height: 3,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: ColoredBox(
+            color: GColors.border,
+            child: AnimatedBuilder(
+              animation: _sc,
+              builder: (_, _) {
+                var frac = .4, pos = 0.0;
+                if (_sc.hasClients && _sc.position.hasContentDimensions) {
+                  final p = _sc.position;
+                  final total = p.maxScrollExtent + p.viewportDimension;
+                  frac = (p.viewportDimension / total).clamp(.15, 1.0);
+                  pos = p.maxScrollExtent <= 0 ? 0 : (p.pixels / p.maxScrollExtent).clamp(0.0, 1.0);
+                }
+                return Align(
+                  alignment: Alignment(pos * 2 - 1, 0),
+                  child: FractionallySizedBox(widthFactor: frac, heightFactor: 1, child: const ColoredBox(color: GColors.burgundy)),
                 );
               },
             ),
           ),
-          const SizedBox(height: 10),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < heroSlides.length; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == _i ? 20 : 7,
-                height: 7,
-                decoration: BoxDecoration(color: i == _i ? GColors.burgundy : GColors.rose, borderRadius: BorderRadius.circular(4)),
-              ),
-          ]),
-        ]),
-      );
-}
-
-/// Four photo tiles for the main categories.
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid();
-  @override
-  Widget build(BuildContext context) {
-    final pick = categories.take(4).toList();
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(children: [
-        for (final (i, c) in pick.indexed) ...[
-          if (i > 0) const SizedBox(width: 9),
-          Expanded(
-            child: Pressable(
-              onTap: () => push(context, ExploreScreen(category: c.slug)),
-              child: Column(children: [
-                AspectRatio(
-                  aspectRatio: .78,
-                  child: Container(
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: GColors.border)),
-                    clipBehavior: Clip.antiAlias,
-                    child: Image.asset(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter),
-                  ),
-                ),
-                const SizedBox(height: 7),
-                SizedBox(
-                  height: 32,
-                  child: Text(c.name, maxLines: 2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.2)),
-                ),
-              ]),
-            ).reveal(i, .1),
-          ),
-        ],
-      ]),
-    );
-  }
-}
-
-class _SaleCard extends StatelessWidget {
-  final VoidCallback onTap;
-  const _SaleCard({required this.onTap});
-  @override
-  Widget build(BuildContext context) => Pressable(
-        onTap: onTap,
-        child: Container(
-          height: 128,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFFFFE3EE), GColors.blush, Colors.white]),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: GColors.rose),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(children: [
-            Positioned(right: -10, bottom: -20, child: Icon(Icons.local_offer_rounded, size: 150, color: GColors.pink.withValues(alpha: .1))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Text('SEASON SALE', style: TextStyle(color: GColors.pink, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
-                const SizedBox(height: 4),
-                Text('Up to ${products.map((p) => p.discount).fold(0, (a, b) => a > b ? a : b)}% off', style: serif(24, color: GColors.burgundy)),
-                const SizedBox(height: 8),
-                ArrowButton('Shop the sale', onTap: onTap),
-              ]),
-            ),
-          ]),
         ),
-      ).reveal();
+      ),
+    ]);
+  }
 }

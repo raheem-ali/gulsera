@@ -27,3 +27,12 @@ ready, replace `data.dart` with API calls and send orders to it in `Store.placeO
     flutter build appbundle --release                              # Play Store (needs a release key)
 
 App id: `pk.gulsera.app` (Android and iOS). iOS needs a Mac or Codemagic.
+
+## Two designs
+
+The app has two looks, picked at build time:
+
+- `flutter build apk --dart-define=DESIGN=minimal`: black and stone, Outfit font, floating black menu (default).
+- `flutter build apk --dart-define=DESIGN=classic`: white and burgundy, DM Sans font, flat bottom bar.
+
+Both show a 3-slide onboarding on first launch, sliding category tabs on Home, and a sliding menu highlight. The GitHub workflow builds both APKs on every push to `gulsera-app`. Both use the same app id, so installing one replaces the other.

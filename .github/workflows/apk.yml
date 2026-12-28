@@ -20,8 +20,17 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release --target-platform android-arm64
+      - name: Minimal design APK
+        run: |
+          flutter build apk --release --target-platform android-arm64 --dart-define=DESIGN=minimal
+          cp build/app/outputs/flutter-apk/app-release.apk Gulsera-minimal.apk
+      - name: Classic design APK
+        run: |
+          flutter build apk --release --target-platform android-arm64 --dart-define=DESIGN=classic
+          cp build/app/outputs/flutter-apk/app-release.apk Gulsera-classic.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Gulsera-app-v1.0
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: Gulsera-apks
+          path: |
+            Gulsera-minimal.apk
+            Gulsera-classic.apk

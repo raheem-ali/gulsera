@@ -3,26 +3,28 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'design.dart';
+
 /// Gulsera brand board (same as the website's tailwind colours).
 class GColors {
-  static const burgundy = Color(0xFF790D36); // logo, headers, brand panels
-  static const burgundy2 = Color(0xFF9E1A4E);
-  static const pink = Color(0xFFD81B60); // shopping actions: Add to Bag, Checkout, offers
-  static const pinkDark = Color(0xFFC2185B);
-  static const blush = Color(0xFFFCE4EC); // discount backgrounds, soft tints
-  static const rose = Color(0xFFF8BBD0);
+  static const burgundy = Color(kMinimal ? 0xFF111111 : 0xFF790D36); // logo, headers, brand panels
+  static const burgundy2 = Color(kMinimal ? 0xFF2B2B2B : 0xFF9E1A4E);
+  static const pink = Color(kMinimal ? 0xFF111111 : 0xFF790D36); // shopping actions: Add to Bag, Checkout, offers
+  static const pinkDark = Color(kMinimal ? 0xFF000000 : 0xFF5E0828);
+  static const blush = Color(kMinimal ? 0xFFEDE9E3 : 0xFFFCE4EC); // discount backgrounds, soft tints
+  static const rose = Color(kMinimal ? 0xFFD9D3CB : 0xFFF8BBD0);
   static const ink = Color(0xFF111111);
   static const body = Color(0xFF4B4B4B);
   static const muted = Color(0xFF777777);
-  static const border = Color(0xFFEDE4E7);
-  static const bg = Color(0xFFFAF6F7);
+  static const border = Color(kMinimal ? 0xFFE4E0DA : 0xFFECE6E8);
+  static const bg = Color(kMinimal ? 0xFFF3F1EE : 0xFFFFFFFF);
   static const ivory = Color(0xFFF5F5F5);
   static const green = Color(0xFF15803D);
   static const amber = Color(0xFFD97706);
   static const red = Color(0xFFDC2626);
   static const gold = Color(0xFFF3C77B);
 
-  static const header = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF5E0828), burgundy, burgundy2]);
+  static const header = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(kMinimal ? 0xFF000000 : 0xFF5E0828), burgundy, burgundy2]);
   static const pinkGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [pink, burgundy]);
 
   static List<BoxShadow> softShadow([double o = .06]) => [
@@ -47,7 +49,7 @@ ThemeData buildTheme() {
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(seedColor: GColors.burgundy, primary: GColors.burgundy, secondary: GColors.pink, surface: Colors.white),
   );
-  final text = GoogleFonts.poppinsTextTheme(base.textTheme).apply(bodyColor: GColors.ink, displayColor: GColors.ink);
+  final text = GoogleFonts.getTextTheme(kFont, base.textTheme).apply(bodyColor: GColors.ink, displayColor: GColors.ink);
   OutlineInputBorder ob(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c, width: w));
   return base.copyWith(
     scaffoldBackgroundColor: GColors.bg,
@@ -78,7 +80,7 @@ ThemeData buildTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: GColors.ink,
-      contentTextStyle: GoogleFonts.poppins(color: Colors.white, fontSize: 13.5),
+      contentTextStyle: GoogleFonts.getFont(kFont, color: Colors.white, fontSize: 13.5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
@@ -91,9 +93,9 @@ ThemeData buildTheme() {
   );
 }
 
-/// Serif style for promo titles (banner headings), like the website's Playfair.
+/// Display style for promo titles (banner headings).
 TextStyle serif(double size, {Color color = Colors.white, FontWeight weight = FontWeight.w700}) =>
-    GoogleFonts.playfairDisplay(fontSize: size, color: color, fontWeight: weight, height: 1.08);
+    GoogleFonts.getFont(kFont, fontSize: size, color: color, fontWeight: weight, height: 1.05, letterSpacing: -.4);
 
 extension RevealX on Widget {
   Widget reveal([int i = 0, double dy = .08]) => animate()
@@ -150,7 +152,7 @@ class Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(color: solid ? color : color.withValues(alpha: .12), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: solid ? color : color.withValues(alpha: .12), borderRadius: BorderRadius.circular(kMinimal ? 20 : 4)),
         child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: solid ? Colors.white : color)),
       );
 }
@@ -167,17 +169,28 @@ class SectionHeader extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -.3)),
-              if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: GColors.muted))),
+              Text(title, style: TextStyle(fontSize: 20, fontWeight: kMinimal ? FontWeight.w600 : FontWeight.w700, letterSpacing: -.4)),
+              if (kClassic)
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Transform(
+                    transform: Matrix4.skewX(-.4),
+                    child: Container(width: 26, height: 3, decoration: BoxDecoration(color: const Color(0xFFD81B60), borderRadius: BorderRadius.circular(2))),
+                  ),
+                ),
+              if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(subtitle!, style: const TextStyle(fontSize: 12.5, color: GColors.muted))),
             ]),
           ),
           if (onViewAll != null)
             GestureDetector(
               onTap: onViewAll,
-              child: const Row(children: [
-                Text('View all', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: GColors.pink)),
-                Icon(Icons.chevron_right_rounded, size: 18, color: GColors.pink),
-              ]),
+              child: Text('See all',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: GColors.burgundy,
+                    decoration: kMinimal ? TextDecoration.underline : null,
+                  )),
             ),
         ]),
       );
@@ -235,12 +248,12 @@ class AppButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 22),
       decoration: BoxDecoration(
         color: outline ? Colors.white : (off ? const Color(0xFFCFC4C8) : color),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(kMinimal ? 14 : 8),
         border: outline ? Border.all(color: color, width: 1.4) : null,
       ),
       child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (icon != null) ...[Icon(icon, color: fg, size: 20), const SizedBox(width: 8)],
-        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 15))),
+        Flexible(child: Text(kClassic ? text.toUpperCase() : text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: kClassic ? 13.5 : 15, letterSpacing: kClassic ? .6 : 0))),
       ]),
     );
     return Pressable(onTap: onTap, child: child);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'screens/onboarding.dart';
 import 'shell.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -22,6 +23,16 @@ class GulseraApp extends StatelessWidget {
         title: 'Gulsera',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: const MainShell(),
+        home: Consumer<Store>(
+          builder: (_, s, _) => AnimatedSwitcher(
+            duration: const Duration(milliseconds: 600),
+            switchInCurve: Curves.easeOutCubic,
+            transitionBuilder: (c, a) => FadeTransition(
+              opacity: a,
+              child: SlideTransition(position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(a), child: c),
+            ),
+            child: s.onboarded ? const MainShell(key: ValueKey('shell')) : const OnboardingScreen(key: ValueKey('onb')),
+          ),
+        ),
       );
 }
