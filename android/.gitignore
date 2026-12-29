@@ -15,3 +15,6 @@ key.properties
 
 *.hprof
 /build/
+
+# Shared test-only signing key for CI builds (not a release key)
+!app/debug.keystore

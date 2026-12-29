@@ -29,6 +29,17 @@ android {
         versionName = flutter.versionName
     }
 
+    // Shared test key so every CI build installs over the last one.
+    // Test-only key (password "android"); use a private key for Play Store.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
