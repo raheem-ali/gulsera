@@ -1,6 +1,8 @@
 // Sample catalogue, same as the Gulsera website (lib/gulsera/data.ts).
 // No backend yet: replace with the real API when it is ready.
 
+import 'design.dart';
+
 String img(String f) => 'assets/images/$f';
 
 String money(num n) {
@@ -297,8 +299,9 @@ final List<Product> products = [
 
 bool inCategory(Product p, String cat, [String? sub]) => p.listings.any((l) => l.$1 == cat && (sub == null || l.$2 == sub));
 
-/// Categories with enough products, and only their non-empty subs.
-final List<Category> categories = [
+/// Classic shows every category from the client sheet (Noon-style full menu).
+/// Minimal shows only categories with enough products, and only their non-empty subs.
+final List<Category> categories = kClassic ? allCategories : [
   for (final c in allCategories)
     if (products.where((p) => inCategory(p, c.slug)).length >= minCategoryProducts)
       c.withSubs(c.subs.where((x) => products.any((p) => inCategory(p, c.slug, x.slug))).toList()),

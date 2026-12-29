@@ -314,7 +314,30 @@ class _FilterSheetState extends State<FilterSheet> {
                   Text(money(pr.end), style: const TextStyle(fontSize: 12.5, color: GColors.body)),
                 ]),
               ],
-              if (sizes.isNotEmpty) group('Size', [for (final s in sizes) chip(s, f.sizes, s)]),
+              if (sizes.isNotEmpty) ...[
+                const Padding(padding: EdgeInsets.fromLTRB(0, 18, 0, 10), child: Text('Size', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+                // One line of sizes.
+                Row(children: [
+                  for (final (i, s) in sizes.indexed) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: Pressable(
+                        onTap: () => setState(() => f.sizes.contains(s) ? f.sizes.remove(s) : f.sizes.add(s)),
+                        child: Container(
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: f.sizes.contains(s) ? GColors.burgundy : Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: f.sizes.contains(s) ? GColors.burgundy : GColors.border),
+                          ),
+                          child: FittedBox(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(s, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: f.sizes.contains(s) ? Colors.white : GColors.ink)))),
+                        ),
+                      ),
+                    ),
+                  ],
+                ]),
+              ],
               if (colors.isNotEmpty)
                 group('Colour', [
                   for (final c in colors.entries)

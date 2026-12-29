@@ -241,6 +241,29 @@ class _Feed extends StatelessWidget {
       _Hero(slides: slides, onOpen: (s) => s.cat == 'sale' ? push(context, const ExploreScreen(sale: true)) : push(context, ExploreScreen(category: s.cat, sub: s.sub))).reveal(0),
       if (kind == 'all') ...[
         const SectionHeader('Shop by category').reveal(1),
+        if (kClassic)
+          SizedBox(
+            height: 176,
+            child: GridView.builder(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 6, crossAxisSpacing: 6, mainAxisExtent: 66),
+              itemCount: categories.length,
+              itemBuilder: (_, i) {
+                final c = categories[i];
+                return InkWell(
+                  onTap: () => onPick(c.slug),
+                  child: Column(children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(c.image, width: 56, height: 56, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    const SizedBox(height: 3),
+                    Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+                  ]),
+                );
+              },
+            ),
+          )
+        else
         SizedBox(
           height: 96,
           child: ListView.separated(
@@ -299,12 +322,12 @@ class _Feed extends StatelessWidget {
       ],
       SectionHeader('Popular', subtitle: '${items.length} pieces', onViewAll: () => _seeAll(context)).reveal(4),
       LayoutBuilder(builder: (ctx, c) {
-        final w = (c.maxWidth - 32 - 12) / 2;
+        final w = kMinimal ? (c.maxWidth - 32 - 12) / 2 : (c.maxWidth - 16 - 6) / 2;
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 14, crossAxisSpacing: 12, mainAxisExtent: ProductCard.heightFor(ctx, w)),
+          padding: EdgeInsets.symmetric(horizontal: kMinimal ? 16 : 8),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: kMinimal ? 14 : 6, crossAxisSpacing: kMinimal ? 12 : 6, mainAxisExtent: ProductCard.heightFor(ctx, w)),
           itemCount: items.length,
           itemBuilder: (_, i) => ProductCard(items[i], tag: 'grid-$kind').reveal(5 + i % 6, .06),
         );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data.dart';
+import '../design.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'explore.dart';
@@ -12,7 +13,9 @@ class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key, this.canGoBack = false});
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => kClassic
+      ? _NoonCategories(canGoBack: canGoBack)
+      : Scaffold(
         backgroundColor: GColors.bg,
         body: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
           SliverToBoxAdapter(
@@ -93,6 +96,154 @@ class _CategoryCard extends StatelessWidget {
                 ),
             ]),
           ),
+      ]),
+    );
+  }
+}
+
+
+/// Classic design: Noon-style split menu. Category rail on the left,
+/// dense sub-category grid on the right. Every sheet category is listed.
+class _NoonCategories extends StatefulWidget {
+  final bool canGoBack;
+  const _NoonCategories({required this.canGoBack});
+  @override
+  State<_NoonCategories> createState() => _NoonCategoriesState();
+}
+
+class _NoonCategoriesState extends State<_NoonCategories> {
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = categories[_i];
+    final count = products.where((p) => inCategory(p, c.slug)).length;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Column(children: [
+        BrandHeader(
+          canGoBack: widget.canGoBack,
+          title: 'Categories',
+          bottom: SearchBox(hint: 'Search Gulsera', readOnly: true, onTap: () => push(context, const SearchScreen())),
+        ),
+        Expanded(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // Left rail.
+            Container(
+              width: 92,
+              color: const Color(0xFFF5F3F4),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                itemCount: categories.length + 1,
+                itemBuilder: (_, i) {
+                  if (i == categories.length) {
+                    return InkWell(
+                      onTap: () => push(context, const ExploreScreen(sale: true)),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                        child: Text('Sale', textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFFD81B60))),
+                      ),
+                    );
+                  }
+                  final on = i == _i;
+                  return InkWell(
+                    onTap: () => setState(() => _i = i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                      decoration: BoxDecoration(
+                        color: on ? Colors.white : Colors.transparent,
+                        border: Border(left: BorderSide(color: on ? GColors.burgundy : Colors.transparent, width: 3)),
+                      ),
+                      child: Column(children: [
+                        ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset(categories[i].image, width: 36, height: 36, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                        const SizedBox(height: 4),
+                        Text(categories[i].name,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            style: TextStyle(fontSize: 10.5, height: 1.15, fontWeight: on ? FontWeight.w800 : FontWeight.w500, color: on ? GColors.burgundy : GColors.ink)),
+                      ]),
+                    ),
+                  );
+                },
+              ),
+            ),
+            // Right pane.
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: ListView(
+                  key: ValueKey(c.slug),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 20),
+                  physics: const BouncingScrollPhysics(),
+                  children: [
+                    InkWell(
+                      onTap: () => push(context, ExploreScreen(category: c.slug)),
+                      child: Container(
+                        height: 74,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          image: DecorationImage(image: AssetImage(c.image), fit: BoxFit.cover, alignment: const Alignment(0, -.4), colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .35), BlendMode.darken)),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Expanded(
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(c.name, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                              Text(count > 0 ? '$count items · Shop all' : 'New pieces soon', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                            ]),
+                          ),
+                          const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                        ]),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    GridView.count(
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 6,
+                      childAspectRatio: .78,
+                      children: [
+                        for (final s in c.subs) _SubTile(c, s),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _SubTile extends StatelessWidget {
+  final Category c;
+  final SubCategory s;
+  const _SubTile(this.c, this.s);
+  @override
+  Widget build(BuildContext context) {
+    final hit = products.where((p) => inCategory(p, c.slug, s.slug)).firstOrNull;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => push(context, ExploreScreen(category: c.slug, sub: s.slug)),
+      child: Column(children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F3F4),
+              borderRadius: BorderRadius.circular(8),
+              image: DecorationImage(image: AssetImage(hit?.images.first ?? c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(s.name, maxLines: 2, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10.5, height: 1.15, fontWeight: FontWeight.w600)),
       ]),
     );
   }

@@ -162,7 +162,7 @@ class SectionHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onViewAll;
   final EdgeInsets padding;
-  const SectionHeader(this.title, {super.key, this.subtitle, this.onViewAll, this.padding = const EdgeInsets.fromLTRB(20, 24, 20, 12)});
+  const SectionHeader(this.title, {super.key, this.subtitle, this.onViewAll, this.padding = kMinimal ? const EdgeInsets.fromLTRB(20, 24, 20, 12) : const EdgeInsets.fromLTRB(12, 14, 12, 8)});
   @override
   Widget build(BuildContext context) => Padding(
         padding: padding,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data.dart';
+import '../design.dart';
 import '../shell.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -164,24 +165,27 @@ class _ProductScreenState extends State<ProductScreen> {
                 const SizedBox(height: 18),
                 const Text('Size', style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final sz in p.sizes)
-                    Pressable(
+                // All sizes on one line.
+                Row(children: [
+                  for (final (i, sz) in p.sizes.indexed) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                    child: Pressable(
                       onTap: () => setState(() => _size = sz),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
-                        constraints: const BoxConstraints(minWidth: 50),
-                        height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        height: 38,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: sz == _size ? GColors.burgundy : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(kMinimal ? 10 : 6),
                           border: Border.all(color: sz == _size ? GColors.burgundy : GColors.border),
                         ),
-                        child: Text(sz, style: TextStyle(fontWeight: FontWeight.w700, color: sz == _size ? Colors.white : GColors.ink)),
+                        child: Text(sz, maxLines: 1, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: sz == _size ? Colors.white : GColors.ink)),
                       ),
                     ),
+                    ),
+                  ],
                 ]),
                 const SizedBox(height: 18),
                 Row(children: [

@@ -237,6 +237,9 @@ class HeartButton extends StatelessWidget {
   }
 }
 
+/// Card photo ratio: classic is squarer and denser (Noon-style).
+const double kCardRatio = kMinimal ? .82 : .95;
+
 class ProductCard extends StatelessWidget {
   final Product p;
   final String tag;
@@ -250,11 +253,11 @@ class ProductCard extends StatelessWidget {
       onTap: () => openProduct(context, p, tag: tag),
       child: Container(
         width: width,
-        decoration: kMinimal ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: GColors.border), boxShadow: GColors.softShadow(.04)),
+        decoration: kMinimal ? null : BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6), border: Border.all(color: GColors.border)),
         clipBehavior: kMinimal ? Clip.none : Clip.antiAlias,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AspectRatio(
-            aspectRatio: .82,
+            aspectRatio: kCardRatio,
             child: ClipRRect(
             borderRadius: BorderRadius.circular(kMinimal ? 16 : 0),
             child: Stack(fit: StackFit.expand, children: [
@@ -272,7 +275,7 @@ class ProductCard extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: kMinimal ? const EdgeInsets.fromLTRB(2, 9, 2, 4) : const EdgeInsets.fromLTRB(11, 9, 11, 11),
+              padding: kMinimal ? const EdgeInsets.fromLTRB(2, 9, 2, 4) : const EdgeInsets.fromLTRB(8, 6, 8, 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.shop.logoText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: GColors.burgundy, letterSpacing: .8)),
                 const SizedBox(height: 3),
@@ -297,7 +300,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  static double heightFor(BuildContext context, double width) => width / .82 + MediaQuery.textScalerOf(context).scale(84);
+  static double heightFor(BuildContext context, double width) => width / kCardRatio + MediaQuery.textScalerOf(context).scale(kMinimal ? 84 : 72);
 }
 
 /// Horizontal row of product cards.
@@ -329,11 +332,11 @@ class ProductGrid extends StatelessWidget {
   const ProductGrid(this.items, {super.key, required this.tag});
   @override
   Widget build(BuildContext context) => SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: kMinimal ? const EdgeInsets.fromLTRB(16, 4, 16, 16) : const EdgeInsets.fromLTRB(8, 4, 8, 12),
         sliver: SliverLayoutBuilder(builder: (ctx, c) {
-          final w = (c.crossAxisExtent - 12) / 2;
+          final w = (c.crossAxisExtent - (kMinimal ? 12 : 6)) / 2;
           return SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: ProductCard.heightFor(ctx, w)),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: kMinimal ? 12 : 6, crossAxisSpacing: kMinimal ? 12 : 6, mainAxisExtent: ProductCard.heightFor(ctx, w)),
             delegate: SliverChildBuilderDelegate((_, i) => ProductCard(items[i], tag: tag).reveal(i % 6, .05), childCount: items.length),
           );
         }),
