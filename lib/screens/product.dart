@@ -65,7 +65,7 @@ class _ProductScreenState extends State<ProductScreen> {
         SliverToBoxAdapter(
           child: Stack(children: [
             AspectRatio(
-              aspectRatio: .85,
+              aspectRatio: kMinimal ? .85 : 1.05,
               child: PageView.builder(
                 itemCount: p.images.length,
                 onPageChanged: (i) => setState(() => _img = i),
@@ -122,7 +122,7 @@ class _ProductScreenState extends State<ProductScreen> {
             offset: const Offset(0, -18),
             child: Container(
               decoration: const BoxDecoration(color: GColors.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: kMinimal ? const EdgeInsets.fromLTRB(20, 20, 20, 0) : const EdgeInsets.fromLTRB(12, 14, 12, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
                   [if (cat != null) cat.name, if (subName(p.sub) != null) subName(p.sub)!].join('  ›  '),
@@ -135,7 +135,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   onTap: () => push(context, ShopScreen(shop)),
                   child: Text('by ${shop.name}', style: const TextStyle(fontSize: 13, color: GColors.burgundy, fontWeight: FontWeight.w700)),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: kMinimal ? 12 : 8),
                 Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
                   Text(money(p.price), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: p.onSale ? GColors.pink : GColors.ink)),
                   if (p.onSale) ...[
@@ -148,7 +148,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   !p.inStock ? 'Sold out' : p.stock <= 5 ? 'Only ${p.stock} left' : 'In stock',
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: !p.inStock ? GColors.red : p.stock <= 5 ? GColors.amber : GColors.green),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: kMinimal ? 18 : 10),
                 Text('Colour: $_color', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 Wrap(spacing: 10, children: [
@@ -162,7 +162,7 @@ class _ProductScreenState extends State<ProductScreen> {
                       ),
                     ),
                 ]),
-                const SizedBox(height: 18),
+                SizedBox(height: kMinimal ? 18 : 10),
                 const Text('Size', style: TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 10),
                 // All sizes on one line.
@@ -187,13 +187,13 @@ class _ProductScreenState extends State<ProductScreen> {
                     ),
                   ],
                 ]),
-                const SizedBox(height: 18),
+                SizedBox(height: kMinimal ? 18 : 10),
                 Row(children: [
                   const Text('Quantity', style: TextStyle(fontWeight: FontWeight.w700)),
                   const Spacer(),
                   QtyStepper(value: _qty, max: p.stock < 1 ? 1 : p.stock, onChanged: (v) => setState(() => _qty = v)),
                 ]),
-                const SizedBox(height: 18),
+                SizedBox(height: kMinimal ? 18 : 10),
                 // Delivery to the chosen city, set by this shop.
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -217,11 +217,11 @@ class _ProductScreenState extends State<ProductScreen> {
                     const CityChip(light: false),
                   ]),
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: kMinimal ? 22 : 12),
                 const Text('Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 Text(p.description, style: const TextStyle(fontSize: 13.5, color: GColors.body, height: 1.5)),
-                const SizedBox(height: 14),
+                SizedBox(height: kMinimal ? 14 : 8),
                 _Specs([
                   ('Category', [if (cat != null) cat.name, if (subName(p.sub) != null) subName(p.sub)!].join(' · ')),
                   ('Fabric', p.fabric),
@@ -230,7 +230,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   ('Season', p.season),
                   ('Occasion', p.occasions.map((o) => occasions.firstWhere((x) => x.slug == o).name).join(', ')),
                 ]),
-                const SizedBox(height: 18),
+                SizedBox(height: kMinimal ? 18 : 10),
                 ShopCard(shop),
               ]),
             ),
@@ -240,7 +240,7 @@ class _ProductScreenState extends State<ProductScreen> {
           const SliverToBoxAdapter(child: SectionHeader('You may also like', padding: EdgeInsets.fromLTRB(20, 4, 20, 12))),
           SliverToBoxAdapter(child: ProductRow(similar.take(10).toList(), tag: 'similar-${p.id}')),
         ],
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(child: SizedBox(height: kMinimal ? 24 : 8)),
       ]),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),

@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+              SliverToBoxAdapter(child: SizedBox(height: kMinimal ? 24 : 8)),
             ],
           ),
         ),
@@ -305,7 +305,7 @@ class _Feed extends StatelessWidget {
         ),
         SectionHeader('Shop by boutique', subtitle: '${sellers.length} boutiques, each with its own delivery').reveal(2),
         SizedBox(
-          height: 196,
+          height: kMinimal ? 196 : 176,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -334,7 +334,7 @@ class _Feed extends StatelessWidget {
       }),
       if (kind == 'all')
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          padding: kMinimal ? const EdgeInsets.fromLTRB(16, 24, 16, 0) : const EdgeInsets.fromLTRB(8, 12, 8, 0),
           child: Pressable(
             onTap: () => push(context, const SellerHubScreen()),
             child: Container(
@@ -392,11 +392,11 @@ class _HeroState extends State<_Hero> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: kMinimal ? const EdgeInsets.fromLTRB(16, 16, 16, 0) : const EdgeInsets.fromLTRB(8, 8, 8, 0),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(kMinimal ? 24 : 14),
+          borderRadius: BorderRadius.circular(kMinimal ? 24 : 8),
           child: SizedBox(
-            height: 210,
+            height: kMinimal ? 210 : 150,
             child: Stack(children: [
               PageView.builder(
                 controller: _pc,

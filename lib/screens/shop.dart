@@ -144,8 +144,8 @@ class BoutiqueCard extends StatelessWidget {
     return Pressable(
       onTap: () => push(context, ShopScreen(s)),
       child: Container(
-        width: 236,
-        padding: const EdgeInsets.all(14),
+        width: kMinimal ? 236 : 210,
+        padding: EdgeInsets.all(kMinimal ? 14 : 10),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(kMinimal ? 22 : 12), border: Border.all(color: GColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
