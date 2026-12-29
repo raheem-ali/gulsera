@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
-import { categories, collections, occasions, products, sellers } from "@/lib/gulsera/data";
+import { categories, collections, inCategory, occasions, products, SEASONS, sellers, subName } from "@/lib/gulsera/data";
 import { Page } from "./Shell";
 import { EmptyState, ProductCard } from "./ui";
 
@@ -13,7 +13,7 @@ const SORTS = [
   { v: "price-asc", l: "Price: low to high" },
   { v: "price-desc", l: "Price: high to low" },
 ];
-const SIZES = ["XS", "S", "M", "L", "XL"];
+const SIZES = ["XS", "S", "M", "L", "XL", "Unstitched"];
 const PRICES = [
   { v: "0-5000", l: "Under PKR 5,000" },
   { v: "5000-7500", l: "PKR 5,000 – 7,500" },
@@ -35,14 +35,19 @@ export default function Explore() {
   };
 
   const q = get("q").toLowerCase();
-  const f = { category: get("category"), occasion: get("occasion"), collection: get("collection"), brand: get("brand"), size: get("size"), color: get("color"), price: get("price"), stock: get("stock"), sort: get("sort") || "relevance" };
+  const f = { category: get("category"), sub: get("sub"), fabric: get("fabric"), stitched: get("stitched"), pieces: get("pieces"), season: get("season"), occasion: get("occasion"), collection: get("collection"), brand: get("brand"), size: get("size"), color: get("color"), price: get("price"), stock: get("stock"), sort: get("sort") || "relevance" };
 
+  const fabrics = useMemo(() => [...new Set(products.map((p) => p.fabric))].sort(), []);
   const colors = useMemo(() => [...new Map(products.flatMap((p) => p.colors).map((c) => [c.name, c])).values()], []);
 
   const list = useMemo(() => {
     let l = products.filter((p) => {
-      if (q && !`${p.name} ${p.category} ${p.fabric} ${p.description}`.toLowerCase().includes(q)) return false;
-      if (f.category && p.category !== f.category) return false;
+      if (q && !`${p.name} ${categories.find((c) => c.slug === p.category)?.name ?? p.category} ${subName(p.sub) ?? ""} ${p.fabric} ${p.description}`.toLowerCase().includes(q)) return false;
+      if (f.category && !inCategory(p, f.category, f.sub || undefined)) return false;
+      if (f.fabric && p.fabric !== f.fabric) return false;
+      if (f.stitched && p.stitched !== f.stitched) return false;
+      if (f.pieces && String(p.pieces) !== f.pieces) return false;
+      if (f.season && p.season !== f.season) return false;
       if (f.occasion && !p.occasions.includes(f.occasion)) return false;
       if (f.collection && p.collection !== f.collection) return false;
       if (f.brand && p.seller !== f.brand) return false;
@@ -60,11 +65,13 @@ export default function Explore() {
     if (f.sort === "price-asc") l = [...l].sort((a, b) => a.price - b.price);
     if (f.sort === "price-desc") l = [...l].sort((a, b) => b.price - a.price);
     return l;
-  }, [q, f.category, f.occasion, f.collection, f.brand, f.size, f.color, f.price, f.stock, f.sort]);
+  }, [q, f.category, f.sub, f.fabric, f.stitched, f.pieces, f.season, f.occasion, f.collection, f.brand, f.size, f.color, f.price, f.stock, f.sort]);
 
-  const active = (["category", "occasion", "collection", "brand", "size", "color", "price", "stock"] as const).filter((k) => f[k]);
+  const active = (["category", "sub", "fabric", "stitched", "pieces", "season", "occasion", "collection", "brand", "size", "color", "price", "stock"] as const).filter((k) => f[k]);
   const label = (k: string, v: string) =>
     k === "category" ? categories.find((c) => c.slug === v)?.name
+    : k === "sub" ? subName(v)
+    : k === "pieces" ? `${v} piece`
     : k === "occasion" ? occasions.find((o) => o.slug === v)?.name
     : k === "collection" ? collections.find((c) => c.slug === v)?.name
     : k === "brand" ? sellers.find((s) => s.slug === v)?.name
@@ -72,17 +79,28 @@ export default function Explore() {
     : k === "stock" ? "In stock"
     : k === "size" ? `Size ${v}` : v;
 
-  const title = f.category ? label("category", f.category) : f.collection ? label("collection", f.collection) : f.occasion ? label("occasion", f.occasion) : q ? `Results for “${get("q")}”` : "Explore";
+  const cat = categories.find((c) => c.slug === f.category);
+  const setCat = (v: string) => {
+    const n = new URLSearchParams(sp.toString());
+    if (v) n.set("category", v);
+    else n.delete("category");
+    n.delete("sub");
+    router.replace(`${path}?${n.toString()}`, { scroll: false });
+  };
+  const title = f.sub ? subName(f.sub) : f.category ? label("category", f.category) : f.sort === "deals" ? "Sale" : f.collection ? label("collection", f.collection) : f.occasion ? label("occasion", f.occasion) : q ? `Results for “${get("q")}”` : "Explore";
 
   const Chip = ({ on, children, onClick }: { on: boolean; children: React.ReactNode; onClick: () => void }) => (
-    <button type="button" onClick={onClick} aria-pressed={on} className={`min-h-10 rounded-full border px-4 text-[13px] ${on ? "border-gs-pink bg-gs-pink text-white" : "border-gs-border text-gs-ink hover:border-gs-pink"}`}>
+    <button type="button" onClick={onClick} aria-pressed={on} className={`min-h-10 shrink-0 whitespace-nowrap rounded-full border px-4 text-[13px] ${on ? "border-gs-pink bg-gs-pink text-white" : "border-gs-border text-gs-ink hover:border-gs-pink"}`}>
       {children}
     </button>
   );
 
   const filters = (
     <div className="space-y-6">
-      <Group title="Category">{categories.map((c) => <Chip key={c.slug} on={f.category === c.slug} onClick={() => set("category", f.category === c.slug ? "" : c.slug)}>{c.name}</Chip>)}</Group>
+      <Group title="Category">{categories.map((c) => <Chip key={c.slug} on={f.category === c.slug} onClick={() => setCat(f.category === c.slug ? "" : c.slug)}>{c.name}</Chip>)}</Group>
+      {cat && cat.subs.length > 0 && <Group title={`${cat.name} type`}>{cat.subs.map((x) => <Chip key={x.slug} on={f.sub === x.slug} onClick={() => set("sub", f.sub === x.slug ? "" : x.slug)}>{x.name}</Chip>)}</Group>}
+      <Group title="Brand">{sellers.map((s) => <Chip key={s.slug} on={f.brand === s.slug} onClick={() => set("brand", f.brand === s.slug ? "" : s.slug)}>{s.name}</Chip>)}</Group>
+      <Group title="Price">{PRICES.map((p) => <Chip key={p.v} on={f.price === p.v} onClick={() => set("price", f.price === p.v ? "" : p.v)}>{p.l}</Chip>)}</Group>
       <Group title="Size">{SIZES.map((s) => <Chip key={s} on={f.size === s} onClick={() => set("size", f.size === s ? "" : s)}>{s}</Chip>)}</Group>
       <Group title="Colour">
         {colors.map((c) => (
@@ -91,8 +109,11 @@ export default function Explore() {
           </Chip>
         ))}
       </Group>
-      <Group title="Price">{PRICES.map((p) => <Chip key={p.v} on={f.price === p.v} onClick={() => set("price", f.price === p.v ? "" : p.v)}>{p.l}</Chip>)}</Group>
-      <Group title="Brand">{sellers.map((s) => <Chip key={s.slug} on={f.brand === s.slug} onClick={() => set("brand", f.brand === s.slug ? "" : s.slug)}>{s.name}</Chip>)}</Group>
+      <Group title="Fabric">{fabrics.map((x) => <Chip key={x} on={f.fabric === x} onClick={() => set("fabric", f.fabric === x ? "" : x)}>{x}</Chip>)}</Group>
+      <Group title="Stitched / Unstitched">{["Stitched", "Unstitched"].map((x) => <Chip key={x} on={f.stitched === x} onClick={() => set("stitched", f.stitched === x ? "" : x)}>{x}</Chip>)}</Group>
+      <Group title="Number of pieces">{["1", "2", "3"].map((x) => <Chip key={x} on={f.pieces === x} onClick={() => set("pieces", f.pieces === x ? "" : x)}>{x} piece</Chip>)}</Group>
+      <Group title="Occasion">{occasions.map((o) => <Chip key={o.slug} on={f.occasion === o.slug} onClick={() => set("occasion", f.occasion === o.slug ? "" : o.slug)}>{o.name}</Chip>)}</Group>
+      <Group title="Season">{SEASONS.map((x) => <Chip key={x} on={f.season === x} onClick={() => set("season", f.season === x ? "" : x)}>{x}</Chip>)}</Group>
       <Group title="Availability"><Chip on={f.stock === "in"} onClick={() => set("stock", f.stock ? "" : "in")}>In stock only</Chip></Group>
     </div>
   );
@@ -103,9 +124,15 @@ export default function Explore() {
         <h1 className="text-[22px] font-semibold text-gs-ink">{title}</h1>
         {/* categories quick row */}
         <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
-          <Chip on={!f.category} onClick={() => set("category", "")}>All</Chip>
-          {categories.map((c) => <Chip key={c.slug} on={f.category === c.slug} onClick={() => set("category", c.slug)}>{c.name}</Chip>)}
+          <Chip on={!f.category} onClick={() => setCat("")}>All</Chip>
+          {categories.map((c) => <Chip key={c.slug} on={f.category === c.slug} onClick={() => setCat(c.slug)}>{c.name}</Chip>)}
         </div>
+        {cat && cat.subs.length > 0 && (
+          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
+            <Chip on={!f.sub} onClick={() => set("sub", "")}>All {cat.name}</Chip>
+            {cat.subs.map((x) => <Chip key={x.slug} on={f.sub === x.slug} onClick={() => set("sub", x.slug)}>{x.name}</Chip>)}
+          </div>
+        )}
         <div className="mt-4 flex items-center gap-2">
           <button type="button" onClick={() => setOpen(true)} className="flex min-h-10 items-center gap-2 rounded-full border border-gs-border px-4 text-[13px] font-medium md:hidden">
             <SlidersHorizontal className="h-4 w-4" /> Filters{active.length ? ` (${active.length})` : ""}
