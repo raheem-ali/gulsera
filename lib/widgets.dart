@@ -265,7 +265,7 @@ class ProductCard extends StatelessWidget {
                 tag: '$tag-${p.id}',
                 child: Opacity(opacity: out ? .5 : 1, child: Image.asset(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
               ),
-              if (p.onSale) Positioned(top: 8, left: 8, child: Pill('-${p.discount}%', GColors.pink, solid: true)),
+              if (p.onSale) Positioned(top: 8, left: 8, child: kMinimal ? Pill('-${p.discount}%', GColors.pink, solid: true) : const _SaleRibbon()),
               if (!p.onSale && p.newArrival) const Positioned(top: 8, left: 8, child: Pill('NEW', GColors.burgundy, solid: true)),
               Positioned(top: 8, right: 8, child: HeartButton(p, size: 32)),
               if (out) const Positioned(bottom: 8, left: 8, child: Pill('Sold out', GColors.ink, solid: true)),
@@ -279,16 +279,30 @@ class ProductCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(p.shop.logoText, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: GColors.burgundy, letterSpacing: .8)),
                 const SizedBox(height: 3),
-                Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.3)),
+                Text(p.name, maxLines: kMinimal ? 2 : 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.3)),
+                if (kClassic) ...[
+                  const SizedBox(height: 3),
+                  // Eye-catching tag from real data: low stock, sale or new.
+                  if (p.inStock && p.stock <= 6)
+                    Text('Only ${p.stock} left', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFDC2626)))
+                  else if (p.onSale)
+                    const Row(children: [Icon(Icons.local_fire_department_rounded, size: 12, color: Color(0xFFF97316)), SizedBox(width: 2), Text('Hot deal', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFFF97316)))])
+                  else if (p.newArrival)
+                    const Row(children: [Icon(Icons.auto_awesome_rounded, size: 11, color: Color(0xFF7C3AED)), SizedBox(width: 2), Text('Just in', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF7C3AED)))]),
+                ],
                 const Spacer(),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                    Text(money(p.price), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: p.onSale ? GColors.pink : GColors.ink)),
+                    Text(money(p.price), style: TextStyle(fontSize: kMinimal ? 14 : 15, fontWeight: kMinimal ? FontWeight.w800 : FontWeight.w900, color: p.onSale ? GColors.pink : GColors.ink)),
                     if (p.onSale) ...[
                       const SizedBox(width: 6),
                       Text(money(p.compareAt!).replaceFirst('PKR ', ''), style: const TextStyle(fontSize: 11, color: GColors.muted, decoration: TextDecoration.lineThrough)),
+                    ],
+                    if (p.onSale && kClassic) ...[
+                      const SizedBox(width: 6),
+                      Text('${p.discount}% OFF', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFF15803D))),
                     ],
                   ]),
                 ),
@@ -300,7 +314,7 @@ class ProductCard extends StatelessWidget {
     );
   }
 
-  static double heightFor(BuildContext context, double width) => width / kCardRatio + MediaQuery.textScalerOf(context).scale(kMinimal ? 84 : 72);
+  static double heightFor(BuildContext context, double width) => width / kCardRatio + MediaQuery.textScalerOf(context).scale(kMinimal ? 84 : 82);
 }
 
 /// Horizontal row of product cards.
@@ -349,3 +363,22 @@ PreferredSizeWidget plainBar(BuildContext context, String title, {List<Widget>? 
       title: Text(title),
       actions: actions,
     );
+
+
+/// Classic sale badge: bright gradient tag with a bolt.
+class _SaleRibbon extends StatelessWidget {
+  const _SaleRibbon();
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFFF3D6E), Color(0xFFFF8A00)]),
+          borderRadius: BorderRadius.circular(4),
+          boxShadow: [BoxShadow(color: const Color(0xFFFF3D6E).withValues(alpha: .4), blurRadius: 6, offset: const Offset(0, 2))],
+        ),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.bolt_rounded, size: 12, color: Colors.white),
+          Text('SALE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: .5)),
+        ]),
+      );
+}

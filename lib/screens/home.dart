@@ -239,6 +239,7 @@ class _Feed extends StatelessWidget {
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Hero(slides: slides, onOpen: (s) => s.cat == 'sale' ? push(context, const ExploreScreen(sale: true)) : push(context, ExploreScreen(category: s.cat, sub: s.sub))).reveal(0),
+      if (kClassic && kind == 'all') const _DealStrip().reveal(1),
       if (kind == 'all') ...[
         const SectionHeader('Shop by category').reveal(1),
         if (kClassic)
@@ -255,7 +256,11 @@ class _Feed extends StatelessWidget {
                 return InkWell(
                   onTap: () => onPick(c.slug),
                   child: Column(children: [
-                    ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(c.image, width: 56, height: 56, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(color: _pastel[i % _pastel.length], borderRadius: BorderRadius.circular(12)),
+                      child: ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.asset(c.image, width: 50, height: 50, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    ),
                     const SizedBox(height: 3),
                     Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
                   ]),
@@ -525,5 +530,51 @@ class _RailState extends State<_Rail> {
         ),
       ),
     ]);
+  }
+}
+
+
+const _pastel = [Color(0xFFFFD6E0), Color(0xFFFFE8C2), Color(0xFFD9F2E3), Color(0xFFDCE7FF), Color(0xFFEBDDFF), Color(0xFFFFF3B0)];
+
+/// Classic home: bright deal strip built from the real sale items.
+class _DealStrip extends StatelessWidget {
+  const _DealStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final sale = products.where((p) => p.onSale && p.inStock).toList();
+    if (sale.isEmpty) return const SizedBox.shrink();
+    final top = sale.map((p) => p.discount).reduce((a, b) => a > b ? a : b);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      child: Pressable(
+        onTap: () => push(context, const ExploreScreen(sale: true)),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFE11D48), Color(0xFFFF6A00)]),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(children: [
+            const Icon(Icons.bolt_rounded, color: Color(0xFFFFE066), size: 22)
+                .animate(onPlay: (c) => c.repeat(reverse: true))
+                .scaleXY(begin: .85, end: 1.15, duration: 600.ms),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('MEGA DEALS', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: .4)),
+                Text('${sale.length} pieces on sale', style: const TextStyle(color: Colors.white70, fontSize: 10.5)),
+              ]),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: const Color(0xFFFFE066), borderRadius: BorderRadius.circular(4)),
+              child: Text('UP TO $top% OFF', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w900, color: Color(0xFF7A0A2A))),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: Colors.white),
+          ]),
+        ),
+      ),
+    );
   }
 }
