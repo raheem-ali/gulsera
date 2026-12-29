@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Banknote, ChevronRight, ShieldCheck, Minus, Plus, RotateCcw, Ruler, Star, Truck, X } from "lucide-react";
 import { categoryBySlug, money, products, sellerBySlug, type Product } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
 import { Page } from "./Shell";
-import { Button, Field, ProductCard, SaveButton, ratingOf } from "./ui";
+import { Button, Field, ProductCard, SaveButton } from "./ui";
+import { api, DASHBOARD_URL } from "@/lib/gulsera/api";
 
 const SIZE_GUIDE = [
   ["XS", "32", "26", "38"],
@@ -18,7 +19,6 @@ const SIZE_GUIDE = [
 ];
 
 /** Sample "sold" count until the server sends real numbers. */
-const soldOf = (id: string, n: number) => n * 4 + ([...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 60);
 
 /** Five stars with part of the last one filled. */
 function StarRow({ value, size = 16 }: { value: number; size?: number }) {
@@ -71,48 +71,17 @@ function Gallery({ p, img, setImg }: { p: Product; img: number; setImg: (i: numb
   );
 }
 
-/** Rating summary, written reviews and a form. Reviews are kept in this browser until the server stores them. */
+/** Published reviews from the server. Buyers write them in their dashboard after delivery. */
 function Reviews({ p }: { p: Product }) {
-  const { reviews, addReview, user } = useShop();
-  const base = ratingOf(p.id);
-  const mine = reviews[p.id] ?? [];
-  const count = base.n + mine.length;
-  const avg = (base.r * base.n + mine.reduce((s, r) => s + r.rating, 0)) / count;
-  const [open, setOpen] = useState(false);
-  const [stars, setStars] = useState(0);
-  const [name, setName] = useState("");
-  const [text, setText] = useState("");
-  const [err, setErr] = useState("");
+  const [list, setList] = useState<any[]>([]);
+  useEffect(() => { api(`/products/${p.slug}`).then((r) => setList(r.reviews)).catch(() => {}); }, [p.slug]);
   return (
     <section id="reviews" className="mx-4 mt-10 scroll-mt-32 border-t border-gs-border pt-7">
       <h2 className="text-[20px] font-semibold text-gs-ink md:text-[24px]">Ratings and reviews</h2>
-      <div className="mt-4 grid gap-6 md:grid-cols-[240px_1fr] md:gap-10">
-        <div>
-          <p className="flex items-center gap-3"><b className="text-[44px] leading-none tracking-tight text-gs-ink">{avg.toFixed(1)}</b><span><StarRow value={avg} size={19} /><span className="mt-0.5 block text-[13px] text-gs-muted">{count} ratings</span></span></p>
-          {!open && <Button variant="outline" onClick={() => { setOpen(true); setName(user?.name ?? ""); }} className="mt-5 w-full">Write a review</Button>}
-        </div>
-        <div className="min-w-0">
-          {open && (
-            <form noValidate className="mb-6 space-y-4 rounded-xl bg-gs-ivory p-4 md:p-5" onSubmit={(e) => {
-              e.preventDefault();
-              if (!stars) return setErr("Choose a star rating.");
-              if (name.trim().length < 2) return setErr("Enter your name.");
-              if (text.trim().length < 5) return setErr("Write a few words about the product.");
-              addReview(p.id, { rating: stars, name: name.trim(), text: text.trim(), date: new Date().toISOString() });
-              setOpen(false); setStars(0); setText(""); setErr("");
-            }}>
-              <div role="group" aria-label="Your rating" className="flex">{[1, 2, 3, 4, 5].map((i) => <button key={i} type="button" aria-label={`${i} ${i === 1 ? "star" : "stars"}`} aria-pressed={stars === i} onClick={() => { setStars(i); setErr(""); }} className="grid h-11 w-10 place-items-center"><Star className={`h-7 w-7 ${i <= stars ? "text-gs-ink" : "text-gs-border"}`} fill="currentColor" strokeWidth={0} /></button>)}</div>
-              <Field label="Your name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-              <label className="block"><span className="mb-1.5 block text-[13px] font-medium">Your review</span><textarea rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} placeholder="Fit, fabric and quality" className="w-full rounded-xl border border-gs-border bg-white px-4 py-3 text-[15px] outline-none focus:border-gs-ink" /></label>
-              {err && <p role="alert" className="text-[13px] text-red-700">{err}</p>}
-              <div className="flex gap-3"><Button type="submit">Post review</Button><Button variant="outline" onClick={() => { setOpen(false); setErr(""); }}>Cancel</Button></div>
-            </form>
-          )}
-          {mine.length ? (
-            <ul className="divide-y divide-gs-border">{mine.map((r) => <li key={r.date} className="py-4 first:pt-0"><StarRow value={r.rating} size={15} /><p className="mt-1.5 break-words text-[15px]">{r.text}</p><p className="mt-1 text-[12px] text-gs-muted">{r.name}, {new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p></li>)}</ul>
-          ) : !open && <p className="text-[15px] text-gs-muted">No written reviews yet. Bought this? Tell other buyers about the fit and fabric.</p>}
-        </div>
-      </div>
+      {list.length ? (
+        <ul className="mt-3 divide-y divide-gs-border">{list.map((r) => <li key={r.id} className="py-4"><StarRow value={r.rating} size={15} /><p className="mt-1.5 break-words text-[15px]">{r.body ?? r.comment ?? r.text}</p><p className="mt-1 text-[12px] text-gs-muted">{r.user?.name}</p>{r.reply && <p className="mt-2 rounded-lg bg-gs-ivory p-3 text-[13px]">{r.reply}</p>}</li>)}</ul>
+      ) : <p className="mt-3 text-[15px] text-gs-muted">No reviews yet.</p>}
+      <a href={`${DASHBOARD_URL}/buyer/reviews`} className="mt-3 inline-block text-[14px] font-semibold text-gs-pink underline">Review a delivered order</a>
     </section>
   );
 }
@@ -122,7 +91,6 @@ export default function ProductDetail({ p }: { p: Product }) {
   const { addToBag, deliveryOf } = useShop();
   const seller = sellerBySlug(p.seller)!;
   const cat = categoryBySlug(p.category);
-  const { r: rating, n: ratings } = ratingOf(p.id);
   const [img, setImg] = useState(0);
   const [size, setSize] = useState(p.sizes.length === 1 ? p.sizes[0] : "");
   const [color, setColor] = useState(p.colors.length === 1 ? p.colors[0].name : "");
@@ -139,8 +107,9 @@ export default function ProductDetail({ p }: { p: Product }) {
   const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
 
   const add = (buyNow = false) => {
-    if (!size || !color) {
-      setError(!size && !color ? "Choose a size and colour." : !size ? "Choose a size." : "Choose a colour.");
+    const needColor = p.colors.length > 0 && !color;
+    if (!size || needColor) {
+      setError(!size && needColor ? "Choose a size and colour." : !size ? "Choose a size." : "Choose a colour.");
       document.getElementById("options")?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
@@ -195,7 +164,6 @@ export default function ProductDetail({ p }: { p: Product }) {
         <div className="px-4 md:px-0">
           <Link href={`/brand/${seller.slug}`} className="inline-flex items-center gap-1 text-[13px] font-semibold tracking-[.12em] text-gs-muted hover:underline">{seller.logoText} <ChevronRight className="h-4 w-4" /></Link>
           <h1 className="mt-1.5 text-[22px] font-semibold leading-tight text-gs-ink md:text-[27px]">{p.name}</h1>
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-[14px]"><b>{rating.toFixed(1)}</b><StarRow value={rating} /><a href="#reviews" className="text-gs-muted hover:underline">{ratings} ratings</a><span className="text-gs-muted">{soldOf(p.id, ratings).toLocaleString("en-US")} sold</span></p>
           <p className="mt-4 flex flex-wrap items-baseline gap-2">
             <span className="text-[26px] font-bold text-gs-pink">{money(p.price)}</span>
             {p.compareAt && <span className="text-[15px] text-gs-muted line-through">{money(p.compareAt)}</span>}
@@ -203,13 +171,13 @@ export default function ProductDetail({ p }: { p: Product }) {
           </p>
           {p.compareAt && p.compareAt > p.price && <p className="mt-1 text-[14px] font-medium text-gs-pink">You save {money(p.compareAt - p.price)}</p>}
           <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
-            <span className="rounded-md bg-gs-ivory px-2.5 py-1.5">{p.fabric}</span>
+            
             {soldOut ? <span className="rounded-md bg-red-600/90 px-2.5 py-1.5 font-medium text-white">Sold out</span> : p.stock <= 5 ? <span className="rounded-md bg-gs-blush px-2.5 py-1.5 font-medium text-gs-pink">Only {p.stock} left</span> : <span className="rounded-md bg-gs-ivory px-2.5 py-1.5 font-medium text-gs-green">In stock</span>}
             {p.newArrival && <span className="rounded-md bg-gs-blush px-2.5 py-1.5 font-medium text-gs-pink">New arrival</span>}
           </div>
 
           <div id="options" className="mt-6 space-y-5 border-t border-gs-border pt-5">
-            <div>
+            {p.colors.length > 0 && <div>
               <p className="mb-2 text-[14px] font-semibold">Colour{color && <span className="font-normal text-gs-muted"> {color}</span>}</p>
               <div className="flex flex-wrap gap-2">
                 {p.colors.map((c) => (
@@ -218,7 +186,7 @@ export default function ProductDetail({ p }: { p: Product }) {
                   </button>
                 ))}
               </div>
-            </div>
+            </div>}
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <p className="text-[14px] font-semibold">Size{size && <span className="font-normal text-gs-muted"> {size}</span>}</p>

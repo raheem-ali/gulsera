@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Gem, Gift, Percent, Tag, ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Headphones, Package, Plus, Quote, RotateCcw, ShieldCheck, Sparkles, Store, Truck, Wallet, Zap } from "lucide-react";
-import { categories, collections, heroSlides, occasions, products, sellers } from "@/lib/gulsera/data";
+import { campaigns, categories, collections, heroSlides, occasions, products, sellers } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
 import { Page } from "./Shell";
 import { ProductCard, Stars } from "./ui";
@@ -71,7 +71,7 @@ function TopBlock() {
       <div className="grid min-w-0 gap-3">
         <Hero />
         <div className="grid grid-cols-3 gap-3">
-          {[{ t: "Up to 40% off", s: "Deals of the day", h: "/explore?sort=deals", i: "/gulsera/camp-festive.jpg" }, { t: "New this week", s: "Fresh arrivals", h: "/explore?sort=new", i: "/gulsera/p2.jpg" }, { t: "Modest wear", s: "Abayas & more", h: "/explore?category=abayas", i: "/gulsera/cat-abayas.jpg" }].map((x) => (
+          {[{ t: "Deals", s: "Deals of the day", h: "/explore?sort=deals", i: "/gulsera/camp-festive.jpg" }, { t: "New this week", s: "Fresh arrivals", h: "/explore?sort=new", i: "/gulsera/p2.jpg" }, { t: "Modest wear", s: "Abayas & more", h: "/explore?category=abayas", i: "/gulsera/cat-abayas.jpg" }].map((x) => (
             <Link key={x.t} href={x.h} className="relative flex h-[88px] overflow-hidden rounded-xl bg-gs-blush md:h-[104px]">
               <img src={x.i} alt="" loading="lazy" className="absolute right-0 top-0 h-full w-2/5 object-cover object-top" />
               <span className="relative z-10 flex w-3/5 flex-col justify-center pl-3 md:pl-4"><b className="font-semibold text-[15px] leading-tight text-gs-ink md:text-[19px]">{x.t}</b><span className="text-[11px] text-gs-muted md:text-[12.5px]">{x.s}</span></span>
@@ -120,8 +120,9 @@ function QuickLinks() {
 }
 
 function CategoryRow({ slug }: { slug: string }) {
-  const c = categories.find((x) => x.slug === slug)!;
+  const c = categories.find((x) => x.slug === slug);
   const list = products.filter((p) => p.category === slug).slice(0, 10);
+  if (!c || !list.length) return null;
   return (
     <section className={`${SEC} grid gap-3 lg:grid-cols-[230px_minmax(0,1fr)]`}>
       <Link href={`/explore?category=${slug}`} className="relative hidden overflow-hidden rounded-xl bg-gs-blush lg:block">
@@ -215,13 +216,10 @@ function Categories() {
 }
 
 function Campaigns() {
-  const tiles = [
-    { title: "Festive Edit", copy: "Embroidered pieces for special days", image: "/gulsera/camp-festive.jpg", href: "/explore?occasion=festive" },
-    { title: "Everyday Essentials", copy: "Comfortable, stylish, versatile", image: "/gulsera/camp-everyday.jpg", href: "/explore?occasion=everyday" },
-  ];
+  if (!campaigns.length) return null;
   return (
     <section className={`${SEC} grid gap-3 md:grid-cols-2`}>
-      {tiles.map((t) => (
+      {campaigns.map((t) => (
         <Link key={t.title} href={t.href} className="relative flex h-36 overflow-hidden rounded-xl bg-gs-blush md:h-44">
           <img src={t.image} alt="" loading="lazy" className="absolute right-0 top-0 h-full w-1/2 object-cover object-top" />
           <div className="relative z-10 flex w-1/2 flex-col justify-center p-5">
@@ -502,13 +500,13 @@ export default function Home() {
       <Reviews />
       <Campaigns />
       <Trending />
-      <CategoryRow slug="kurtis" />
-      <CategoryRow slug="co-ords" />
+      <CategoryRow slug={categories[0]?.slug ?? ""} />
+      <CategoryRow slug={categories[1]?.slug ?? ""} />
       <TopStores />
-      <CategoryRow slug="dresses" />
+      <CategoryRow slug={categories[2]?.slug ?? ""} />
       <PriceTiles />
       <BestSellers />
-      <CategoryRow slug="abayas" />
+      <CategoryRow slug={categories[3]?.slug ?? ""} />
       <Collections />
       <WomenSupportingWomen />
       <Occasions />

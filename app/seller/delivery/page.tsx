@@ -1,7 +1,7 @@
-import SellerDelivery from "@/components/gulsera/SellerDelivery";
+import { redirect } from "next/navigation";
+import { DASHBOARD_URL } from "@/lib/gulsera/api";
 
-export const metadata = { title: "Delivery charges · Seller", robots: { index: false } };
-
+// Sellers edit delivery charges in the dashboard.
 export default function Page() {
-  return <SellerDelivery />;
+  redirect(`${DASHBOARD_URL}/seller/delivery`);
 }

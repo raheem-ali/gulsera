@@ -3,7 +3,8 @@
 // Bag, saved items, account and orders, kept in this browser (frontend only).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { products, sellerBySlug, type Product } from "./data";
+import { loadCatalogue, products, sellerBySlug, type Product } from "./data";
+import { api } from "./api";
 import type { DeliverySettings } from "./delivery";
 
 export type BagLine = { productId: string; size: string; color: string; qty: number };
@@ -23,8 +24,20 @@ export type Order = {
   deliveryFee: number;
   total: number;
   notes?: string;
-  status: "placed";
+  status: string;
+  discount?: number;
 };
+
+function fromServer(o: any, email: string): Order {
+  const shipments: any[] = o.shipments ?? [];
+  return {
+    id: o.number, createdAt: o.created_at, payment: o.payment_method, subtotal: o.subtotal, deliveryFee: o.delivery_total, discount: o.discount, total: o.total, notes: o.notes ?? "",
+    status: [...new Set(shipments.map((s) => (s.status === "new" ? "placed" : s.status)))].join(", "),
+    address: { ...o.address, area: o.address.area ?? "", email },
+    deliveryBySeller: shipments.map((s) => ({ seller: s.seller?.slug ?? "", fee: s.delivery_charge })),
+    lines: shipments.flatMap((s) => s.items.map((i: any) => ({ productId: String(i.product_id), size: i.size, color: i.color ?? "", qty: i.qty, name: i.name, price: i.price, image: i.image ?? "", seller: s.seller?.slug ?? "" }))),
+  };
+}
 
 type Shop = {
   ready: boolean;
@@ -38,8 +51,9 @@ type Shop = {
   toggleSaved: (id: string) => void;
   isSaved: (id: string) => boolean;
   user: User | null;
-  signIn: (u: User) => void;
-  signOut: () => void;
+  signIn: (email: string, password: string) => Promise<void>;
+  register: (u: User, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
   address: Address | null;
   saveAddress: (a: Address) => void;
   orders: Order[];
@@ -47,16 +61,12 @@ type Shop = {
   /** City the customer wants delivery to. */
   city: string;
   setCity: (c: string) => void;
-  /** Seller's delivery settings (with edits from the seller page). */
+  /** Seller's delivery settings. */
   deliveryOf: (sellerSlug: string) => DeliverySettings | undefined;
-  saveDelivery: (sellerSlug: string, d: DeliverySettings) => void;
-  /** Reviews written in this browser, by product id (until the server stores them). */
-  reviews: Record<string, Review[]>;
-  addReview: (productId: string, r: Review) => void;
 };
 
 const Ctx = createContext<Shop | null>(null);
-const K = { bag: "gs_bag", saved: "gs_saved", user: "gs_user", address: "gs_address", orders: "gs_orders", city: "gs_city", delivery: "gs_seller_delivery", reviews: "gs_reviews" };
+const K = { bag: "gs_bag", saved: "gs_saved", user: "gs_user", city: "gs_city" };
 
 function load<T>(k: string, fallback: T): T {
   try {
@@ -75,29 +85,36 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<Address | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [city, setCity] = useState("Karachi");
-  const [deliveryEdits, setDeliveryEdits] = useState<Record<string, DeliverySettings>>({});
-  const [reviews, setReviews] = useState<Record<string, Review[]>>({});
+
+  const [failed, setFailed] = useState(false);
+
+  const syncSaved = useCallback(async (local: string[]) => {
+    await Promise.all(local.map((id) => api(`/buyer/saved/${id}`, "POST").catch(() => {})));
+    const b = await api("/bootstrap");
+    setSaved(b.saved.map(String));
+    setOrders(b.orders.map((o: any) => fromServer(o, o.user?.email ?? "")));
+    const a = b.addresses.find((x: any) => x.is_default) ?? b.addresses[0];
+    setAddress(a ? { name: a.name, phone: a.phone, email: "", line1: a.line1, area: a.area ?? "", city: a.city } : null);
+  }, []);
+  const startSession = useCallback(async (u: any) => {
+    setUser({ name: u.name, email: u.email, phone: u.phone ?? "" });
+    if (u.role === "buyer") await syncSaved(load<string[]>(K.saved, []).filter((id) => productById(id))).catch(() => {});
+  }, [syncSaved]);
 
   useEffect(() => {
-    setBag(load(K.bag, []));
+    loadCatalogue().then(async () => {
+    // Drop bag lines for products that are no longer on sale.
+    setBag(load<BagLine[]>(K.bag, []).filter((l) => productById(l.productId)));
     setSaved(load(K.saved, []));
-    setUser(load(K.user, null));
-    setAddress(load(K.address, null));
-    setOrders(load(K.orders, []));
     setCity(load(K.city, "Karachi"));
-    setDeliveryEdits(load(K.delivery, {}));
-    setReviews(load(K.reviews, {}));
+    await api("/me").then((r) => startSession(r.user)).catch(() => {});
     setReady(true);
-  }, []);
+    }).catch(() => setFailed(true));
+  }, [startSession]);
 
   useEffect(() => { if (ready) localStorage.setItem(K.bag, JSON.stringify(bag)); }, [bag, ready]);
   useEffect(() => { if (ready) localStorage.setItem(K.saved, JSON.stringify(saved)); }, [saved, ready]);
-  useEffect(() => { if (ready) localStorage.setItem(K.user, JSON.stringify(user)); }, [user, ready]);
-  useEffect(() => { if (ready) localStorage.setItem(K.address, JSON.stringify(address)); }, [address, ready]);
-  useEffect(() => { if (ready) localStorage.setItem(K.orders, JSON.stringify(orders)); }, [orders, ready]);
   useEffect(() => { if (ready) localStorage.setItem(K.city, JSON.stringify(city)); }, [city, ready]);
-  useEffect(() => { if (ready) localStorage.setItem(K.delivery, JSON.stringify(deliveryEdits)); }, [deliveryEdits, ready]);
-  useEffect(() => { if (ready) localStorage.setItem(K.reviews, JSON.stringify(reviews)); }, [reviews, ready]);
 
   const addToBag = useCallback((l: BagLine) => {
     setBag((b) => {
@@ -119,24 +136,36 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
       removeLine: (i) => setBag((b) => b.filter((_, j) => j !== i)),
       clearBag: () => setBag([]),
       saved,
-      toggleSaved: (id) => setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id])),
+      toggleSaved: (id) => {
+        const on = saved.includes(id);
+        setSaved((s) => (on ? s.filter((x) => x !== id) : [...s, id]));
+        if (user) api(`/buyer/saved/${id}`, on ? "DELETE" : "POST").catch(() => {});
+      },
       isSaved: (id) => saved.includes(id),
       user,
-      signIn: (u) => setUser(u),
-      signOut: () => setUser(null),
+      signIn: async (email, password) => startSession((await api("/login", "POST", { email, password, remember: true })).user),
+      register: async (u, password) => startSession((await api("/register", "POST", { ...u, password })).user),
+      signOut: async () => {
+        await api("/logout", "POST").catch(() => {});
+        setUser(null); setSaved([]); setOrders([]); setAddress(null);
+      },
       address,
       saveAddress: (a) => setAddress(a),
       orders,
       addOrder: (o) => setOrders((os) => [o, ...os]),
       city,
       setCity,
-      deliveryOf: (slug) => deliveryEdits[slug] ?? sellerBySlug(slug)?.delivery,
-      saveDelivery: (slug, d) => setDeliveryEdits((e) => ({ ...e, [slug]: d })),
-      reviews,
-      addReview: (id, rv) => setReviews((all) => ({ ...all, [id]: [rv, ...(all[id] ?? [])] })),
+      deliveryOf: (slug) => sellerBySlug(slug)?.delivery,
     }),
-    [ready, bag, saved, user, address, orders, addToBag, city, deliveryEdits, reviews],
+    [ready, bag, saved, user, address, orders, addToBag, city, startSession],
   );
+
+  if (!ready)
+    return (
+      <div role="status" className="grid min-h-screen place-items-center p-6 text-center">
+        {failed ? <div><p>The shop could not load.</p><button onClick={() => location.reload()} className="mt-3 underline">Try again</button></div> : <p>Loading Gulsera…</p>}
+      </div>
+    );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

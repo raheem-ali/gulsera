@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronRight, Globe, Headphones, Heart, Home, LayoutGrid, LogOut, MapPin, Package, Search, ShieldCheck, ShoppingBag, Store, Truck, User, Wallet } from "lucide-react";
+import { api } from "@/lib/gulsera/api";
 import { productById, useShop } from "@/lib/gulsera/shop";
 import { CITIES } from "@/lib/gulsera/delivery";
 import { categories, collections, money, occasions, products, sellers } from "@/lib/gulsera/data";
@@ -283,8 +284,13 @@ export function Footer() {
             <p className="font-semibold text-[24px] text-gs-ink md:text-[28px]">Be first to know</p>
             <p className="text-[13.5px] text-gs-muted">New drops, store launches and member-only offers. No spam.</p>
           </div>
-          <form onSubmit={(e) => e.preventDefault()} className="flex w-full max-w-md overflow-hidden rounded-full border border-gs-border bg-white md:w-auto md:min-w-[420px]">
-            <input type="email" required placeholder="Your email address" aria-label="Email address" className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] outline-none" />
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            const f = e.currentTarget;
+            const email = new FormData(f).get("email");
+            await api("/newsletter", "POST", { email }).then(() => { f.reset(); alert("You are on the list."); }).catch((x) => alert(x.message));
+          }} className="flex w-full max-w-md overflow-hidden rounded-full border border-gs-border bg-white md:w-auto md:min-w-[420px]">
+            <input type="email" name="email" required placeholder="Your email address" aria-label="Email address" className="min-w-0 flex-1 bg-transparent px-5 py-3 text-[14px] outline-none" />
             <button className="bg-gs-pink px-6 text-[14px] font-semibold text-white hover:bg-gs-pinkHover">Subscribe</button>
           </form>
         </div>

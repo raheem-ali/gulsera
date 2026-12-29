@@ -39,9 +39,6 @@ export function SaveButton({ id, className = "" }: { id: string; className?: str
   );
 }
 
-const hash = (id: string) => [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
-export const ratingOf = (id: string) => ({ r: 4 + (hash(id) % 10) / 10, n: 12 + (hash(id) % 240) });
-
 export function Stars({ r, n }: { r: number; n?: number }) {
   return (
     <span className="flex items-center gap-1 text-[12px] text-gs-muted">
@@ -58,7 +55,6 @@ export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean })
   const router = useRouter();
   /** Quick add from a card uses the first size and colour; the product page lets the buyer choose. */
   const quick = { productId: p.id, size: p.sizes[0], color: p.colors[0]?.name ?? "", qty: 1 };
-  const { r, n } = ratingOf(p.id);
   const off = p.compareAt ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
   return (
     <div className={`group relative flex flex-col overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-pink hover:shadow-lg ${rail ? "w-[42vw] max-w-[200px] shrink-0 md:w-[176px]" : ""}`}>
@@ -75,7 +71,6 @@ export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean })
             <span className="text-[16px] font-bold text-gs-pink">{money(p.price)}</span>
             {p.compareAt && <span className="text-[11.5px] text-gs-muted line-through">{money(p.compareAt)}</span>}
           </p>
-          <Stars r={r} n={n} />
           {seller && <p className="truncate text-[11.5px] text-gs-muted">Sold by <span className="font-medium text-gs-ink">{seller.name}</span> · {seller.city}</p>}
         </div>
       </Link>

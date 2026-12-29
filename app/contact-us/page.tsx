@@ -1,21 +1,14 @@
-import type { Metadata } from "next";
-import { Phone } from "lucide-react";
-import SolamoComingSoon from "@/components/SolamoComingSoon";
+import { Page } from "@/components/gulsera/Shell";
 
-export const metadata: Metadata = {
-  title: { absolute: "Contact Solamo Pakistan | Solamo.pk" },
-  description:
-    "Contact Solamo Pakistan for questions about solar products, orders, and seller inquiries. Find the right way to get in touch with our team.",
-  robots: { index: false, follow: true },
-};
+export const metadata = { title: "Contact us" };
 
-export default function ContactUsPage() {
+export default function Info() {
   return (
-    <SolamoComingSoon
-      Icon={Phone}
-      titleStart="Contact"
-      titleAccent="Us"
-      description="Our contact page is coming soon. In the meantime, reach us at info@Solamoenergy.com or call +92 314 1349717."
-    />
+    <Page search={false}>
+      <div className="mx-auto max-w-xl px-4 py-6">
+        <h1 className="text-[26px] font-semibold">Contact us</h1>
+        <p className="mt-3 text-[15px]">Email <a className="underline" href="mailto:support@gulsera.example">support@gulsera.example</a>. Signed-in buyers can also open a support ticket from the buyer dashboard.</p>
+      </div>
+    </Page>
   );
 }

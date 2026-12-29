@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ChevronRight, Heart, LogOut, MapPin, Mail, Package, Search, Settings, Store } from "lucide-react";
 import { money, products, sellerBySlug, sellers, type Seller } from "@/lib/gulsera/data";
 import { useShop } from "@/lib/gulsera/shop";
+import { DASHBOARD_URL } from "@/lib/gulsera/api";
 import { CITIES } from "@/lib/gulsera/delivery";
 import { Page } from "./Shell";
 import { Button, EmptyState, Field, ProductCard } from "./ui";
@@ -131,10 +132,13 @@ export function Saved() {
 
 // ───────────────────────── Account ─────────────────────────
 export function Account() {
-  const { ready, user, signIn, signOut, orders, address } = useShop();
+  const { ready, user, signIn, register, signOut, orders, address } = useShop();
   const router = useRouter();
   const next = useSearchParams().get("next");
-  const [f, setF] = useState({ name: "", email: "", phone: "" });
+  const [f, setF] = useState({ name: "", email: "", phone: "", password: "" });
+  const mode = useSearchParams().get("mode");
+  const [isNew, setIsNew] = useState(mode === "signup");
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<Record<string, string>>({});
 
   if (!ready) return <Page search={false}><div className="h-64" /></Page>;
@@ -144,26 +148,36 @@ export function Account() {
       <Page search={false}>
         <div className="mx-auto max-w-md px-4">
           <h1 className="font-semibold text-[30px] text-gs-ink">Welcome to Gulsera</h1>
-          <p className="mt-1 text-[14px] text-gs-muted">Sign in to see your orders and saved addresses. You can also shop as a guest.</p>
+          <p className="mt-1 text-[14px] text-gs-muted">Sign in to see your orders and saved addresses. Use the same login as your buyer dashboard.</p>
           <form
             className="mt-6 space-y-4"
             noValidate
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const er: Record<string, string> = {};
-              if (f.name.trim().length < 2) er.name = "Enter your name.";
+              if (isNew && f.name.trim().length < 2) er.name = "Enter your name.";
               if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) er.email = "Enter a valid email.";
+              if (f.password.length < 8) er.password = "Use at least 8 characters.";
               setErr(er);
               if (Object.keys(er).length) return;
-              signIn({ name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim() });
-              if (next?.startsWith("/")) router.replace(next);
+              setBusy(true);
+              try {
+                if (isNew) await register({ name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim() }, f.password);
+                else await signIn(f.email.trim(), f.password);
+                if (next?.startsWith("/") && !next.startsWith("//")) router.replace(next);
+              } catch (x) {
+                setErr({ form: x instanceof Error ? x.message : "Please try again." });
+              }
+              setBusy(false);
             }}
           >
-            <Field label="Name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={err.name} />
+            {isNew && <Field label="Name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={err.name} />}
             <Field label="Email" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} error={err.email} />
-            <Field label="Phone (optional)" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
-            <Button type="submit" className="w-full">Continue</Button>
-            <p className="text-center text-[11px] text-gs-muted">Preview: accounts are kept in this browser until the server is connected.</p>
+            <Field label="Password" type="password" autoComplete={isNew ? "new-password" : "current-password"} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={err.password} />
+            {isNew && <Field label="Phone (optional)" type="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />}
+            {err.form && <p role="alert" className="text-[13px] text-red-700">{err.form}</p>}
+            <Button type="submit" className="w-full">{busy ? "Please wait…" : isNew ? "Create account" : "Sign in"}</Button>
+            <button type="button" onClick={() => { setIsNew(!isNew); setErr({}); }} className="w-full text-[13px] underline">{isNew ? "I already have an account" : "Create an account"}</button>
           </form>
           <SellerCard />
         </div>
@@ -193,7 +207,7 @@ export function Account() {
                     <img src={o.lines[0]?.image} alt="" className="h-14 w-11 rounded-md object-cover object-top" />
                     <div className="flex-1 text-[13px]">
                       <p className="font-semibold">{o.id} · {money(o.total)}</p>
-                      <p className="text-gs-muted">{new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {o.lines.reduce((s, l) => s + l.qty, 0)} items · Sent to shop by email</p>
+                      <p className="text-gs-muted">{new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · {o.lines.reduce((s, l) => s + l.qty, 0)} items · {o.status}</p>
                     </div>
                     <ChevronRight className="h-5 w-5 text-gs-muted" />
                   </Link>
@@ -204,7 +218,8 @@ export function Account() {
         </section>
 
         <section className="mt-6 overflow-hidden rounded-xl border border-gs-border">
-          <Row Icon={MapPin} title="Saved address" sub={address ? `${address.line1}, ${address.city}` : "Saved when you check out"} href="/checkout" />
+          <Row Icon={Package} title="Track orders and returns" sub="Open your buyer dashboard" href={`${DASHBOARD_URL}/buyer/orders`} />
+          <Row Icon={MapPin} title="Saved address" sub={address ? `${address.line1}, ${address.city}` : "Saved when you check out"} href={`${DASHBOARD_URL}/buyer/addresses`} />
           <Row Icon={Heart} title="Saved items" sub="Your wishlist" href="/wishlist" />
           <Row Icon={Mail} title="Help & support" sub="support@gulsera.example" href="mailto:support@gulsera.example" id="support" />
           <Row Icon={Settings} title="Settings" sub="Notifications and privacy (coming soon)" />

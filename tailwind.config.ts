@@ -21,14 +21,6 @@ const config: Config = {
           blush: "#FCE4EC", // discount background
           green: "#15803D", // in stock text
         },
-        solamo: {
-          green: "#79B900",
-          darkGreen: "#5f9200",
-          lightGreen: "#f2f9e6",
-          ink: "#172217",
-          gray: "#5b6660",
-          border: "#e8ebe4",
-        },
       },
       fontFamily: {
         sans: ["var(--font-albert-sans)", "sans-serif"],

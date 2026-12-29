@@ -1,18 +1,15 @@
-import { notFound } from "next/navigation";
-import ProductDetail from "@/components/gulsera/ProductDetail";
-import { productBySlug, products } from "@/lib/gulsera/data";
+import ProductView from "./ProductView";
+import { API_URL } from "@/lib/gulsera/api";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const p = productBySlug(params.slug);
-  return { title: p?.name ?? "Product", description: p?.description };
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  try {
+    const r = await fetch(`${API_URL}/products?per_page=100&q=`, { next: { revalidate: 300 } });
+    const p = (await r.json()).data.find((x: { slug: string }) => x.slug === params.slug);
+    if (p) return { title: p.name, description: p.description ?? undefined };
+  } catch { /* API offline */ }
+  return { title: "Product" };
 }
 
 export default function Page({ params }: { params: { slug: string } }) {
-  const p = productBySlug(params.slug);
-  if (!p) notFound();
-  return <ProductDetail p={p} />;
+  return <ProductView slug={params.slug} />;
 }

@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Lock, Mail, MapPin, Minus, Plus, Trash2, Truck } from "lucide-react";
 import { money, sellerBySlug } from "@/lib/gulsera/data";
 import { productById, useShop, type Address, type OrderLine } from "@/lib/gulsera/shop";
-import { ORDERS_LIVE, OrderError, groupBySeller, placeOrder } from "@/lib/gulsera/orders";
+import { OrderError, checkCoupon, groupBySeller, placeOrder } from "@/lib/gulsera/orders";
 import { CITIES, OTHER_CITY, quote, type DeliveryQuote } from "@/lib/gulsera/delivery";
 import { Page } from "./Shell";
 import { Button, EmptyState, Field } from "./ui";
@@ -64,12 +64,13 @@ function DeliveryLine({ q, name, city, freeFrom, subtotal }: { q: DeliveryQuote;
   );
 }
 
-function Totals({ subtotal, delivery }: { subtotal: number; delivery: number }) {
+function Totals({ discount = 0, subtotal, delivery }: { discount?: number; subtotal: number; delivery: number }) {
   return (
     <dl className="space-y-2 text-[14px]">
       <div className="flex justify-between"><dt className="text-gs-muted">Subtotal</dt><dd>{money(subtotal)}</dd></div>
       <div className="flex justify-between"><dt className="text-gs-muted">Delivery (set by each shop)</dt><dd>{delivery === 0 ? "Free" : money(delivery)}</dd></div>
-      <div className="flex justify-between border-t border-gs-border pt-2 text-[16px] font-bold"><dt>Total</dt><dd className="text-gs-pink">{money(subtotal + delivery)}</dd></div>
+      {discount > 0 && <div className="flex justify-between text-green-700"><dt>Coupon</dt><dd>-{money(discount)}</dd></div>}
+      <div className="flex justify-between border-t border-gs-border pt-2 text-[16px] font-bold"><dt>Total</dt><dd className="text-gs-pink">{money(subtotal + delivery - discount)}</dd></div>
     </dl>
   );
 }
@@ -163,6 +164,9 @@ export function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  const [code, setCode] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number; key: string } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
 
   // Fill from the saved address or the signed-in user once.
   if (ready && !loaded) {
@@ -175,6 +179,31 @@ export function Checkout() {
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const deliveryFee = del.total;
   const otherCity = city === OTHER_CITY;
+  // A code is only good for the bag and city it was checked against.
+  const bagKey = JSON.stringify([city, lines.map((l) => [l.productId, l.qty])]);
+  const applied = coupon?.key === bagKey ? coupon : null;
+  const discount = applied?.discount ?? 0;
+  const applyCoupon = async () => {
+    setCouponMsg("");
+    try {
+      setCoupon({ ...(await checkCoupon(code.trim(), city, lines)), key: bagKey });
+    } catch (x) {
+      setCoupon(null);
+      setCouponMsg(x instanceof Error ? x.message : "This code could not be applied.");
+    }
+  };
+
+  if (ready && !user && lines.length > 0)
+    return (
+      <Page search={false}>
+        <div className="mx-auto max-w-md px-4 py-8 text-center">
+          <h1 className="text-[24px] font-semibold text-gs-ink">Sign up to check out</h1>
+          <p className="mt-2 text-[14px] text-gs-muted">You need an account to place an order. Your bag is kept.</p>
+          <Link href="/account?mode=signup&next=/checkout" className="mt-6 block rounded-xl bg-gs-pink py-3 font-semibold text-white">Create an account</Link>
+          <Link href="/account?next=/checkout" className="mt-3 block rounded-xl border border-gs-border py-3 font-semibold">I already have an account</Link>
+        </div>
+      </Page>
+    );
 
   if (ready && lines.length === 0)
     return (
@@ -190,6 +219,7 @@ export function Checkout() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) return router.push("/account?next=/checkout");
     const er: Record<string, string> = {};
     if (a.name.trim().length < 2) er.name = "Enter your full name.";
     if (!phoneRe.test(a.phone.trim())) er.phone = "Enter a valid phone number.";
@@ -207,7 +237,7 @@ export function Checkout() {
     try {
       const clean = { ...(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.trim()])) as Address), city: otherCity ? a.city.trim() : city };
       const deliveryBySeller = del.rows.map((r) => ({ seller: r.g.seller.slug, fee: r.q.available ? r.q.fee : 0 }));
-      const order = await placeOrder({ lines, address: clean, deliveryBySeller, payment, notes: notes.trim(), subtotal, deliveryFee, total: subtotal + deliveryFee });
+      const order = await placeOrder({ lines, address: clean, deliveryBySeller, payment, notes: notes.trim(), subtotal, deliveryFee, total: subtotal + deliveryFee - discount }, applied?.code);
       saveAddress(clean);
       addOrder(order);
       clearBag();
@@ -234,9 +264,18 @@ export function Checkout() {
           <h1 className="text-[22px] font-semibold text-gs-ink">Checkout</h1>
           {!user && (
             <p className="rounded-xl bg-gs-ivory px-4 py-3 text-[13px] text-gs-muted">
-              Checking out as a guest. <Link href="/account?next=/checkout" className="font-semibold text-gs-pink underline">Sign in</Link> to keep your orders in one place.
+              You need an account to place an order. <Link href="/account?next=/checkout" className="font-semibold text-gs-pink underline">Sign in</Link> to continue.
             </p>
           )}
+          <section className="space-y-2">
+            <p className="text-[15px] font-semibold">Coupon</p>
+            <div className="flex gap-2">
+              <input value={code} onChange={(e) => { setCode(e.target.value); setCoupon(null); setCouponMsg(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} aria-label="Coupon code" placeholder="Coupon code" className="h-12 min-w-0 flex-1 rounded-xl border border-gs-border px-4 uppercase" />
+              <button type="button" onClick={applyCoupon} disabled={!code.trim()} className="rounded-xl border border-gs-ink px-5 font-semibold disabled:opacity-40">Apply</button>
+            </div>
+            {applied && <p role="status" className="text-[13px] text-green-700">{applied.code} applied. You save {money(discount)}. Total to pay: {money(subtotal + deliveryFee - discount)}</p>}
+            {couponMsg && <p role="alert" className="text-[13px] text-red-700">{couponMsg}</p>}
+          </section>
           <section className="space-y-4">
             <h2 className="text-[16px] font-semibold">Contact &amp; delivery address</h2>
             <Field label="Full name" autoComplete="name" value={a.name} onChange={up("name")} error={errors.name} />
@@ -305,16 +344,15 @@ export function Checkout() {
                 })()}
               </div>
             ))}
-            <div className="mt-3"><Totals subtotal={subtotal} delivery={deliveryFee} /></div>
+            <div className="mt-3"><Totals subtotal={subtotal} delivery={deliveryFee} discount={discount} /></div>
             <p className="mt-3 flex gap-2 text-[12px] text-gs-muted">
               <Mail className="mt-0.5 h-4 w-4 shrink-0" />
               {groups.length > 1 ? `Your order goes by email to ${groups.length} shops.` : `Your order goes by email to ${groups[0]?.seller.name ?? "the shop"}.`} You get a copy by email.
             </p>
             {formError && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[13px] text-red-700" role="alert">{formError}</p>}
             <Button type="submit" disabled={busy || !ready || del.blocked.length > 0} className="mt-4 w-full">
-              <Lock className="h-4 w-4" /> {busy ? "Placing order…" : `Place order · ${money(subtotal + deliveryFee)}`}
+              <Lock className="h-4 w-4" /> {busy ? "Placing order…" : `Place order · ${money(subtotal + deliveryFee - discount)}`}
             </Button>
-            {!ORDERS_LIVE && <p className="mt-2 text-center text-[11px] text-gs-muted">Preview: no email is sent yet. The order is saved in this browser.</p>}
           </div>
         </aside>
       </form>
@@ -346,8 +384,7 @@ export function OrderPlaced({ id }: { id: string }) {
             </div>
           ))}
         </div>
-        <p className="mt-4 text-[13px] text-gs-muted">{ORDERS_LIVE ? "A copy has been sent to" : "A copy will be sent to"} <span className="text-gs-ink">{o.address.email}</span>.</p>
-        {!ORDERS_LIVE && <p className="mt-1 text-[11px] text-gs-muted">Preview: the server is not connected yet, so no email was actually sent.</p>}
+        <p className="mt-4 text-[13px] text-gs-muted">Track it in your buyer dashboard.</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Button href="/account#orders" variant="outline">View my orders</Button>
           <Button href="/explore">Continue shopping</Button>
