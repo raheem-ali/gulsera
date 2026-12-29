@@ -3,15 +3,23 @@ import 'package:provider/provider.dart';
 
 import 'data.dart';
 import 'design.dart';
+import 'screens/arobix.dart';
 import 'screens/product.dart';
 import 'screens/wishlist.dart';
+import 'screens/zyra.dart';
 import 'shell.dart';
 import 'store.dart';
 import 'theme.dart';
 
 void push(BuildContext context, Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
 
-void openProduct(BuildContext context, Product p, {String tag = 'card'}) => push(context, ProductScreen(p, heroTag: '$tag-${p.id}'));
+void openProduct(BuildContext context, Product p, {String tag = 'card'}) => push(
+    context,
+    kArobix
+        ? ArobixProduct(p, heroTag: '$tag-${p.id}')
+        : kZyra
+            ? ZyraProduct(p, heroTag: '$tag-${p.id}')
+            : ProductScreen(p, heroTag: '$tag-${p.id}'));
 
 /// Gulsera wordmark (white on the burgundy header, burgundy on white).
 class GulseraLogo extends StatelessWidget {

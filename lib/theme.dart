@@ -9,8 +9,8 @@ import 'design.dart';
 class GColors {
   static const burgundy = Color(kMinimal ? 0xFF111111 : 0xFF790D36); // logo, headers, brand panels
   static const burgundy2 = Color(kMinimal ? 0xFF2B2B2B : 0xFF9E1A4E);
-  static const pink = Color(kMinimal ? 0xFF111111 : 0xFF790D36); // shopping actions: Add to Bag, Checkout, offers
-  static const pinkDark = Color(kMinimal ? 0xFF000000 : 0xFF5E0828);
+  static const pink = Color(kMinimal ? 0xFF111111 : (kNewLook ? 0xFFD81B60 : 0xFF790D36)); // shopping actions: Add to Bag, Checkout, offers
+  static const pinkDark = Color(kMinimal ? 0xFF000000 : (kNewLook ? 0xFFC2185B : 0xFF5E0828));
   static const blush = Color(kMinimal ? 0xFFEDE9E3 : 0xFFFCE4EC); // discount backgrounds, soft tints
   static const rose = Color(kMinimal ? 0xFFD9D3CB : 0xFFF8BBD0);
   static const ink = Color(0xFF111111);

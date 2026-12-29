@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'design.dart';
+import 'screens/arobix.dart';
 import 'screens/onboarding.dart';
+import 'screens/zyra.dart';
+import 'data.dart';
 import 'shell.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -23,7 +27,7 @@ class GulseraApp extends StatelessWidget {
         title: 'Gulsera',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: Consumer<Store>(
+        home: _preview ?? Consumer<Store>(
           builder: (_, s, _) => AnimatedSwitcher(
             duration: const Duration(milliseconds: 600),
             switchInCurve: Curves.easeOutCubic,
@@ -31,8 +35,18 @@ class GulseraApp extends StatelessWidget {
               opacity: a,
               child: SlideTransition(position: Tween(begin: const Offset(0, .04), end: Offset.zero).animate(a), child: c),
             ),
-            child: s.onboarded ? const MainShell(key: ValueKey('shell')) : const OnboardingScreen(key: ValueKey('onb')),
+            child: s.onboarded ? const MainShell(key: ValueKey('shell')) : (kArobix ? const ArobixOnboarding(key: ValueKey('onb')) : (kZyra ? const ZyraOnboarding(key: ValueKey('onb')) : const OnboardingScreen(key: ValueKey('onb')))),
           ),
         ),
       );
 }
+
+/// Screenshot helper for design reviews: --dart-define=PREVIEW=product|explore|account.
+/// Empty in real builds, so the app starts normally.
+const _previewName = String.fromEnvironment('PREVIEW');
+Widget? get _preview => switch (_previewName) {
+      'product' => kArobix ? ArobixProduct(products[2], heroTag: 'pv') : ZyraProduct(products[2], heroTag: 'pv'),
+      'explore' => const ZyraExplore(),
+      'account' => const ArobixAccount(),
+      _ => null,
+    };

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data.dart';
+import '../design.dart';
+import 'arobix.dart';
 import '../shell.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -41,7 +43,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       Address(name: _name.text.trim(), phone: _phone.text.trim(), city: _city, line: _line.text.trim(), notes: _notes.text.trim()),
       _pay,
     );
-    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => OrderDoneScreen(o)), (r) => r.isFirst);
+    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => kArobix ? ArobixOrderDone(o) : OrderDoneScreen(o)), (r) => r.isFirst);
   }
 
   @override

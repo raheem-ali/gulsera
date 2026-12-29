@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'design.dart';
 
 import 'screens/account.dart';
+import 'screens/arobix.dart';
+import 'screens/zyra.dart';
 import 'screens/bag.dart';
 import 'screens/categories.dart';
 import 'screens/home.dart';
@@ -43,10 +45,10 @@ class _MainShellState extends State<MainShell> {
   }
 
   Widget _root(int i) => switch (i) {
-        0 => const HomeScreen(),
-        1 => const CategoriesScreen(),
+        0 => kArobix ? const ArobixHome() : (kZyra ? const ZyraHome() : const HomeScreen()),
+        1 => kZyra ? const ZyraExplore() : const CategoriesScreen(),
         2 => const BagScreen(),
-        _ => const AccountScreen(),
+        _ => kArobix ? const ArobixAccount() : const AccountScreen(),
       };
 
   void _select(int i, {bool fromOutside = false}) {
@@ -82,7 +84,9 @@ class _MainShellState extends State<MainShell> {
                 onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => _root(i)),
               ),
           ]),
-          bottomNavigationBar: _FooterNav(index: _i, onTap: _select),
+          bottomNavigationBar: kArobix
+              ? ArobixNav(index: _i, onTap: _select)
+              : (kZyra ? ZyraNav(index: _i, onTap: _select) : _FooterNav(index: _i, onTap: _select)),
         ),
       );
 }
