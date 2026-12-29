@@ -329,9 +329,9 @@ class _ZyraHomeState extends State<ZyraHome> {
                     _RingBtn(Icons.shopping_bag_outlined, () => MainShell.goTab(2), dot: s.bagCount > 0),
                   ]),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
                 SizedBox(
-                  height: 36,
+                  height: 34,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     physics: const BouncingScrollPhysics(),
@@ -357,10 +357,10 @@ class _ZyraHomeState extends State<ZyraHome> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
                 // Arc with category bubbles
                 SizedBox(
-                  height: 176,
+                  height: 164,
                   child: Stack(children: [
                     Positioned.fill(top: 20, child: ClipPath(clipper: const _ArcClipper(rise), child: Container(color: const Color(0xFF231C1F)))),
                     Positioned.fill(top: 20, child: CustomPaint(painter: _ArcGlow(rise, .36, .58))),
@@ -398,17 +398,17 @@ class _ZyraHomeState extends State<ZyraHome> {
               clipper: const _ArcClipper(rise),
               child: Container(
                 color: zBg,
-                padding: const EdgeInsets.only(top: 34),
+                padding: const EdgeInsets.only(top: 26),
                 child: Column(children: [
                   SizedBox(
-                    height: 250,
+                    height: 214,
                     child: PageView.builder(
                       key: ValueKey(t.$1),
                       controller: _pc,
                       itemCount: items.length,
                       itemBuilder: (_, i) {
                         final d = (i - _page).abs().clamp(0.0, 1.0);
-                        final size = 230 - 70 * d;
+                        final size = 196 - 60 * d;
                         return Pressable(
                           onTap: () => openProduct(context, items[i], tag: 'zh'),
                           child: Align(
@@ -459,16 +459,19 @@ class _ZyraHomeState extends State<ZyraHome> {
                       ]),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                 ]),
               ),
             ),
           ),
         ),
         SliverToBoxAdapter(child: GestureDetector(onTap: () => push(context, const ExploreScreen(sale: true)), child: ZMarquee(saleLine))),
+        const SliverToBoxAdapter(child: _ZCatGrid()),
+        SliverToBoxAdapter(child: _ZRow('HOT DEALS', products.where((p) => p.onSale).toList(), tag: 'zd', onAll: () => push(context, const ExploreScreen(sale: true)))),
+        SliverToBoxAdapter(child: _ZRow('ALMOST GONE', products.where((p) => p.inStock && p.stock <= 6).toList(), tag: 'zg', onAll: () => push(context, const ExploreScreen()))),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Row(children: [
               Text('NEW IN', style: zHead(20, w: FontWeight.w900)),
               const Spacer(),
@@ -481,20 +484,20 @@ class _ZyraHomeState extends State<ZyraHome> {
         ),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 250,
+            height: 214,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: fresh.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) => _DarkCard(fresh[i], tag: 'zn'),
             ),
           ),
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text('BOUTIQUES', style: zHead(20, w: FontWeight.w900)),
           ),
         ),
@@ -538,22 +541,114 @@ class _ZyraHomeState extends State<ZyraHome> {
             ),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text('TRENDING NOW', style: zHead(18, w: FontWeight.w900)),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 6, crossAxisSpacing: 6, childAspectRatio: .58),
+            itemCount: products.length,
+            itemBuilder: (_, i) => _DarkCard(products[i], tag: 'zt$i', width: null),
+          ),
+        ),
       ]),
     );
+  }
+}
+
+/// 4 x 2 dark category tiles, Noon style.
+class _ZCatGrid extends StatelessWidget {
+  const _ZCatGrid();
+  @override
+  Widget build(BuildContext context) {
+    final cats = categories.where((c) => products.any((p) => inCategory(p, c.slug))).take(7).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+      child: GridView.count(
+        crossAxisCount: 4,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        childAspectRatio: .82,
+        children: [
+          for (final c in cats)
+            Pressable(
+              onTap: () => push(context, ExploreScreen(category: c.slug)),
+              child: Container(
+                decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
+                padding: const EdgeInsets.all(6),
+                child: Column(children: [
+                  Expanded(child: ClipOval(child: AspectRatio(aspectRatio: 1, child: Image.asset(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter)))),
+                  const SizedBox(height: 5),
+                  Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ),
+          Pressable(
+            onTap: () => push(context, const CategoriesScreen(canGoBack: true)),
+            child: Container(
+              decoration: BoxDecoration(color: GColors.pink, borderRadius: BorderRadius.circular(16)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.grid_view_rounded, color: Colors.white, size: 26),
+                const SizedBox(height: 6),
+                Text('ALL ${allCategories.length}', style: zHead(11.5, w: FontWeight.w800)),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZRow extends StatelessWidget {
+  final String title, tag;
+  final List<Product> items;
+  final VoidCallback onAll;
+  const _ZRow(this.title, this.items, {required this.tag, required this.onAll});
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Row(children: [
+          Text(title, style: zHead(18, w: FontWeight.w900)),
+          const Spacer(),
+          GestureDetector(onTap: onAll, child: Text('SEE ALL', style: zHead(12, color: zAccent, w: FontWeight.w700))),
+        ]),
+      ),
+      SizedBox(
+        height: 214,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (_, i) => _DarkCard(items[i], tag: tag),
+        ),
+      ),
+    ]);
   }
 }
 
 class _DarkCard extends StatelessWidget {
   final Product p;
   final String tag;
-  const _DarkCard(this.p, {required this.tag});
+  final double? width;
+  const _DarkCard(this.p, {required this.tag, this.width = 140});
   @override
   Widget build(BuildContext context) => Pressable(
         onTap: () => openProduct(context, p, tag: tag),
         child: Container(
-          width: 160,
-          padding: const EdgeInsets.all(8),
+          width: width,
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(24), border: Border.all(color: _line)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
@@ -576,10 +671,16 @@ class _DarkCard extends StatelessWidget {
                   ),
               ]),
             ),
-            const SizedBox(height: 8),
-            Text(p.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: zHead(12)),
-            const SizedBox(height: 3),
-            Text(money(p.price), style: zHead(13, color: zAccent)),
+            const SizedBox(height: 5),
+            Text(p.name.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: zHead(11)),
+            const SizedBox(height: 2),
+            Row(children: [
+              Expanded(child: Text(money(p.price), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: zHead(12, color: zAccent))),
+              if (!p.inStock)
+                const Text('Sold out', style: TextStyle(color: GColors.red, fontSize: 9.5))
+              else if (p.stock <= 6)
+                Text('${p.stock} left', style: const TextStyle(color: Colors.white54, fontSize: 9.5)),
+            ]),
           ]),
         ),
       );
@@ -742,7 +843,7 @@ class _ZyraProductState extends State<ZyraProduct> {
     toast(context, 'Added to bag');
   }
 
-  Widget _label(String t) => Padding(padding: const EdgeInsets.only(top: 20, bottom: 10), child: Text(t, style: const TextStyle(color: Colors.white54, fontSize: 12.5, letterSpacing: 1)));
+  Widget _label(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text(t, style: const TextStyle(color: Colors.white54, fontSize: 12.5, letterSpacing: 1)));
 
   @override
   Widget build(BuildContext context) {
@@ -751,7 +852,7 @@ class _ZyraProductState extends State<ZyraProduct> {
     final q = shop.delivery.quote(s.city, p.price);
     final bottom = MediaQuery.paddingOf(context).bottom;
     final w = MediaQuery.sizeOf(context).width;
-    final circle = (w * .68).clamp(220.0, 300.0);
+    final circle = (w * .58).clamp(200.0, 260.0);
 
     return Scaffold(
       backgroundColor: zBg,
@@ -774,7 +875,7 @@ class _ZyraProductState extends State<ZyraProduct> {
             Expanded(
               child: Container(
                 decoration: const BoxDecoration(color: Colors.black, borderRadius: BorderRadius.vertical(top: Radius.circular(40))),
-                child: ListView(physics: const BouncingScrollPhysics(), padding: EdgeInsets.fromLTRB(22, 26, 22, 100 + bottom), children: [
+                child: ListView(physics: const BouncingScrollPhysics(), padding: EdgeInsets.fromLTRB(20, 18, 20, 96 + bottom), children: [
                   SizedBox(
                     height: circle + 10,
                     child: Stack(children: [

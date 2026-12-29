@@ -243,12 +243,12 @@ class _ArobixHomeState extends State<ArobixHome> {
     final items = _items;
     final left = [for (var i = 0; i < items.length; i += 2) i];
     final right = [for (var i = 1; i < items.length; i += 2) i];
-    const hs = [230.0, 180.0, 205.0, 250.0, 190.0];
+    const hs = [196.0, 160.0, 178.0, 212.0, 168.0];
 
     Widget col(List<int> idx, int shift) => Column(children: [
           for (var k = 0; k < idx.length; k++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 18),
+              padding: const EdgeInsets.only(bottom: 12),
               child: _MasonryCard(items[idx[k]], height: hs[(k + shift) % hs.length]).reveal(k % 6),
             ),
         ]);
@@ -267,7 +267,7 @@ class _ArobixHomeState extends State<ArobixHome> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -295,11 +295,11 @@ class _ArobixHomeState extends State<ArobixHome> {
             // Boutique avatars
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 108,
+                height: 96,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 18, 12, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 10, 12, 0),
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(right: 14, top: 10),
@@ -327,12 +327,12 @@ class _ArobixHomeState extends State<ArobixHome> {
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Pressable(
                   onTap: () => push(context, const SearchScreen()),
                   scale: .99,
                   child: Container(
-                    height: 52,
+                    height: 46,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), border: Border.all(color: GColors.border), boxShadow: GColors.softShadow(.05)),
                     child: Row(children: [
@@ -345,9 +345,15 @@ class _ArobixHomeState extends State<ArobixHome> {
                 ),
               ),
             ),
+            // Noon-style dense blocks: categories, sale banner, deal rows
+            const SliverToBoxAdapter(child: _CatRail()),
+            const SliverToBoxAdapter(child: _DealBanner()),
+            SliverToBoxAdapter(child: _MiniRow('Hot deals', products.where((p) => p.onSale).toList(), tag: 'ad', onAll: () => push(context, const ExploreScreen(sale: true)))),
+            SliverToBoxAdapter(child: _MiniRow('Almost gone', products.where((p) => p.inStock && p.stock <= 6).toList(), tag: 'ag', onAll: () => push(context, const ExploreScreen()))),
+            SliverToBoxAdapter(child: _MiniRow('New in', products.where((p) => p.newArrival).toList(), tag: 'an', onAll: () => push(context, const ExploreScreen(newOnly: true)))),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                 child: Row(children: [
                   const Expanded(child: Text('Discover near you', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -.3))),
                   GestureDetector(
@@ -387,7 +393,7 @@ class _ArobixHomeState extends State<ArobixHome> {
               ),
             ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
               sliver: SliverToBoxAdapter(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
@@ -395,7 +401,7 @@ class _ArobixHomeState extends State<ArobixHome> {
                       ? const Padding(padding: EdgeInsets.all(40), child: Text('No pieces here yet', style: TextStyle(color: GColors.muted)))
                       : Row(key: ValueKey(_chip), crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Expanded(child: col(left, 0)),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: 10),
                           Expanded(child: col(right, 1)),
                         ]),
                 ),
@@ -461,7 +467,7 @@ class _MasonryCard extends StatelessWidget {
             Hero(
               tag: 'ar-${p.id}',
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(16),
                 child: Image.asset(p.images.first, height: height, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
               ),
             ),
@@ -486,7 +492,7 @@ class _MasonryCard extends StatelessWidget {
               ),
             ),
           ]),
-          const SizedBox(height: 17),
+          const SizedBox(height: 15),
           Row(children: [
             Flexible(child: Text(p.shop.city, maxLines: 1, style: const TextStyle(color: GColors.muted, fontSize: 11.5))),
             const SizedBox(width: 4),
@@ -498,6 +504,152 @@ class _MasonryCard extends StatelessWidget {
           Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
         ]),
       );
+}
+
+class _CatRail extends StatelessWidget {
+  const _CatRail();
+  @override
+  Widget build(BuildContext context) {
+    final cats = categories;
+    final tiles = <(String, String?, VoidCallback)>[
+      ('Sale', null, () => push(context, const ExploreScreen(sale: true))),
+      for (final c in cats) (c.name, c.image, () => push(context, ExploreScreen(category: c.slug))),
+    ];
+    return SizedBox(
+      height: 184,
+      child: GridView.builder(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisExtent: 74, crossAxisSpacing: 4, mainAxisSpacing: 2),
+        itemCount: tiles.length,
+        itemBuilder: (_, i) => Pressable(
+          onTap: tiles[i].$3,
+          child: Column(children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? GColors.pink : GColors.blush, border: Border.all(color: GColors.border)),
+              child: tiles[i].$2 == null
+                  ? const Icon(Icons.local_offer_rounded, color: Colors.white, size: 24)
+                  : ClipOval(child: Image.asset(tiles[i].$2!, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+            ),
+            const SizedBox(height: 4),
+            Text(tiles[i].$1, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: i == 0 ? GColors.pink : GColors.ink)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _DealBanner extends StatelessWidget {
+  const _DealBanner();
+  @override
+  Widget build(BuildContext context) {
+    final sale = products.where((p) => p.onSale).toList();
+    if (sale.isEmpty) return const SizedBox();
+    final top = sale.fold(0, (m, p) => p.discount > m ? p.discount : m);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: Pressable(
+        onTap: () => push(context, const ExploreScreen(sale: true)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          decoration: BoxDecoration(gradient: const LinearGradient(colors: [GColors.burgundy, GColors.pink]), borderRadius: BorderRadius.circular(18)),
+          child: Row(children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: const Icon(Icons.bolt_rounded, color: GColors.pink, size: 24),
+            ).animate(onPlay: (c) => c.repeat(reverse: true)).scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 700.ms),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('SALE IS LIVE · UP TO $top% OFF', style: heavy(14.5, color: Colors.white).copyWith(letterSpacing: 0)),
+                const SizedBox(height: 2),
+                Text('${sale.length} pieces on sale from ${sellers.length} boutiques', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+              ]),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+              child: const Text('SHOP', style: TextStyle(color: GColors.pink, fontWeight: FontWeight.w900, fontSize: 12)),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniRow extends StatelessWidget {
+  final String title, tag;
+  final List<Product> items;
+  final VoidCallback onAll;
+  const _MiniRow(this.title, this.items, {required this.tag, required this.onAll});
+  @override
+  Widget build(BuildContext context) {
+    if (items.isEmpty) return const SizedBox();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+        child: Row(children: [
+          Text(title.toUpperCase(), style: heavy(16).copyWith(letterSpacing: 0)),
+          const Spacer(),
+          GestureDetector(onTap: onAll, child: const Text('See all', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: GColors.pink))),
+        ]),
+      ),
+      SizedBox(
+        height: 206,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          itemCount: items.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 8),
+          itemBuilder: (_, i) {
+            final p = items[i];
+            return Pressable(
+              onTap: () => openProduct(context, p, tag: tag),
+              child: SizedBox(
+                width: 122,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Stack(children: [
+                    Hero(
+                      tag: '$tag-${p.id}',
+                      child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(p.images.first, height: 136, width: 122, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    ),
+                    if (p.onSale)
+                      Positioned(
+                        left: 6,
+                        top: 6,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(color: GColors.pink, borderRadius: BorderRadius.circular(8)),
+                          child: Text('-${p.discount}%', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    Positioned(right: 5, top: 5, child: HeartButton(p, size: 26)),
+                  ]),
+                  const SizedBox(height: 5),
+                  Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                  Row(children: [
+                    Text(money(p.price), style: const TextStyle(color: GColors.pink, fontSize: 12.5, fontWeight: FontWeight.w800)),
+
+                  ]),
+                  Text(!p.inStock ? 'Sold out' : p.stock <= 6 ? 'Only ${p.stock} left' : p.shop.name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10.5, color: !p.inStock ? GColors.red : p.stock <= 6 ? GColors.pink : GColors.muted, fontWeight: p.stock <= 6 ? FontWeight.w700 : FontWeight.w400)),
+                ]),
+              ),
+            );
+          },
+        ),
+      ),
+    ]);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -537,7 +689,7 @@ class _ArobixProductState extends State<ArobixProduct> {
     }
   }
 
-  Widget _label(String t) => Padding(padding: const EdgeInsets.only(top: 20, bottom: 10), child: Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)));
+  Widget _label(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)));
 
   @override
   Widget build(BuildContext context) {
@@ -556,7 +708,7 @@ class _ArobixProductState extends State<ArobixProduct> {
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(34)),
               child: SizedBox(
-                height: w * 1.08,
+                height: w * .95,
                 child: Stack(fit: StackFit.expand, children: [
                   PageView.builder(
                     itemCount: p.images.length,
