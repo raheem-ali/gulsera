@@ -114,11 +114,11 @@ export const subName = (slug: string) => {
 
 const seasonOf = (category: string, fabric: string) => (category === "winter-wear" ? "Winter" : /lawn|linen|cotton/i.test(fabric) ? "Summer" : "All season");
 
-export function toProduct(p: any, cats: any[] = [], cols: any[] = []): Product {
+export function toProduct(p: any, cats: any[] = [], cols: any[] = [], subs: any[] = []): Product {
   const variants: any[] = p.variants ?? [];
   const sizes: string[] = p.sizes?.length ? p.sizes : [...new Set<string>(variants.map((v) => v.size))];
   const category: string = cats.find((c) => c.id === p.category_id)?.slug ?? "";
-  const subSlug: string = p.sub_category?.slug ?? p.subcategory?.slug ?? p.sub_category_slug ?? "";
+  const subSlug: string = p.sub_category?.slug ?? p.subcategory?.slug ?? p.sub_category_slug ?? subs.find((x) => x.id === p.subcategory_id)?.slug ?? "";
   return {
     id: String(p.id), slug: p.slug, name: p.name, price: p.price,
     compareAt: p.compare_price > p.price ? p.compare_price : undefined,
@@ -154,7 +154,8 @@ async function allProducts() {
 export async function loadCatalogue() {
   const [home, rows, shops, cities] = await Promise.all([api("/home"), allProducts(), api<any[]>("/sellers"), api<any[]>("/cities")]);
   const item = (c: any) => ({ slug: c.slug, name: c.name, image: c.image || img("cat-eastern.jpg"), icon: c.icon || "gift" });
-  const children = (c: any): SubCategory[] => (c.children ?? c.subcategories ?? []).map((x: any) => ({ slug: x.slug, name: x.name }));
+  const apiSubs: any[] = home.subcategories ?? [];
+  const children = (c: any): SubCategory[] => (c.children ?? c.subcategories ?? apiSubs.filter((x) => x.parent_id === c.id)).map((x: any) => ({ slug: x.slug, name: x.name }));
   fill(categories, home.categories.map((c: any) => { const own = children(c); return { ...item(c), subs: own.length ? own : SHEET_SUBS[c.slug] ?? [] }; }));
   fill(occasions, home.occasions.map(item));
   fill(collections, home.collections.map(item));
@@ -169,7 +170,7 @@ export async function loadCatalogue() {
     return { slug: s.slug, name: s.name, city: s.city ?? "", about: s.about ?? "", orderEmail: "", logoText: s.logo_text ?? s.name, delivery: { rates, otherCities, days: s.delivery_days || "Shop confirms timing" } };
   }));
   fill(campaigns, home.campaigns.map((c: any) => ({ title: c.name, copy: c.discount ?? "", image: c.image || img("camp-festive.jpg"), href: c.link || "/explore" })));
-  fill(products, rows.map((p) => toProduct(p, home.categories, home.collections)));
+  fill(products, rows.map((p) => toProduct(p, home.categories, home.collections, apiSubs)));
   const slides = home.slides.map((s: any) => ({ kicker: s.eyebrow ?? "", title: s.title, copy: s.subtitle ?? "", image: s.image || img("hero-lawn.jpg"), href: s.link || "/explore" }));
   fill(heroSlides, slides.length ? slides : [{ kicker: "", title: "Gulsera", copy: "Fashion from independent boutiques.", image: img("hero-lawn.jpg"), href: "/explore" }]);
 }

@@ -202,7 +202,7 @@ function Deals() {
 function Categories() {
   return (
     <section className={SEC}>
-      <Title href="/explore" sub="Everything from everyday kurtis to wedding wear">Shop by category</Title>
+      <Title href="/category" sub="Everything from everyday kurtis to wedding wear">Shop by category</Title>
       <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
         {categories.map((c) => (
           <Link key={c.slug} href={`/explore?category=${c.slug}`} className="group overflow-hidden rounded-xl border border-gs-border bg-white text-center transition hover:border-gs-pink hover:shadow-md">

@@ -11,7 +11,7 @@ import { categories, inCategory, menuItems, money, occasions, products, sellers 
 
 export const NAV = [
   { href: "/", label: "Home", Icon: Home },
-  { href: "/explore", label: "Explore", Icon: LayoutGrid },
+  { href: "/category", label: "Categories", Icon: LayoutGrid },
   { href: "/brand", label: "Stores", Icon: Store },
   { href: "/wishlist", label: "Saved", Icon: Heart },
   { href: "/account", label: "Account", Icon: User },
@@ -206,9 +206,9 @@ export function Header({ search = true }: { search?: boolean }) {
           {navShown().map((n) => <Link key={n.label} href={n.href} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-medium ${n.cat ? "border border-gs-border" : "bg-gs-pink text-white"}`}>{n.label}</Link>)}
         </div>
         <nav aria-label="Categories" className="hidden border-t border-gs-border md:block">
-          <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-4">
+          <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 xl:gap-6">
             <div className="group static">
-              <button className="flex items-center gap-1.5 rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-pink"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
+              <button className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-pink"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
               <div className="invisible absolute inset-x-0 top-full border-b border-gs-border bg-white opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_170px_170px_170px_240px] gap-7 px-4 py-6">
                   <div className="grid grid-cols-4 gap-x-5 gap-y-4">
@@ -230,8 +230,8 @@ export function Header({ search = true }: { search?: boolean }) {
                 </div>
               </div>
             </div>
-            {navShown().filter((n) => n.cat).map((n) => (
-              <Link key={n.label} href={n.href} className={link}>{n.label}{TAG[n.cat!] && <span className="rounded bg-gs-pink px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[n.cat!]}</span>}</Link>
+            {navShown().filter((n) => n.cat).map((n, i) => (
+              <Link key={n.label} href={n.href} className={`${link} ${i < 3 ? "" : i < 4 ? "hidden lg:flex" : i < 6 ? "hidden xl:flex" : "hidden 2xl:flex"}`}>{n.label}{TAG[n.cat!] && <span className="rounded bg-gs-pink px-1 py-px text-[9.5px] font-bold leading-tight text-white">{TAG[n.cat!]}</span>}</Link>
             ))}
             <div className="group relative">
               <Link href="/brand" className={`${link} ${path.startsWith("/brand") ? "text-gs-pink" : ""}`}>Stores<ChevronDown className="h-3.5 w-3.5" /></Link>
@@ -241,7 +241,7 @@ export function Header({ search = true }: { search?: boolean }) {
               </div>
             </div>
             <Link href="/explore?sort=deals" className={`${link} !text-gs-pink font-semibold`}>Sale</Link>
-            <span className="ml-auto flex shrink-0 items-center gap-4 text-[12.5px] text-gs-muted"><span className="hidden items-center gap-1.5 xl:flex"><ShieldCheck className="h-4 w-4 text-gs-ink" />Verified stores</span><span className="hidden items-center gap-1.5 xl:flex"><Wallet className="h-4 w-4 text-gs-ink" />Cash on delivery</span><Link href="/become-a-seller" className="rounded-full border border-gs-ink px-4 py-1 text-[12.5px] font-semibold text-gs-ink hover:bg-gs-ivory">Sell on Gulsera</Link></span>
+            <span className="ml-auto hidden shrink-0 items-center gap-4 whitespace-nowrap text-[12.5px] text-gs-muted 2xl:flex"><span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-gs-ink" />Verified stores</span><span className="flex items-center gap-1.5"><Wallet className="h-4 w-4 text-gs-ink" />Cash on delivery</span><Link href="/become-a-seller" className="rounded-full border border-gs-ink px-4 py-1 text-[12.5px] font-semibold text-gs-ink hover:bg-gs-ivory">Sell on Gulsera</Link></span>
           </div>
         </nav>
       </header>
