@@ -25,13 +25,14 @@ int _int(dynamic v) => v is num ? v.round() : int.tryParse('$v') ?? 0;
 
 /// Loads categories, sellers and products. Returns true when the live catalogue is in use.
 Future<bool> loadLiveCatalogue({Duration timeout = const Duration(seconds: 10)}) async {
-  final http = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+  HttpClient? http;
   try {
+    http = HttpClient()..connectionTimeout = const Duration(seconds: 6);
     return await _load(http).timeout(timeout);
   } catch (_) {
-    return false;
+    return false; // offline, or a web preview build (no dart:io): keep the sample catalogue
   } finally {
-    http.close(force: true);
+    http?.close(force: true);
   }
 }
 

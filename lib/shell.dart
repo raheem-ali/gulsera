@@ -83,6 +83,7 @@ class _MainShellState extends State<MainShell> {
         },
         child: Scaffold(
           backgroundColor: GColors.bg,
+          extendBody: kHollin, // Hollin footer is frosted glass over the page
           body: IndexedStack(index: _i, children: [
             for (var i = 0; i < 4; i++)
               Navigator(

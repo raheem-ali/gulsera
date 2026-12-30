@@ -3,6 +3,7 @@
 // Uses the live catalogue from api.gulsera.com (see api.dart), in Gulsera colours.
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -34,12 +35,13 @@ void _quickAdd(BuildContext context, Product p) =>
 // Fly to bag
 
 /// Sends a small copy of [image] from the widget at [from] to the round bag button, then adds the item.
-void flyToBag(BuildContext context, GlobalKey from, Product p) {
+void flyToBag(BuildContext context, GlobalKey from, Product p, {VoidCallback? onLanded}) {
   final overlay = Overlay.of(context, rootOverlay: true);
   final fromBox = from.currentContext?.findRenderObject() as RenderBox?;
   final toBox = HollinNav.bagKey.currentContext?.findRenderObject() as RenderBox?;
   if (fromBox == null || toBox == null || !fromBox.attached || !toBox.attached) {
     _quickAdd(context, p);
+    onLanded?.call();
     return;
   }
   final start = fromBox.localToGlobal(Offset.zero) & fromBox.size;
@@ -53,6 +55,7 @@ void flyToBag(BuildContext context, GlobalKey from, Product p) {
       onDone: () {
         entry.remove();
         if (context.mounted) _quickAdd(context, p);
+        onLanded?.call();
       },
     ),
   );
@@ -70,7 +73,7 @@ class _Flyer extends StatefulWidget {
 }
 
 class _FlyerState extends State<_Flyer> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 720))
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
     ..forward().whenComplete(widget.onDone);
 
   @override
@@ -79,32 +82,46 @@ class _FlyerState extends State<_Flyer> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  // Genie: the photo lifts out of its tile, narrows into a ribbon and pours into the bag.
   @override
   Widget build(BuildContext context) => IgnorePointer(
         child: AnimatedBuilder(
           animation: _c,
           builder: (_, _) {
-            final t = Curves.easeInOutCubic.transform(_c.value);
-            final a = widget.start.center, b = widget.end;
-            // Curved path: rises a little, then drops into the bag.
-            final ctrl = Offset((a.dx + b.dx) / 2, math.min(a.dy, b.dy) - 120);
-            final pos = Offset(
-              (1 - t) * (1 - t) * a.dx + 2 * (1 - t) * t * ctrl.dx + t * t * b.dx,
-              (1 - t) * (1 - t) * a.dy + 2 * (1 - t) * t * ctrl.dy + t * t * b.dy,
-            );
-            final w = widget.start.width * (1 - t) + 26 * t;
-            final h = widget.start.height * (1 - t) + 26 * t;
+            final v = _c.value;
+            final r = widget.start, b = widget.end;
+            final lift = Curves.easeOut.transform((v / .22).clamp(0, 1)); // 0..1 during the lift
+            final t = Curves.easeInCubic.transform(((v - .18) / .82).clamp(0, 1)); // 0..1 during the pour
+            final grow = 1 + .06 * lift * (1 - t);
+            // Width collapses quickly, height stretches then drains into the bag.
+            final w = (r.width * grow) * (1 - Curves.easeOutCubic.transform(t)) + 14 * t;
+            final h = (r.height * grow) * (1 + .25 * math.sin(math.pi * t)) * (1 - t * t) + 14 * t * t;
+            final cx = r.center.dx + (b.dx - r.center.dx) * Curves.easeInOut.transform(t);
+            final bottom = (r.bottom - 10 * lift) + (b.dy - r.bottom) * Curves.easeInQuad.transform(t);
+            final tilt = -.10 * lift * (1 - t) + (b.dx > r.center.dx ? .2 : -.2) * math.sin(math.pi * t) * .5;
             return Stack(children: [
               Positioned(
-                left: pos.dx - w / 2,
-                top: pos.dy - h / 2,
+                left: cx - w / 2,
+                top: bottom - h,
                 width: w,
                 height: h,
                 child: Opacity(
-                  opacity: t > .85 ? (1 - t) / .15 : 1,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(18 * (1 - t) + 13 * t),
-                    child: gImage(widget.image, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                  opacity: t > .9 ? (1 - t) / .1 : 1,
+                  child: Transform(
+                    alignment: Alignment.bottomCenter,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, .0015)
+                      ..rotateX(tilt),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20 * (1 - t) + 7 * t),
+                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18 * lift), blurRadius: 18, offset: const Offset(0, 10))],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20 * (1 - t) + 7 * t),
+                        child: gImage(widget.image, fit: BoxFit.fill, alignment: Alignment.topCenter),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -136,24 +153,32 @@ class HollinNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final count = context.select<Store, int>((s) => s.bagCount);
-    return Container(
-      color: Colors.white,
+    // Frosted glass pill: the page scrolls underneath it (Scaffold.extendBody in shell.dart).
+    return Padding(
       padding: EdgeInsets.fromLTRB(16, 8, 16, bottom + 10),
       child: Row(children: [
         Expanded(
           child: Container(
-            height: 60,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), boxShadow: const [BoxShadow(color: Color(0x1A000000), blurRadius: 24, offset: Offset(0, 8))]),
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: const Color(0xFFEDEDED)),
-              boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 24, offset: Offset(0, 8))],
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  height: 60,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .72),
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: Colors.white.withValues(alpha: .9)),
+                  ),
+                  child: Row(children: [
+                    for (final it in _items)
+                      _PillItem(active: index == it.$1, icon: index == it.$1 ? it.$3 : it.$2, label: it.$4, onTap: () => onTap(it.$1)),
+                  ]),
+                ),
+              ),
             ),
-            child: Row(children: [
-              for (final it in _items)
-                _PillItem(active: index == it.$1, icon: index == it.$1 ? it.$3 : it.$2, label: it.$4, onTap: () => onTap(it.$1)),
-            ]),
           ),
         ),
         const SizedBox(width: 12),
@@ -248,7 +273,7 @@ class HollinHome extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20, top + 12, 20, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const GulseraLogo(height: 30),
+                const GulseraLogo(height: 30, white: false),
                 const Spacer(),
                 _RoundIcon(Icons.notifications_none_rounded, onTap: () {}),
               ]),
@@ -265,9 +290,19 @@ class HollinHome extends StatelessWidget {
         ],
         if (under.isNotEmpty) ...[
           SliverToBoxAdapter(child: _Header('Under PKR 5,000', onAll: () => push(context, const ExploreScreen(title: 'Under PKR 5,000')))),
-          SliverToBoxAdapter(child: _Rail(under, tag: 'hu', offset: 2)),
+          SliverList.separated(
+            itemCount: math.min(4, under.length),
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (_, i) => _GiftRow(under[i], color: _pastel(i + 2))
+                .animate()
+                .fadeIn(delay: (70 * i).ms, duration: 380.ms)
+                .moveY(begin: 10, end: 0, curve: Curves.easeOutCubic),
+          ),
         ],
-        if (feature != null) SliverToBoxAdapter(child: _FeatureCard(feature)),
+        if (feature != null) ...[
+          SliverToBoxAdapter(child: _Header('For the festive season', onAll: () => push(context, const ExploreScreen(sale: true, title: 'Festive edit')))),
+          SliverToBoxAdapter(child: _FeatureCard(feature)),
+        ],
         if (best.isNotEmpty) ...[
           SliverToBoxAdapter(child: _Header('Best sellers', onAll: () => push(context, const ExploreScreen(title: 'Best sellers')))),
           SliverPadding(
@@ -278,7 +313,7 @@ class HollinHome extends StatelessWidget {
             ),
           ),
         ],
-        const SliverToBoxAdapter(child: SizedBox(height: 28)),
+        const SliverToBoxAdapter(child: SizedBox(height: 120)),
       ]),
     );
   }
@@ -458,12 +493,18 @@ class _Tile extends StatefulWidget {
 class _TileState extends State<_Tile> {
   final _pic = GlobalKey();
   bool _added = false;
+  bool _away = false; // photo is flying to the bag, tile shows only its colour
 
   void _add() {
     if (!widget.p.inStock || _added) return;
-    flyToBag(context, _pic, widget.p);
-    setState(() => _added = true);
-    Future.delayed(const Duration(milliseconds: 1600), () {
+    setState(() {
+      _added = true;
+      _away = true;
+    });
+    flyToBag(context, _pic, widget.p, onLanded: () async {
+      await Future.delayed(const Duration(milliseconds: 350));
+      if (mounted) setState(() => _away = false);
+      await Future.delayed(const Duration(milliseconds: 1800));
       if (mounted) setState(() => _added = false);
     });
   }
@@ -480,7 +521,17 @@ class _TileState extends State<_Tile> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(20)),
             child: Stack(fit: StackFit.expand, children: [
-              Hero(tag: '${widget.tag}-${p.id}', child: gImage(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+              AnimatedOpacity(
+                opacity: _away ? 0 : 1,
+                duration: Duration(milliseconds: _away ? 60 : 420),
+                curve: Curves.easeOut,
+                child: AnimatedScale(
+                  scale: _away ? .92 : 1,
+                  duration: const Duration(milliseconds: 420),
+                  curve: Curves.easeOutBack,
+                  child: Hero(tag: '${widget.tag}-${p.id}', child: gImage(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                ),
+              ),
               if (p.onSale)
                 Positioned(
                   left: 10,
@@ -538,13 +589,46 @@ class _TileState extends State<_Tile> {
   }
 }
 
+/// Row with a small pastel photo, name, fabric and price (video: "Gifts under \$50").
+class _GiftRow extends StatelessWidget {
+  final Product p;
+  final Color color;
+  const _GiftRow(this.p, {required this.color});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: () => openProduct(context, p, tag: 'hg'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            Container(
+              width: 64,
+              height: 64,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
+              child: Hero(tag: 'hg-${p.id}', child: gImage(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(14.5, w: FontWeight.w600, style: FontStyle.italic)),
+                const SizedBox(height: 2),
+                Text(p.fabric.isEmpty ? p.shop.name : p.fabric, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(12, w: FontWeight.w400, c: _grey)),
+                const SizedBox(height: 2),
+                Text(money(p.price), style: _t(12.5, w: FontWeight.w600, c: _grey)),
+              ]),
+            ),
+          ]),
+        ),
+      );
+}
+
 /// Large photo card for one product, name bottom-left and price bottom-right.
 class _FeatureCard extends StatelessWidget {
   final Product p;
   const _FeatureCard(this.p);
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: GestureDetector(
           onTap: () => openProduct(context, p, tag: 'hf'),
           child: Container(
@@ -600,9 +684,9 @@ class HollinMenu extends StatelessWidget {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
           sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: .86),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: 1.0),
             delegate: SliverChildBuilderDelegate(
               (_, i) {
                 final c = list[i];
