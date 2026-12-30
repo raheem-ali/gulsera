@@ -7,7 +7,7 @@ import { ChevronDown, ChevronRight, Globe, Headphones, Heart, Home, LayoutGrid, 
 import { api } from "@/lib/gulsera/api";
 import { productById, useShop } from "@/lib/gulsera/shop";
 import { CITIES } from "@/lib/gulsera/delivery";
-import { categories, inCategory, mainNav, money, occasions, products, sellers } from "@/lib/gulsera/data";
+import { categories, inCategory, menuItems, money, occasions, products, sellers } from "@/lib/gulsera/data";
 
 export const NAV = [
   { href: "/", label: "Home", Icon: Home },
@@ -180,8 +180,8 @@ function TopBar() {
 }
 
 const TAG: Record<string, string> = { "luxury-pret": "Hot", unstitched: "New" };
-/** Sheet menu items whose category has enough products (Sale always shows). */
-const navShown = () => mainNav.filter((n) => !n.cat || categories.some((c) => c.slug === n.cat));
+/** Sheet menu items the API has (Sale always shows). */
+const navShown = menuItems;
 
 export function Header({ search = true }: { search?: boolean }) {
   const path = usePathname();

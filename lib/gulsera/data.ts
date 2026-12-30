@@ -8,7 +8,8 @@ import type { DeliverySettings } from "./delivery";
 
 const img = (f: string) => `/gulsera/${f}`;
 
-export type Category = { slug: string; name: string; image: string };
+export type SubCategory = { slug: string; name: string };
+export type Category = { slug: string; name: string; image: string; subs: SubCategory[] };
 export type Occasion = { slug: string; name: string; icon: string };
 export type Collection = { slug: string; name: string; image: string };
 export type Seller = {
@@ -30,6 +31,13 @@ export type Product = {
   compareAt?: number;
   images: string[];
   category: string;
+  /** Sub-category slug (see categories[].subs). Empty when the API has none. */
+  sub: string;
+  /** Every [category, sub] the product is listed in. The first is the main one. */
+  listings: [string, string][];
+  stitched: "Stitched" | "Unstitched";
+  pieces: number;
+  season: string;
   occasions: string[];
   collection?: string;
   seller: string;
@@ -54,14 +62,73 @@ export const campaigns: { title: string; copy: string; image: string; href: stri
 const fill = <T,>(target: T[], rows: T[]) => target.splice(0, target.length, ...rows);
 const HEX: Record<string, string> = { black: "#1c1c1c", white: "#ffffff", red: "#b3202c", blue: "#4a6fa5", green: "#5f8a6b", pink: "#e7b8c0", beige: "#d9c2a3" };
 
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const sub = (name: string, slug = slugify(name)): SubCategory => ({ slug, name });
+
+/** Sub-categories from the client sheet (Ecom Categories, Gulsera tab), keyed by category slug.
+ *  Used when the API sends a category without its own children. */
+export const SHEET_SUBS: Record<string, SubCategory[]> = {
+  unstitched: [sub("1 Piece", "unstitched-1-piece"), sub("2 Piece", "unstitched-2-piece"), sub("3 Piece", "unstitched-3-piece")],
+  "ready-to-wear": [sub("Kurtis"), sub("Pret"), sub("2 Piece", "rtw-2-piece"), sub("3 Piece", "rtw-3-piece")],
+  "luxury-pret": [sub("Embroidered"), sub("Luxury Collections"), sub("Designer Wear")],
+  "formal-wear": [sub("Party Wear"), sub("Wedding Wear"), sub("Evening Wear")],
+  "bridal-wear": [sub("Bridal Dresses"), sub("Mehndi"), sub("Barat"), sub("Walima")],
+  "western-wear": [sub("Tops"), sub("Shirts", "western-shirts"), sub("Dresses"), sub("Jeans"), sub("Trousers")],
+  "modest-wear": [sub("Abayas"), sub("Hijabs"), sub("Scarves"), sub("Kaftans")],
+  "plus-size": [sub("Eastern Wear", "plus-eastern"), sub("Western Wear", "plus-western"), sub("Formal Wear", "plus-formal")],
+  "winter-wear": [sub("Shawls"), sub("Sweaters"), sub("Jackets"), sub("Cardigans")],
+  activewear: [sub("Gym Wear"), sub("Leggings"), sub("Tracksuits")],
+  sleepwear: [sub("Nightwear"), sub("Pajamas"), sub("Lounge Wear")],
+  footwear: [sub("Heels"), sub("Flats"), sub("Sandals"), sub("Khussa")],
+  jewellery: [sub("Earrings"), sub("Rings"), sub("Necklaces"), sub("Bangles")],
+  bags: [sub("Handbags"), sub("Clutches"), sub("Crossbody Bags")],
+  accessories: [sub("Sunglasses"), sub("Watches"), sub("Hair Accessories"), sub("Belts")],
+};
+
+/** Main menu from the sheet, in order. Items show only when the API has that category. Sale is a dynamic view. */
+export const mainNav: { label: string; href: string; cat?: string }[] = [
+  { label: "Unstitched", href: "/explore?category=unstitched", cat: "unstitched" },
+  { label: "Ready to Wear", href: "/explore?category=ready-to-wear", cat: "ready-to-wear" },
+  { label: "Luxury Pret", href: "/explore?category=luxury-pret", cat: "luxury-pret" },
+  { label: "Formal Wear", href: "/explore?category=formal-wear", cat: "formal-wear" },
+  { label: "Western Wear", href: "/explore?category=western-wear", cat: "western-wear" },
+  { label: "Modest Wear", href: "/explore?category=modest-wear", cat: "modest-wear" },
+  { label: "Accessories", href: "/explore?category=accessories", cat: "accessories" },
+  { label: "Sale", href: "/explore?sort=deals" },
+];
+export const SEASONS = ["Summer", "Winter", "All season"];
+
+/** Menu to show: sheet items the API has, else the API's own categories. Sale always last. */
+export function menuItems() {
+  const sheet = mainNav.filter((n) => n.cat && categories.some((c) => c.slug === n.cat));
+  const items = sheet.length ? sheet : categories.slice(0, 7).map((c) => ({ label: c.name, href: `/explore?category=${c.slug}`, cat: c.slug }));
+  return [...items, mainNav[mainNav.length - 1]];
+}
+
+export const inCategory = (p: Product, cat: string, s?: string) => p.listings.some(([c, x]) => c === cat && (!s || x === s));
+export const subName = (slug: string) => {
+  for (const c of categories) { const x = c.subs.find((y) => y.slug === slug); if (x) return x.name; }
+  for (const list of Object.values(SHEET_SUBS)) { const x = list.find((y) => y.slug === slug); if (x) return x.name; }
+  return undefined;
+};
+
+const seasonOf = (category: string, fabric: string) => (category === "winter-wear" ? "Winter" : /lawn|linen|cotton/i.test(fabric) ? "Summer" : "All season");
+
 export function toProduct(p: any, cats: any[] = [], cols: any[] = []): Product {
   const variants: any[] = p.variants ?? [];
   const sizes: string[] = p.sizes?.length ? p.sizes : [...new Set<string>(variants.map((v) => v.size))];
+  const category: string = cats.find((c) => c.id === p.category_id)?.slug ?? "";
+  const subSlug: string = p.sub_category?.slug ?? p.subcategory?.slug ?? p.sub_category_slug ?? "";
   return {
     id: String(p.id), slug: p.slug, name: p.name, price: p.price,
     compareAt: p.compare_price > p.price ? p.compare_price : undefined,
     images: p.images?.length ? p.images : [img("p1.jpg")],
-    category: cats.find((c) => c.id === p.category_id)?.slug ?? "",
+    category,
+    sub: subSlug,
+    listings: [[category, subSlug]],
+    stitched: p.stitched === "Unstitched" || p.stitched === false || category === "unstitched" ? "Unstitched" : "Stitched",
+    pieces: Number(p.pieces) || 1,
+    season: p.season || seasonOf(category, p.fabric ?? ""),
     collection: cols.find((c) => c.id === p.collection_id)?.slug,
     occasions: p.occasions ?? [], fabric: p.fabric ?? "",
     seller: p.seller?.slug ?? "",
@@ -87,7 +154,8 @@ async function allProducts() {
 export async function loadCatalogue() {
   const [home, rows, shops, cities] = await Promise.all([api("/home"), allProducts(), api<any[]>("/sellers"), api<any[]>("/cities")]);
   const item = (c: any) => ({ slug: c.slug, name: c.name, image: c.image || img("cat-eastern.jpg"), icon: c.icon || "gift" });
-  fill(categories, home.categories.map(item));
+  const children = (c: any): SubCategory[] => (c.children ?? c.subcategories ?? []).map((x: any) => ({ slug: x.slug, name: x.name }));
+  fill(categories, home.categories.map((c: any) => { const own = children(c); return { ...item(c), subs: own.length ? own : SHEET_SUBS[c.slug] ?? [] }; }));
   fill(occasions, home.occasions.map(item));
   fill(collections, home.collections.map(item));
   fill(CITIES, cities.map((c) => c.name));
