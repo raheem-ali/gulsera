@@ -2,13 +2,10 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { categories, inCategory, products } from "@/lib/gulsera/data";
+import { categories, categoryCover, inCategory, products } from "@/lib/gulsera/data";
 import { Page } from "./Shell";
 
 const count = (cat: string, sub?: string) => products.filter((p) => inCategory(p, cat, sub)).length;
-/** The category picture from the API, else the first product photo in it. */
-const PLACEHOLDER = "/gulsera/cat-eastern.jpg";
-const cover = (slug: string, image: string) => (image && image !== PLACEHOLDER ? image : products.find((p) => inCategory(p, slug))?.images[0] ?? "");
 const items = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
 
 /** All categories with their picture, item count and sub-categories. */
@@ -34,8 +31,8 @@ export default function Categories() {
               <li key={c.slug} className="overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-pink hover:shadow-md">
                 <Link href={`/explore?category=${c.slug}`} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden bg-gs-blush">
-                    {cover(c.slug, c.image) ? (
-                      <img src={cover(c.slug, c.image)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
+                    {categoryCover(c) ? (
+                      <img src={categoryCover(c)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
                     ) : (
                       <div className="grid h-full w-full place-items-center bg-gradient-to-br from-gs-blush to-white">
                         <span className="font-promo text-[64px] leading-none text-gs-pink/70">{c.name[0]}</span>

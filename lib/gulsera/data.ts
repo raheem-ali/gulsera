@@ -175,6 +175,9 @@ export async function loadCatalogue() {
   fill(heroSlides, slides.length ? slides : [{ kicker: "", title: "Gulsera", copy: "Fashion from independent boutiques.", image: img("hero-lawn.jpg"), href: "/explore" }]);
 }
 
+/** Category picture from the API, else the first product photo in it, else "" (show a letter tile). */
+export const categoryCover = (c: Category) => (c.image && c.image !== img("cat-eastern.jpg") ? c.image : products.find((p) => inCategory(p, c.slug))?.images[0] ?? "");
+
 export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);
 export const sellerBySlug = (slug: string) => sellers.find((s) => s.slug === slug);
 export const categoryBySlug = (slug: string) => categories.find((c) => c.slug === slug);

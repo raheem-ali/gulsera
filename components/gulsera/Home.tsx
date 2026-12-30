@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Gem, Gift, Percent, Tag, ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Headphones, Package, Plus, Quote, RotateCcw, ShieldCheck, Sparkles, Store, Truck, Wallet, Zap } from "lucide-react";
-import { campaigns, categories, collections, heroSlides, occasions, products, sellers } from "@/lib/gulsera/data";
+import { campaigns, categories, categoryCover, collections, heroSlides, occasions, products, sellers } from "@/lib/gulsera/data";
+
+function CatPic({ c, className }: { c: (typeof categories)[number]; className: string }) {
+  const src = categoryCover(c);
+  return src ? <img src={src} alt="" loading="lazy" className={`${className} object-cover object-top`} /> : <span className={`${className} grid place-items-center bg-gs-blush font-promo text-gs-pink`}>{c.name[0]}</span>;
+}
 import { useShop } from "@/lib/gulsera/shop";
 import { Page } from "./Shell";
 import { ProductCard, Stars } from "./ui";
@@ -58,11 +63,12 @@ function TopBlock() {
     <section className="grid gap-3 px-4 pt-4 lg:grid-cols-[210px_minmax(0,1fr)_250px]">
       <aside className="hidden self-start rounded-xl border border-gs-border lg:block">
         <p className="border-b border-gs-border px-3 py-2 text-[13px] font-semibold text-gs-ink">Categories</p>
-        {categories.map((c) => (
+        {categories.slice(0, 8).map((c) => (
           <Link key={c.slug} href={`/explore?category=${c.slug}`} className="flex items-center gap-2.5 px-3 py-1.5 text-[13px] hover:bg-gs-blush">
-            <img src={c.image} alt="" className="h-7 w-7 rounded-full object-cover object-top" />{c.name}<ChevronRight className="ml-auto h-3.5 w-3.5 text-gs-muted" />
+            <CatPic c={c} className="h-7 w-7 shrink-0 rounded-full text-[14px]" />{c.name}<ChevronRight className="ml-auto h-3.5 w-3.5 text-gs-muted" />
           </Link>
         ))}
+        {categories.length > 8 && <Link href="/category" className="flex items-center gap-1 px-3 py-2 text-[13px] font-semibold text-gs-pink hover:underline">View all {categories.length} categories<ChevronRight className="h-3.5 w-3.5" /></Link>}
         <p className="border-y border-gs-border px-3 py-2 text-[13px] font-semibold text-gs-ink">Occasions</p>
         <div className="flex flex-wrap gap-1.5 p-3">
           {occasions.map((o) => <Link key={o.slug} href={`/explore?occasion=${o.slug}`} className="rounded-full bg-gs-ivory px-2.5 py-1 text-[12px] hover:bg-gs-blush">{o.name}</Link>)}
@@ -204,12 +210,15 @@ function Categories() {
     <section className={SEC}>
       <Title href="/category" sub="Everything from everyday kurtis to wedding wear">Shop by category</Title>
       <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
-        {categories.map((c) => (
-          <Link key={c.slug} href={`/explore?category=${c.slug}`} className="group overflow-hidden rounded-xl border border-gs-border bg-white text-center transition hover:border-gs-pink hover:shadow-md">
-            <img src={c.image} alt="" loading="lazy" className="aspect-square w-full object-cover object-top transition duration-500 group-hover:scale-105" />
-            <p className="py-2 text-[13px] font-medium">{c.name}</p>
+        {categories.slice(0, 11).map((c, i) => (
+          <Link key={c.slug} href={`/explore?category=${c.slug}`} className={`group overflow-hidden rounded-xl border border-gs-border bg-white text-center transition hover:border-gs-pink hover:shadow-md ${i >= 5 ? "hidden md:block" : ""}`}>
+            <CatPic c={c} className="aspect-square w-full text-[40px] transition duration-500 group-hover:scale-105" />
+            <p className="truncate px-1 py-2 text-[13px] font-medium">{c.name}</p>
           </Link>
         ))}
+        <Link href="/category" className="grid place-items-center rounded-xl border border-dashed border-gs-pink bg-gs-blush/40 p-3 text-center text-gs-pink transition hover:bg-gs-blush">
+          <span><span className="block text-[26px] font-semibold leading-none">{categories.length}</span><span className="mt-1 block text-[13px] font-semibold">View all categories</span><ChevronRight className="mx-auto mt-1 h-4 w-4" /></span>
+        </Link>
       </div>
     </section>
   );
