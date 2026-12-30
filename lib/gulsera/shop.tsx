@@ -163,7 +163,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   if (!ready)
     return (
       <div role="status" className="grid min-h-screen place-items-center p-6 text-center">
-        {failed ? <div><p>The shop could not load.</p><button onClick={() => location.reload()} className="mt-3 underline">Try again</button></div> : <p>Loading Gulsera…</p>}
+        {failed ? <div><p>The shop could not load.</p><button onClick={() => location.reload()} className="mt-3 underline">Try again</button></div> : <p className="animate-pulse font-promo text-[28px] text-gs-burgundy">Gulsera</p>}
       </div>
     );
 

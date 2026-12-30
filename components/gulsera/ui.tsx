@@ -59,7 +59,7 @@ export function ProductCard({ p, rail = false }: { p: Product; rail?: boolean })
   return (
     <div className={`group relative flex flex-col overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-pink hover:shadow-lg ${rail ? "w-[42vw] max-w-[200px] shrink-0 md:w-[176px]" : ""}`}>
       <Link href={`/product/${p.slug}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-gs-ivory">
+        <div className="gs-skel relative aspect-[4/5] overflow-hidden">
           <img src={p.images[0]} alt={p.name} loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.04]" />
           {off > 0 && p.stock > 0 && <span className="absolute left-2 top-2 rounded bg-gs-pink px-1.5 py-0.5 text-[11px] font-bold text-white">-{off}%</span>}
           {p.newArrival && <span className="absolute bottom-2 left-2 rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-gs-ink">NEW</span>}

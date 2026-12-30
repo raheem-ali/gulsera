@@ -28,9 +28,9 @@ export default function Categories() {
           {categories.map((c) => {
             const n = count(c.slug);
             return (
-              <li key={c.slug} className="overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-pink hover:shadow-md">
+              <li key={c.slug} className="gs-card overflow-hidden rounded-xl border border-gs-border bg-white transition hover:border-gs-pink hover:shadow-md">
                 <Link href={`/explore?category=${c.slug}`} className="group block">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-gs-blush">
+                  <div className="gs-skel relative aspect-[4/5] overflow-hidden">
                     {categoryCover(c) ? (
                       <img src={categoryCover(c)} alt="" loading="lazy" className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105" />
                     ) : (

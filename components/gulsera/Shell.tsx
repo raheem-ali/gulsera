@@ -26,7 +26,7 @@ export function Wordmark({ className = "h-9" }: { className?: string }) {
 
 function Badge({ n }: { n: number }) {
   if (n <= 0) return null;
-  return <span className="absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gs-pink px-1 text-[10px] font-bold text-white">{n}</span>;
+  return <span key={n} className="gs-pop absolute right-0 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-gs-pink px-1 text-[10px] font-bold text-white">{n}</span>;
 }
 
 function IconLink({ href, label, children, count = 0 }: { href: string; label: string; children: React.ReactNode; count?: number }) {
@@ -209,7 +209,7 @@ export function Header({ search = true }: { search?: boolean }) {
           <div className="mx-auto flex max-w-[1440px] items-center gap-4 px-4 xl:gap-6">
             <div className="group static">
               <button className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gs-blush px-4 py-1.5 text-[13.5px] font-semibold text-gs-pink"><LayoutGrid className="h-4 w-4" />Shop all<ChevronDown className="h-4 w-4 transition group-hover:rotate-180" /></button>
-              <div className="invisible absolute inset-x-0 top-full border-b border-gs-border bg-white opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="invisible absolute inset-x-0 top-full -translate-y-1 border-b border-gs-border bg-white opacity-0 shadow-xl transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                 <div className="mx-auto grid max-w-[1440px] grid-cols-[1fr_170px_170px_170px_240px] gap-7 px-4 py-6">
                   <div className="grid grid-cols-4 gap-x-5 gap-y-4">
                     {categories.map((c) => (
@@ -235,7 +235,7 @@ export function Header({ search = true }: { search?: boolean }) {
             ))}
             <div className="group relative">
               <Link href="/brand" className={`${link} ${path.startsWith("/brand") ? "text-gs-pink" : ""}`}>Stores<ChevronDown className="h-3.5 w-3.5" /></Link>
-              <div className="invisible absolute left-0 top-full z-50 w-64 rounded-b-2xl border border-gs-border bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
+              <div className="invisible absolute left-0 top-full z-50 w-64 -translate-y-1 rounded-b-2xl border border-gs-border bg-white py-2 opacity-0 shadow-xl transition duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                 {sellers.map((s) => <Link key={s.slug} href={`/brand/${s.slug}`} className="flex items-center gap-3 px-4 py-2 text-[13px] hover:bg-gs-blush"><span className="grid h-8 w-8 place-items-center rounded-full bg-gs-blush text-gs-ink">{s.name[0]}</span><span>{s.name}<span className="block text-[11.5px] text-gs-muted">{s.city}</span></span></Link>)}
                 <Link href="/brand" className="mt-1 block border-t border-gs-border px-4 pt-2 text-[13px] font-semibold text-gs-pink">View all stores</Link>
               </div>
@@ -315,11 +315,25 @@ export function Footer() {
 }
 
 /** Page frame used by every Gulsera page. */
+/** Fades each section in once when it scrolls into view. */
+function useReveal() {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("main section, main li.gs-card"));
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("gs-in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -40px 0px" });
+    for (const el of els) { el.classList.add("gs-reveal"); io.observe(el); }
+    return () => io.disconnect();
+  }, []);
+}
+
 export function Page({ children, search = true, header = true }: { children: React.ReactNode; search?: boolean; header?: boolean }) {
+  useReveal();
   return (
     <div className="min-h-screen bg-white pb-24 md:pb-0">
       {header && <Header search={search} />}
-      <main className="mx-auto max-w-[1440px]">{children}</main>
+      <main className="gs-page mx-auto max-w-[1440px]">{children}</main>
       <Footer />
       <BottomNav />
     </div>
