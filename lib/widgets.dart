@@ -1,3 +1,4 @@
+import 'pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -28,7 +29,7 @@ class GulseraLogo extends StatelessWidget {
   const GulseraLogo({super.key, this.height = 26, this.white = true});
   @override
   Widget build(BuildContext context) =>
-      Image.asset(white ? 'assets/images/wordmark_white.png' : 'assets/images/wordmark.png', height: height, filterQuality: FilterQuality.high, color: !white && kMinimal ? const Color(0xFF111111) : null);
+      gImage(white ? 'assets/images/wordmark_white.png' : 'assets/images/wordmark.png', height: height, filterQuality: FilterQuality.high, color: !white && kMinimal ? const Color(0xFF111111) : null);
 }
 
 /// Burgundy top bar: logo, city, wishlist and bag, with an optional search box under it.
@@ -181,7 +182,7 @@ class PhotoBanner extends StatelessWidget {
           child: LayoutBuilder(
             builder: (_, c) => Stack(children: [
               Positioned.fill(child: ColoredBox(color: color)),
-              Positioned(right: 0, top: 0, bottom: 0, width: c.maxWidth * photoWidth, child: Image.asset(image, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+              Positioned(right: 0, top: 0, bottom: 0, width: c.maxWidth * photoWidth, child: gImage(image, fit: BoxFit.cover, alignment: Alignment.topCenter)),
               Positioned(
                 left: c.maxWidth * (1 - photoWidth) - 1,
                 top: 0,
@@ -271,7 +272,7 @@ class ProductCard extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               Hero(
                 tag: '$tag-${p.id}',
-                child: Opacity(opacity: out ? .5 : 1, child: Image.asset(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                child: Opacity(opacity: out ? .5 : 1, child: gImage(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
               ),
               if (p.onSale) Positioned(top: 8, left: 8, child: kMinimal ? Pill('-${p.discount}%', GColors.pink, solid: true) : const _SaleRibbon()),
               if (!p.onSale && p.newArrival) const Positioned(top: 8, left: 8, child: Pill('NEW', GColors.burgundy, solid: true)),

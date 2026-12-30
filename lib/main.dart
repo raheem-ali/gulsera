@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'api.dart';
 import 'design.dart';
 import 'screens/arobix.dart';
 import 'screens/onboarding.dart';
@@ -15,6 +16,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light));
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Hollin shows the live catalogue from api.gulsera.com; the sample one stays if offline.
+  if (kHollin) await loadLiveCatalogue();
   final store = Store();
   await store.load();
   runApp(ChangeNotifierProvider.value(value: store, child: const GulseraApp()));

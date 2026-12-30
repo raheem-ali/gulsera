@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -70,7 +71,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 itemCount: p.images.length,
                 onPageChanged: (i) => setState(() => _img = i),
                 itemBuilder: (_, i) {
-                  final im = Image.asset(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity);
+                  final im = gImage(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity);
                   return i == 0 ? Hero(tag: widget.heroTag, child: im) : im;
                 },
               ),

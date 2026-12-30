@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -329,7 +330,7 @@ class _DashboardState extends State<_Dashboard> {
           child: box(
             padding: const EdgeInsets.all(10),
             child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(p.images.first, width: 50, height: 60, fit: BoxFit.cover)),
+              ClipRRect(borderRadius: BorderRadius.circular(10), child: gImage(p.images.first, width: 50, height: 60, fit: BoxFit.cover)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

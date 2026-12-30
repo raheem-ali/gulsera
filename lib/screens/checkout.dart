@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -110,7 +111,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Row(children: [
-                        ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset(l.product.images.first, width: 40, height: 48, fit: BoxFit.cover)),
+                        ClipRRect(borderRadius: BorderRadius.circular(8), child: gImage(l.product.images.first, width: 40, height: 48, fit: BoxFit.cover)),
                         const SizedBox(width: 10),
                         Expanded(child: Text('${l.product.name}\n${l.color} · ${l.size} · x${l.qty}', style: const TextStyle(fontSize: 12.5, height: 1.35))),
                         Text(money(l.product.price * l.qty), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),

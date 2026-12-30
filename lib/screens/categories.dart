@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 
 import '../data.dart';
@@ -69,7 +70,7 @@ class _CategoryCard extends StatelessWidget {
           scale: .99,
           onTap: () => push(context, ExploreScreen(category: c.slug)),
           child: Row(children: [
-            Image.asset(c.image, width: 96, height: 104, fit: BoxFit.cover, alignment: Alignment.topCenter),
+            gImage(c.image, width: 96, height: 104, fit: BoxFit.cover, alignment: Alignment.topCenter),
             const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -157,7 +158,7 @@ class _NoonCategoriesState extends State<_NoonCategories> {
                         border: Border(left: BorderSide(color: on ? GColors.burgundy : Colors.transparent, width: 3)),
                       ),
                       child: Column(children: [
-                        ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset(categories[i].image, width: 36, height: 36, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                        ClipRRect(borderRadius: BorderRadius.circular(8), child: gImage(categories[i].image, width: 36, height: 36, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                         const SizedBox(height: 4),
                         Text(categories[i].name,
                             textAlign: TextAlign.center,
@@ -184,7 +185,7 @@ class _NoonCategoriesState extends State<_NoonCategories> {
                         height: 74,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          image: DecorationImage(image: AssetImage(c.image), fit: BoxFit.cover, alignment: const Alignment(0, -.4), colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .35), BlendMode.darken)),
+                          image: DecorationImage(image: gProvider(c.image), fit: BoxFit.cover, alignment: const Alignment(0, -.4), colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: .35), BlendMode.darken)),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(children: [
@@ -238,7 +239,7 @@ class _SubTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFF5F3F4),
               borderRadius: BorderRadius.circular(8),
-              image: DecorationImage(image: AssetImage(hit?.images.first ?? c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
+              image: DecorationImage(image: gProvider(hit?.images.first ?? c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
             ),
           ),
         ),

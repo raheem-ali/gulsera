@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -105,7 +106,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 for (final c in catHits)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(c.image, width: 44, height: 44, fit: BoxFit.cover)),
+                    leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: gImage(c.image, width: 44, height: 44, fit: BoxFit.cover)),
                     title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: const Text('Category'),
                     onTap: () => push(context, ExploreScreen(category: c.slug)),
@@ -113,7 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 for (final p in hits)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(p.images.first, width: 44, height: 52, fit: BoxFit.cover)),
+                    leading: ClipRRect(borderRadius: BorderRadius.circular(10), child: gImage(p.images.first, width: 44, height: 52, fit: BoxFit.cover)),
                     title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     subtitle: Text(money(p.price), style: const TextStyle(color: GColors.pink, fontWeight: FontWeight.w700)),
                     onTap: () => openProduct(context, p, tag: 'search'),

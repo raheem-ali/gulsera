@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -70,7 +71,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               duration: const Duration(seconds: 6),
               curve: Curves.easeOut,
               builder: (_, s, child) => Transform.scale(scale: s, child: child),
-              child: Image.asset(_slides[i].$1, fit: BoxFit.cover, alignment: Alignment.topCenter),
+              child: gImage(_slides[i].$1, fit: BoxFit.cover, alignment: Alignment.topCenter),
             ),
           ),
           IgnorePointer(

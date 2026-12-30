@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -123,7 +124,7 @@ class _LineTile extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         GestureDetector(
           onTap: () => openProduct(context, p, tag: 'bag'),
-          child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(p.images.first, width: 78, height: 96, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+          child: ClipRRect(borderRadius: BorderRadius.circular(14), child: gImage(p.images.first, width: 78, height: 96, fit: BoxFit.cover, alignment: Alignment.topCenter)),
         ),
         const SizedBox(width: 12),
         Expanded(

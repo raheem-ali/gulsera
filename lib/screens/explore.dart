@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 
 import '../data.dart';
@@ -382,7 +383,7 @@ class ProductTile extends StatelessWidget {
           child: Row(children: [
             Hero(
               tag: 'tile-${p.id}',
-              child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(p.images.first, width: 92, height: 112, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+              child: ClipRRect(borderRadius: BorderRadius.circular(14), child: gImage(p.images.first, width: 92, height: 112, fit: BoxFit.cover, alignment: Alignment.topCenter)),
             ),
             const SizedBox(width: 12),
             Expanded(

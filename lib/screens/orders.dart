@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -69,7 +70,7 @@ class _OrderCard extends StatelessWidget {
                 final p = products.where((x) => x.id == o.lines[i].productId).firstOrNull;
                 return ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: p == null ? Container(width: 52, color: GColors.ivory) : Image.asset(p.images.first, width: 52, height: 64, fit: BoxFit.cover),
+                  child: p == null ? Container(width: 52, color: GColors.ivory) : gImage(p.images.first, width: 52, height: 64, fit: BoxFit.cover),
                 );
               },
             ),

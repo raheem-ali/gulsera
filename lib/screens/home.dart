@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -259,7 +260,7 @@ class _Feed extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(color: _pastel[i % _pastel.length], borderRadius: BorderRadius.circular(12)),
-                      child: ClipRRect(borderRadius: BorderRadius.circular(9), child: Image.asset(c.image, width: 50, height: 50, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                      child: ClipRRect(borderRadius: BorderRadius.circular(9), child: gImage(c.image, width: 50, height: 50, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                     ),
                     const SizedBox(height: 3),
                     Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
@@ -297,7 +298,7 @@ class _Feed extends StatelessWidget {
                         shape: kMinimal ? BoxShape.circle : BoxShape.rectangle,
                         borderRadius: kMinimal ? null : BorderRadius.circular(14),
                         border: Border.all(color: GColors.bg, width: 2),
-                        image: DecorationImage(image: AssetImage(c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
+                        image: DecorationImage(image: gProvider(c.image), fit: BoxFit.cover, alignment: Alignment.topCenter),
                       ),
                     ),
                   ),
@@ -412,7 +413,7 @@ class _HeroState extends State<_Hero> {
                   return GestureDetector(
                     onTap: () => widget.onOpen(s),
                     child: Stack(fit: StackFit.expand, children: [
-                      Image.asset(s.image, fit: BoxFit.cover, alignment: Alignment.topCenter)
+                      gImage(s.image, fit: BoxFit.cover, alignment: Alignment.topCenter)
                           .animate(onPlay: (c) => c.repeat(reverse: true))
                           .scale(begin: const Offset(1, 1), end: const Offset(1.1, 1.1), duration: 9.seconds, curve: Curves.easeInOut),
                       const DecoratedBox(

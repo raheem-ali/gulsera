@@ -161,7 +161,7 @@ const occasions = <Occasion>[
 const cities = ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar', 'Hyderabad', 'Quetta', 'Sialkot'];
 const otherCity = 'Other city';
 
-const sellers = <Seller>[
+final sellers = <Seller>[
   Seller('noor-atelier', 'Noor Atelier', 'Karachi', 'NOOR ATELIER', 'Hand-embroidered kurtis and festive pieces, made in small batches.',
       Delivery(rates: {'Karachi': 200, 'Hyderabad': 300, 'Lahore': 350, 'Islamabad': 400, 'Rawalpindi': 400}, otherCities: 450, freeFrom: 10000, days: '2–4 days')),
   Seller('zarina-studio', 'Zarina Studio', 'Lahore', 'ZARINA', 'Easy co-ords and everyday separates in breathable fabrics.',

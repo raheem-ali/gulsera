@@ -20,8 +20,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # Each design gets its own package id + app name, so all four install side by side.
-      - name: Build the four designs
+      # Each design gets its own package id + app name, so all five install side by side.
+      - name: Build the five designs
         run: |
           build() {
             git checkout -- android/app/build.gradle.kts android/app/src/main/AndroidManifest.xml
@@ -36,6 +36,7 @@ jobs:
           build classic "Gulsera Classic"
           build arobix "Gulsera Arobix"
           build zyra "Gulsera Zyra"
+          build hollin "Gulsera Hollin"
       - uses: actions/upload-artifact@v4
         with:
           name: Gulsera-apks

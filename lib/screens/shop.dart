@@ -1,3 +1,4 @@
+import '../pic.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -166,7 +167,7 @@ class BoutiqueCard extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: i < items.length
-                      ? ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.asset(items[i].images.first, fit: BoxFit.cover, alignment: Alignment.topCenter))
+                      ? ClipRRect(borderRadius: BorderRadius.circular(10), child: gImage(items[i].images.first, fit: BoxFit.cover, alignment: Alignment.topCenter))
                       : Container(decoration: BoxDecoration(color: GColors.blush, borderRadius: BorderRadius.circular(10))),
                 ),
               ),

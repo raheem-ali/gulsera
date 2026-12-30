@@ -1,5 +1,6 @@
 // "Arobix" look (DESIGN=arobix): light pages, heavy uppercase headings, pill buttons,
 // staggered photo grid, boutique avatar row. Gulsera colours: burgundy brand, pink actions.
+import '../pic.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -150,7 +151,7 @@ class _ArobixOnboardingState extends State<ArobixOnboarding> {
             controller: _pc,
             itemCount: _pics.length,
             onPageChanged: (i) => setState(() => _i = i),
-            itemBuilder: (_, i) => Image.asset(_pics[i], fit: BoxFit.cover, alignment: Alignment.topCenter),
+            itemBuilder: (_, i) => gImage(_pics[i], fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
           IgnorePointer(
             child: DecoratedBox(
@@ -468,7 +469,7 @@ class _MasonryCard extends StatelessWidget {
               tag: 'ar-${p.id}',
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: Image.asset(p.images.first, height: height, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                child: gImage(p.images.first, height: height, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
               ),
             ),
             Positioned(top: 8, right: 8, child: HeartButton(p, size: 32)),
@@ -532,7 +533,7 @@ class _CatRail extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, color: i == 0 ? GColors.pink : GColors.blush, border: Border.all(color: GColors.border)),
               child: tiles[i].$2 == null
                   ? const Icon(Icons.local_offer_rounded, color: Colors.white, size: 24)
-                  : ClipOval(child: Image.asset(tiles[i].$2!, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                  : ClipOval(child: gImage(tiles[i].$2!, fit: BoxFit.cover, alignment: Alignment.topCenter)),
             ),
             const SizedBox(height: 4),
             Text(tiles[i].$1, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
@@ -620,7 +621,7 @@ class _MiniRow extends StatelessWidget {
                   Stack(children: [
                     Hero(
                       tag: '$tag-${p.id}',
-                      child: ClipRRect(borderRadius: BorderRadius.circular(14), child: Image.asset(p.images.first, height: 136, width: 122, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                      child: ClipRRect(borderRadius: BorderRadius.circular(14), child: gImage(p.images.first, height: 136, width: 122, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                     ),
                     if (p.onSale)
                       Positioned(
@@ -714,7 +715,7 @@ class _ArobixProductState extends State<ArobixProduct> {
                     itemCount: p.images.length,
                     onPageChanged: (i) => setState(() => _img = i),
                     itemBuilder: (_, i) {
-                      final im = Image.asset(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter);
+                      final im = gImage(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter);
                       return i == 0 ? Hero(tag: widget.heroTag, child: im) : im;
                     },
                   ),

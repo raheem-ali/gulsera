@@ -1,5 +1,6 @@
 // "Zyra" look (DESIGN=zyra): dark pages, burgundy glow on top, category bubbles on a curved arc,
 // round product carousel, photo mosaic explore, pink bottom bar. Gulsera colours, Inter font.
+import '../pic.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -139,7 +140,7 @@ class _ZyraOnboardingState extends State<ZyraOnboarding> {
           controller: _pc,
           itemCount: _pics.length,
           onPageChanged: (i) => setState(() => _i = i),
-          itemBuilder: (_, i) => Image.asset(_pics[i], fit: BoxFit.cover, alignment: Alignment.topCenter),
+          itemBuilder: (_, i) => gImage(_pics[i], fit: BoxFit.cover, alignment: Alignment.topCenter),
         ),
         IgnorePointer(
           child: DecoratedBox(
@@ -377,7 +378,7 @@ class _ZyraHomeState extends State<ZyraHome> {
                               height: 62,
                               padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(shape: BoxShape.circle, color: zBg),
-                              child: ClipOval(child: Image.asset(bubbles[k].$2, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                              child: ClipOval(child: gImage(bubbles[k].$2, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                             ),
                             const SizedBox(height: 6),
                             Text(bubbles[k].$1, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
@@ -420,7 +421,7 @@ class _ZyraHomeState extends State<ZyraHome> {
                               decoration: const BoxDecoration(shape: BoxShape.circle, color: _card),
                               child: Hero(
                                 tag: 'zh-${items[i].id}',
-                                child: ClipOval(child: Image.asset(items[i].images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                                child: ClipOval(child: gImage(items[i].images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                               ),
                             ),
                           ),
@@ -583,7 +584,7 @@ class _ZCatGrid extends StatelessWidget {
                 decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16), border: Border.all(color: _line)),
                 padding: const EdgeInsets.all(6),
                 child: Column(children: [
-                  Expanded(child: ClipOval(child: AspectRatio(aspectRatio: 1, child: Image.asset(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter)))),
+                  Expanded(child: ClipOval(child: AspectRatio(aspectRatio: 1, child: gImage(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter)))),
                   const SizedBox(height: 5),
                   Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
                 ]),
@@ -656,7 +657,7 @@ class _DarkCard extends StatelessWidget {
                 Positioned.fill(
                   child: Hero(
                     tag: '$tag-${p.id}',
-                    child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
+                    child: ClipRRect(borderRadius: BorderRadius.circular(18), child: gImage(p.images.first, fit: BoxFit.cover, alignment: Alignment.topCenter)),
                   ),
                 ),
                 if (p.onSale)
@@ -698,7 +699,7 @@ class ZyraExplore extends StatelessWidget {
           tag: 'zx-${p.id}',
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Image.asset(p.images.first, height: h, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
+            child: gImage(p.images.first, height: h, width: double.infinity, fit: BoxFit.cover, alignment: Alignment.topCenter),
           ),
         ),
       );
@@ -890,7 +891,7 @@ class _ZyraProductState extends State<ZyraProduct> {
                               itemCount: p.images.length,
                               onPageChanged: (i) => setState(() => _img = i),
                               itemBuilder: (_, i) {
-                                final im = Image.asset(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter);
+                                final im = gImage(p.images[i], fit: BoxFit.cover, alignment: Alignment.topCenter);
                                 return i == 0 ? Hero(tag: widget.heroTag, child: im) : im;
                               },
                             ),

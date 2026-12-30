@@ -9,6 +9,8 @@ import 'design.dart';
 import 'screens/account.dart';
 import 'screens/arobix.dart';
 import 'screens/zyra.dart';
+import 'screens/hollin.dart';
+import 'screens/wishlist.dart';
 import 'screens/bag.dart';
 import 'screens/categories.dart';
 import 'screens/home.dart';
@@ -45,13 +47,18 @@ class _MainShellState extends State<MainShell> {
   }
 
   Widget _root(int i) => switch (i) {
-        0 => kArobix ? const ArobixHome() : (kZyra ? const ZyraHome() : const HomeScreen()),
-        1 => kZyra ? const ZyraExplore() : const CategoriesScreen(),
+        0 => kArobix ? const ArobixHome() : (kZyra ? const ZyraHome() : (kHollin ? const HollinHome() : const HomeScreen())),
+        1 => kZyra ? const ZyraExplore() : (kHollin ? const HollinMenu() : const CategoriesScreen()),
         2 => const BagScreen(),
         _ => kArobix ? const ArobixAccount() : const AccountScreen(),
       };
 
   void _select(int i, {bool fromOutside = false}) {
+    if (i == 4) {
+      // Hollin footer: Saved opens on top of the current tab.
+      _navs[_i].currentState?.push(MaterialPageRoute(builder: (_) => const WishlistScreen()));
+      return;
+    }
     if (i == _i) {
       _navs[i].currentState?.popUntil((r) => r.isFirst);
     } else {
@@ -84,7 +91,9 @@ class _MainShellState extends State<MainShell> {
                 onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => _root(i)),
               ),
           ]),
-          bottomNavigationBar: kArobix
+          bottomNavigationBar: kHollin
+              ? HollinNav(index: _i, onTap: _select)
+              : kArobix
               ? ArobixNav(index: _i, onTap: _select)
               : (kZyra ? ZyraNav(index: _i, onTap: _select) : _FooterNav(index: _i, onTap: _select)),
         ),
