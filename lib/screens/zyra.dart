@@ -825,7 +825,7 @@ class ZyraProduct extends StatefulWidget {
 class _ZyraProductState extends State<ZyraProduct> {
   Product get p => widget.p;
   int _img = 0;
-  late String _color = p.colors.first.name;
+  late String _color = p.colors.isEmpty ? '' : p.colors.first.name;
   String? _size;
   bool _more = false;
 

@@ -27,9 +27,8 @@ Widget gImage(
   return LayoutBuilder(builder: (context, box) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     // Longest side of the box, so BoxFit.cover never has to upscale a portrait photo.
-    final bw = width ?? (box.maxWidth.isFinite ? box.maxWidth : 0);
-    final bh = height ?? (box.maxHeight.isFinite ? box.maxHeight : 0);
-    final side = math.max(bw, bh);
+    double fin(double? v) => v != null && v.isFinite ? v : 0;
+    final side = math.max(math.max(fin(width), fin(height)), math.max(fin(box.maxWidth), fin(box.maxHeight)));
     return _net(src, key, width, height, fit, alignment, filterQuality, color, side <= 0 ? null : (side * dpr).round());
   });
 }

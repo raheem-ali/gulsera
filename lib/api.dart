@@ -1,8 +1,12 @@
 // Live catalogue from the Gulsera backend (same API as gulsera.com).
 // Used by the Hollin build. If the network fails, the bundled sample catalogue stays.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
+import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data.dart';
 
@@ -23,21 +27,58 @@ int _hex(String? h) {
 
 int _int(dynamic v) => v is num ? v.round() : int.tryParse('$v') ?? 0;
 
-/// Loads categories, sellers and products. Returns true when the live catalogue is in use.
-Future<bool> loadLiveCatalogue({Duration timeout = const Duration(seconds: 10)}) async {
-  HttpClient? http;
+enum CatalogueState { loading, live, failed }
+
+/// Hollin screens listen to this and rebuild when real products arrive.
+final catalogue = ValueNotifier<CatalogueState>(CatalogueState.loading);
+
+/// Goes up each time a fresh catalogue is applied.
+final catalogueVersion = ValueNotifier<int>(0);
+
+const _cacheKey = 'live_catalogue_v1';
+
+/// Startup: show the last saved real catalogue at once (no waiting), then refresh from the API in the background.
+Future<void> startLiveCatalogue() async {
   try {
-    http = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-    return await _load(http).timeout(timeout);
-  } catch (_) {
-    return false; // offline, or a web preview build (no dart:io): keep the sample catalogue
-  } finally {
-    http?.close(force: true);
-  }
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_cacheKey);
+    if (saved != null && _apply(jsonDecode(saved) as List)) {
+      catalogue.value = CatalogueState.live;
+      catalogueVersion.value++;
+    }
+  } catch (_) {}
+  unawaited(loadLiveCatalogue());
 }
 
-Future<bool> _load(HttpClient http) async {
-  final results = await Future.wait([_get(http, '/home'), _get(http, '/sellers'), _allProducts(http)]);
+/// Downloads categories, sellers and products (3 tries). Returns true when the live catalogue is in use.
+Future<bool> loadLiveCatalogue({Duration timeout = const Duration(seconds: 25)}) async {
+  final hadLive = catalogue.value == CatalogueState.live;
+  if (!hadLive) catalogue.value = CatalogueState.loading;
+  for (var attempt = 0; attempt < 3; attempt++) {
+    HttpClient? http;
+    try {
+      http = HttpClient()..connectionTimeout = const Duration(seconds: 12);
+      final raw = await _fetch(http).timeout(timeout);
+      if (_apply(raw)) {
+        catalogue.value = CatalogueState.live;
+        catalogueVersion.value++; // rebuild even when it was already live
+        SharedPreferences.getInstance().then((p) => p.setString(_cacheKey, jsonEncode(raw))).ignore();
+        return true;
+      }
+    } catch (_) {
+      // offline, slow network, or a web preview build (no dart:io)
+    } finally {
+      http?.close(force: true);
+    }
+    await Future.delayed(Duration(seconds: 2 * (attempt + 1)));
+  }
+  if (!hadLive) catalogue.value = CatalogueState.failed;
+  return hadLive;
+}
+
+Future<List> _fetch(HttpClient http) => Future.wait([_get(http, '/home'), _get(http, '/sellers'), _allProducts(http)]);
+
+bool _apply(List results) {
   final home = results[0] as Map<String, dynamic>;
   final shops = results[1] as List;
   final rows = results[2] as List;

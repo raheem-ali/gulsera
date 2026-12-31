@@ -105,7 +105,14 @@ class Product {
   bool get onSale => compareAt != null && compareAt! > price;
   int get discount => onSale ? (((compareAt! - price) / compareAt!) * 100).round() : 0;
   bool get inStock => stock > 0;
-  Seller get shop => sellerBySlug(seller)!;
+  // A product can point at a shop that is missing from the live list: fall back instead of crashing.
+  Seller get shop => sellerBySlug(seller) ?? Seller(seller, 'Gulsera shop', '', 'GULSERA', '', const Delivery(rates: {}, otherCities: 250, days: 'Shop confirms timing'));
+
+  /// Stand-in for a bag or order line whose product is no longer in the catalogue.
+  static Product gone(String id) => Product(
+        id: id, slug: id, name: 'No longer available', price: 0, images: const [''], category: '', sub: '', listings: const [],
+        stitched: 'Stitched', pieces: 1, season: 'All season', occasions: const [], seller: sellers.isEmpty ? 'gulsera' : sellers.first.slug,
+        sizes: const ['One size'], colors: const [], stock: 0, fabric: '', description: '', createdAt: 0);
 }
 
 // ---------------------------------------------------------------------------

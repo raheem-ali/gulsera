@@ -240,13 +240,13 @@ class _PillItem extends StatelessWidget {
             alignment: Alignment.center,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 21, color: active ? Colors.white : _ink),
-              AnimatedSize(
+              Flexible(child: AnimatedSize(
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.easeOutCubic,
                 child: active
                     ? Padding(padding: const EdgeInsets.only(left: 6), child: Text(label, maxLines: 1, style: _t(13.5, w: FontWeight.w700, c: Colors.white)))
                     : const SizedBox.shrink(),
-              ),
+              )),
             ]),
           ),
         ),
@@ -257,13 +257,7 @@ class _PillItem extends StatelessWidget {
 // Home
 
 /// Pull down to reload the live catalogue.
-Future<void> _refresh(State s) async {
-  await loadLiveCatalogue();
-  if (s.mounted) {
-    // ignore: invalid_use_of_protected_member
-    s.setState(() {});
-  }
-}
+Future<void> _refresh(State s) => loadLiveCatalogue();
 
 class HollinHome extends StatefulWidget {
   const HollinHome({super.key});
@@ -271,9 +265,92 @@ class HollinHome extends StatefulWidget {
   State<HollinHome> createState() => _HollinHomeState();
 }
 
-class _HollinHomeState extends State<HollinHome> {
+/// Rebuilds a Hollin screen when the live catalogue arrives or changes.
+mixin _LiveCatalogue<T extends StatefulWidget> on State<T> {
+  late final _live = Listenable.merge([catalogue, catalogueVersion]);
+  void _changed() => mounted ? setState(() {}) : null;
+  @override
+  void initState() {
+    super.initState();
+    _live.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    _live.removeListener(_changed);
+    super.dispose();
+  }
+
+  /// Loading or error screen while there is no real catalogue yet, else null.
+  Widget? get _waiting => switch (catalogue.value) {
+        CatalogueState.live => null,
+        CatalogueState.loading => const _CatalogueLoading(),
+        CatalogueState.failed => const _CatalogueError(),
+      };
+}
+
+class _CatalogueLoading extends StatelessWidget {
+  const _CatalogueLoading();
   @override
   Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    Widget box(double h, {double? w, double r = 22}) => Container(width: w, height: h, decoration: BoxDecoration(color: _soft, borderRadius: BorderRadius.circular(r)));
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(20, top + 12, 20, 0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [const GulseraLogo(height: 30, white: false), const Spacer(), box(42, w: 42, r: 21)]),
+          const SizedBox(height: 14),
+          box(48, r: 24),
+          const SizedBox(height: 16),
+          box(300, r: 28),
+          const SizedBox(height: 22),
+          box(18, w: 120, r: 6),
+          const SizedBox(height: 14),
+          Row(children: [Expanded(child: box(150)), const SizedBox(width: 14), Expanded(child: box(150))]),
+        ]).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 1, end: .45, duration: 800.ms),
+      ),
+    );
+  }
+}
+
+class _CatalogueError extends StatelessWidget {
+  const _CatalogueError();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 90, height: 90, decoration: BoxDecoration(color: GColors.blush, borderRadius: BorderRadius.circular(28)), child: Icon(Icons.wifi_off_rounded, size: 38, color: GColors.pink.withValues(alpha: .8))),
+              const SizedBox(height: 16),
+              Text('Could not reach Gulsera', style: _t(18, w: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Text('Check your internet connection and try again.', textAlign: TextAlign.center, style: _t(13, w: FontWeight.w400, c: _grey, h: 1.4)),
+              const SizedBox(height: 18),
+              GestureDetector(
+                onTap: () => loadLiveCatalogue(),
+                child: Container(
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  decoration: BoxDecoration(color: GColors.pink, borderRadius: BorderRadius.circular(23)),
+                  alignment: Alignment.center,
+                  child: Text('Try again', style: _t(14, w: FontWeight.w700, c: Colors.white)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _HollinHomeState extends State<HollinHome> with _LiveCatalogue {
+  @override
+  Widget build(BuildContext context) {
+    final waiting = _waiting;
+    if (waiting != null) return waiting;
     final top = MediaQuery.paddingOf(context).top;
     final byNew = [...products]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final newIn = byNew.take(10).toList();
@@ -366,7 +443,7 @@ class _SearchPill extends StatelessWidget {
           child: Row(children: [
             const Icon(Icons.search_rounded, size: 21, color: _ink),
             const SizedBox(width: 10),
-            Text('Search kurtis, lawn, abayas…', style: _t(14, w: FontWeight.w400, c: _grey)),
+            Expanded(child: Text('Search kurtis, lawn, abayas…', maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(14, w: FontWeight.w400, c: _grey))),
           ]),
         ),
       );
@@ -749,9 +826,11 @@ class HollinMenu extends StatefulWidget {
   State<HollinMenu> createState() => _HollinMenuState();
 }
 
-class _HollinMenuState extends State<HollinMenu> {
+class _HollinMenuState extends State<HollinMenu> with _LiveCatalogue {
   @override
   Widget build(BuildContext context) {
+    final waiting = _waiting;
+    if (waiting != null) return waiting;
     final top = MediaQuery.paddingOf(context).top;
     final list = categories;
     return Scaffold(

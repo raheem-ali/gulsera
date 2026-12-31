@@ -21,7 +21,7 @@ class ProductScreen extends StatefulWidget {
 class _ProductScreenState extends State<ProductScreen> {
   Product get p => widget.p;
   int _img = 0;
-  late String _color = p.colors.first.name;
+  late String _color = p.colors.isEmpty ? '' : p.colors.first.name;
   String? _size;
   int _qty = 1;
 
@@ -150,8 +150,8 @@ class _ProductScreenState extends State<ProductScreen> {
                   style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: !p.inStock ? GColors.red : p.stock <= 5 ? GColors.amber : GColors.green),
                 ),
                 SizedBox(height: kMinimal ? 18 : 10),
-                Text('Colour: $_color', style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 10),
+                if (p.colors.isNotEmpty) Text('Colour: $_color', style: const TextStyle(fontWeight: FontWeight.w700)),
+                if (p.colors.isNotEmpty) const SizedBox(height: 10),
                 Wrap(spacing: 10, children: [
                   for (final c in p.colors)
                     GestureDetector(
@@ -229,7 +229,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   ('Type', p.stitched),
                   ('Pieces', '${p.pieces}'),
                   ('Season', p.season),
-                  ('Occasion', p.occasions.map((o) => occasions.firstWhere((x) => x.slug == o).name).join(', ')),
+                  ('Occasion', p.occasions.map((o) => (occasions.where((x) => x.slug == o).firstOrNull?.name ?? (o.isEmpty ? o : o[0].toUpperCase() + o.substring(1)))).join(', ')),
                 ]),
                 SizedBox(height: kMinimal ? 18 : 10),
                 ShopCard(shop),

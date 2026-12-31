@@ -9,7 +9,7 @@ class CartLine {
   final String productId, size, color;
   int qty;
   CartLine(this.productId, this.size, this.color, this.qty);
-  Product get product => products.firstWhere((p) => p.id == productId);
+  Product get product => products.where((p) => p.id == productId).firstOrNull ?? Product.gone(productId);
   String get key => '$productId|$size|$color';
   Map<String, dynamic> toJson() => {'p': productId, 's': size, 'c': color, 'q': qty};
   static CartLine fromJson(Map<String, dynamic> j) => CartLine(j['p'], j['s'], j['c'], j['q']);

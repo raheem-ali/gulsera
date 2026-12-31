@@ -17,7 +17,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.light));
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Hollin shows the live catalogue from api.gulsera.com; the sample one stays if offline.
-  if (kHollin) await loadLiveCatalogue();
+  if (kHollin) await startLiveCatalogue(); // instant: saved catalogue now, fresh one in the background
   final store = Store();
   await store.load();
   runApp(ChangeNotifierProvider.value(value: store, child: const GulseraApp()));

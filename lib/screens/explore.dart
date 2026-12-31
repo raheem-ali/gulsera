@@ -96,7 +96,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (_cat != null) return _cat!.name;
     if (widget.sale) return 'Sale';
     if (widget.newOnly) return 'New arrivals';
-    if (widget.occasion != null) return occasions.firstWhere((o) => o.slug == widget.occasion).name;
+    if (widget.occasion != null) return occasions.where((o) => o.slug == widget.occasion).firstOrNull?.name ?? widget.occasion!;
     if (widget.query != null) return '"${widget.query}"';
     return 'All products';
   }
