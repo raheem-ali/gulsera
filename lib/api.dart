@@ -116,7 +116,7 @@ Future<bool> _load(HttpClient http) async {
       Category(
         '${c['slug']}',
         '${c['name']}',
-        (c['image'] as String?) ?? live.where((p) => p.category == c['slug']).firstOrNull?.images.first ?? (allCategories.where((x) => x.slug == c['slug']).firstOrNull?.image ?? img('cat-eastern.jpg')),
+        (c['image'] as String?) ?? live.where((p) => p.category == c['slug']).firstOrNull?.images.first ?? '',
         [for (final s in subs.where((s) => s['parent_id'] == c['id'])) SubCategory('${s['slug']}', '${s['name']}')],
       ),
   ];

@@ -9,8 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../api.dart';
 import '../data.dart';
 import '../pic.dart';
+import '../shell.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -254,9 +256,22 @@ class _PillItem extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Home
 
-class HollinHome extends StatelessWidget {
-  const HollinHome({super.key});
+/// Pull down to reload the live catalogue.
+Future<void> _refresh(State s) async {
+  await loadLiveCatalogue();
+  if (s.mounted) {
+    // ignore: invalid_use_of_protected_member
+    s.setState(() {});
+  }
+}
 
+class HollinHome extends StatefulWidget {
+  const HollinHome({super.key});
+  @override
+  State<HollinHome> createState() => _HollinHomeState();
+}
+
+class _HollinHomeState extends State<HollinHome> {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
@@ -267,7 +282,10 @@ class HollinHome extends StatelessWidget {
     final best = products.where((p) => p != feature).take(8).toList();
     return Scaffold(
       backgroundColor: Colors.white,
-      body: CustomScrollView(slivers: [
+      body: RefreshIndicator(
+        color: GColors.pink,
+        onRefresh: () => _refresh(this),
+        child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), slivers: [
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(20, top + 12, 20, 0),
@@ -284,12 +302,16 @@ class HollinHome extends StatelessWidget {
             ]),
           ).animate().fadeIn(duration: 420.ms).moveY(begin: 12, end: 0, curve: Curves.easeOutCubic),
         ),
+        if (categories.isNotEmpty) ...[
+          SliverToBoxAdapter(child: _Header('Shop by category', label: 'View all', onAll: () => MainShell.goTab(1))),
+          const SliverToBoxAdapter(child: _CategoryStrip()),
+        ],
         if (newIn.isNotEmpty) ...[
-          SliverToBoxAdapter(child: _Header('New in', onAll: () => push(context, const ExploreScreen(newOnly: true, title: 'New in')))),
+          SliverToBoxAdapter(child: _Header('New in', onAll: () => push(context, HollinProducts(title: 'New in', items: byNew)))),
           SliverToBoxAdapter(child: _Rail(newIn, tag: 'hn')),
         ],
         if (under.isNotEmpty) ...[
-          SliverToBoxAdapter(child: _Header('Under PKR 5,000', onAll: () => push(context, const ExploreScreen(title: 'Under PKR 5,000')))),
+          SliverToBoxAdapter(child: _Header('Under PKR 5,000', onAll: () => push(context, HollinProducts(title: 'Under PKR 5,000', items: products.where((p) => p.price <= 5000).toList())))),
           SliverList.separated(
             itemCount: math.min(4, under.length),
             separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -300,11 +322,11 @@ class HollinHome extends StatelessWidget {
           ),
         ],
         if (feature != null) ...[
-          SliverToBoxAdapter(child: _Header('For the festive season', onAll: () => push(context, const ExploreScreen(sale: true, title: 'Festive edit')))),
+          SliverToBoxAdapter(child: _Header('For the festive season', onAll: () => push(context, HollinProducts(title: 'On sale', items: products.where((p) => p.onSale).toList())))),
           SliverToBoxAdapter(child: _FeatureCard(feature)),
         ],
         if (best.isNotEmpty) ...[
-          SliverToBoxAdapter(child: _Header('Best sellers', onAll: () => push(context, const ExploreScreen(title: 'Best sellers')))),
+          SliverToBoxAdapter(child: _Header('Best sellers', onAll: () => push(context, HollinProducts(title: 'Best sellers', items: [...products])))),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             sliver: SliverGrid(
@@ -315,6 +337,7 @@ class HollinHome extends StatelessWidget {
         ],
         const SliverToBoxAdapter(child: SizedBox(height: 120)),
       ]),
+      ),
     );
   }
 }
@@ -358,7 +381,7 @@ class _PromoCard extends StatelessWidget {
     final maxOff = sale.isEmpty ? 0 : sale.map((p) => p.discount).reduce(math.max);
     final hero = (sale.isNotEmpty ? sale : products).firstOrNull;
     final winter = categories.where((c) => c.slug.contains('winter')).firstOrNull;
-    void open() => push(context, winter != null ? ExploreScreen(category: winter.slug) : const ExploreScreen(sale: true));
+    void open() => push(context, winter != null ? HollinProducts(category: winter) : HollinProducts(title: 'On sale', items: products.where((p) => p.onSale).toList()));
     return GestureDetector(
       onTap: open,
       child: Container(
@@ -445,15 +468,15 @@ class _PromoCard extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  final String title;
+  final String title, label;
   final VoidCallback onAll;
-  const _Header(this.title, {required this.onAll});
+  const _Header(this.title, {required this.onAll, this.label = 'See all'});
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
         child: Row(children: [
           Expanded(child: Text(title, style: _t(19, w: FontWeight.w700))),
-          GestureDetector(onTap: onAll, child: Text('See all', style: _t(13, w: FontWeight.w600, c: GColors.pink))),
+          GestureDetector(onTap: onAll, child: Text(label, style: _t(13, w: FontWeight.w600, c: GColors.pink))),
         ]),
       );
 }
@@ -659,63 +682,274 @@ class _FeatureCard extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Menu: every category as a pastel tile with its picture and item count
 
-class HollinMenu extends StatelessWidget {
+int _count(Category c, [String? sub]) => products.where((p) => inCategory(p, c.slug, sub)).length;
+
+/// Category picture, or the first letter on a pastel tile when it has no photo (same as the website).
+Widget _catPic(Category c, Color bg, {double letter = 54}) => Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+      child: c.image.isNotEmpty
+          ? gImage(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity, height: double.infinity)
+          : Center(child: Text(c.name.characters.first, style: _t(letter, w: FontWeight.w800, c: GColors.pink.withValues(alpha: .55)))),
+    );
+
+class _CategoryStrip extends StatelessWidget {
+  const _CategoryStrip();
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 112,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          itemCount: math.min(categories.length, 10) + 1,
+          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          itemBuilder: (_, i) {
+            if (i == math.min(categories.length, 10)) {
+              return GestureDetector(
+                onTap: () => MainShell.goTab(1),
+                child: SizedBox(
+                  width: 74,
+                  child: Column(children: [
+                    Container(
+                      width: 74,
+                      height: 74,
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), border: Border.all(color: GColors.pink, width: 1.4)),
+                      alignment: Alignment.center,
+                      child: Text('${categories.length}', style: _t(22, w: FontWeight.w800, c: GColors.pink)),
+                    ),
+                    const SizedBox(height: 7),
+                    Text('View all', style: _t(12, w: FontWeight.w600, c: GColors.pink)),
+                  ]),
+                ),
+              );
+            }
+            final c = categories[i];
+            return GestureDetector(
+              onTap: () => push(context, HollinProducts(category: c)),
+              child: SizedBox(
+                width: 74,
+                child: Column(children: [
+                  SizedBox(width: 74, height: 74, child: _catPic(c, _pastel(i), letter: 30)),
+                  const SizedBox(height: 7),
+                  Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(12, w: FontWeight.w600)),
+                ]),
+              ),
+            ).animate().fadeIn(delay: (40 * math.min(i, 6)).ms, duration: 320.ms).moveX(begin: 12, end: 0, curve: Curves.easeOutCubic);
+          },
+        ),
+      );
+}
+
+// ---------------------------------------------------------------------------
+// Menu: every website category, in the website's order, with its picture and item count
+
+class HollinMenu extends StatefulWidget {
   const HollinMenu({super.key});
+  @override
+  State<HollinMenu> createState() => _HollinMenuState();
+}
+
+class _HollinMenuState extends State<HollinMenu> {
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final list = categories;
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: RefreshIndicator(
+        color: GColors.pink,
+        onRefresh: () => _refresh(this),
+        child: CustomScrollView(physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()), slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, top + 12, 20, 6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text('Menu', style: _t(30, w: FontWeight.w800, ls: -.8))),
+                  Text('${list.length} categories · ${products.length} items', style: _t(12.5, w: FontWeight.w500, c: _grey)),
+                ]),
+                const SizedBox(height: 14),
+                _SearchPill(onTap: () => push(context, const SearchScreen())),
+              ]),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: 1.0),
+              delegate: SliverChildBuilderDelegate(
+                (_, i) {
+                  final c = list[i];
+                  final n = _count(c);
+                  return GestureDetector(
+                    onTap: () => push(context, HollinProducts(category: c)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Expanded(child: Hero(tag: 'cat-${c.slug}', child: _catPic(c, _pastel(i)))),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(14.5, w: FontWeight.w700))),
+                        Text('$n', style: _t(13, w: FontWeight.w500, c: _grey)),
+                      ]),
+                    ]),
+                  ).animate().fadeIn(delay: (40 * math.min(i, 8)).ms, duration: 360.ms).moveY(begin: 14, end: 0, curve: Curves.easeOutCubic);
+                },
+                childCount: list.length,
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Product list: one category (with sub-category chips, like the website) or any list of products
+
+class HollinProducts extends StatefulWidget {
+  final Category? category;
+  final String? title;
+  final List<Product>? items;
+  const HollinProducts({super.key, this.category, this.title, this.items});
+  @override
+  State<HollinProducts> createState() => _HollinProductsState();
+}
+
+class _HollinProductsState extends State<HollinProducts> {
+  String? _sub;
+  String _sort = 'new';
+
+  List<Product> get _list {
+    final c = widget.category;
+    final base = c != null ? products.where((p) => inCategory(p, c.slug, _sub)).toList() : [...?widget.items];
+    switch (_sort) {
+      case 'low':
+        base.sort((a, b) => a.price.compareTo(b.price));
+      case 'high':
+        base.sort((a, b) => b.price.compareTo(a.price));
+      default:
+        base.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    }
+    return base;
+  }
 
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    int count(Category c) => products.where((p) => inCategory(p, c.slug)).length;
-    final list = [...categories]..sort((a, b) => count(b).compareTo(count(a)));
+    final c = widget.category;
+    final list = _list;
+    final subs = c?.subs ?? const <SubCategory>[];
     return Scaffold(
       backgroundColor: Colors.white,
-      body: CustomScrollView(slivers: [
+      body: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, top + 12, 20, 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text('Menu', style: _t(30, w: FontWeight.w800, ls: -.8))),
-                Text('${list.length} categories', style: _t(13, w: FontWeight.w500, c: _grey)),
-              ]),
-              const SizedBox(height: 14),
-              _SearchPill(onTap: () => push(context, const SearchScreen())),
+            padding: EdgeInsets.fromLTRB(20, top + 10, 20, 0),
+            child: Row(children: [
+              _RoundIcon(Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
+              const SizedBox(width: 12),
+              if (c != null) SizedBox(width: 42, height: 42, child: Hero(tag: 'cat-${c.slug}', child: _catPic(c, _pastel(categories.indexOf(c)), letter: 18))),
+              if (c != null) const SizedBox(width: 10),
+              Expanded(child: Text(c?.name ?? widget.title ?? 'Products', maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(22, w: FontWeight.w800, ls: -.5))),
+              PopupMenuButton<String>(
+                initialValue: _sort,
+                onSelected: (v) => setState(() => _sort = v),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 'new', child: Text('Newest')),
+                  PopupMenuItem(value: 'low', child: Text('Price: low to high')),
+                  PopupMenuItem(value: 'high', child: Text('Price: high to low')),
+                ],
+                child: Container(width: 42, height: 42, decoration: const BoxDecoration(color: _soft, shape: BoxShape.circle), child: const Icon(Icons.tune_rounded, size: 20, color: _ink)),
+              ),
             ]),
           ),
         ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 120),
-          sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: 1.0),
-            delegate: SliverChildBuilderDelegate(
-              (_, i) {
-                final c = list[i];
-                final n = count(c);
-                return GestureDetector(
-                  onTap: () => push(context, ExploreScreen(category: c.slug, title: c.name)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                      child: Container(
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(color: _pastel(i), borderRadius: BorderRadius.circular(22)),
-                        child: n > 0 || !isWebImage(c.image)
-                            ? gImage(c.image, fit: BoxFit.cover, alignment: Alignment.topCenter, width: double.infinity)
-                            : Center(child: Text(c.name[0], style: _t(54, w: FontWeight.w800, c: GColors.pink.withValues(alpha: .55)))),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(children: [
-                      Expanded(child: Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: _t(14.5, w: FontWeight.w700))),
-                      Text('$n', style: _t(13, w: FontWeight.w500, c: _grey)),
-                    ]),
-                  ]),
-                ).animate().fadeIn(delay: (40 * math.min(i, 8)).ms, duration: 360.ms).moveY(begin: 14, end: 0, curve: Curves.easeOutCubic);
-              },
-              childCount: list.length,
+        if (subs.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 58,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+                children: [
+                  _Chip('All', _count(c!), _sub == null, () => setState(() => _sub = null)),
+                  for (final x in subs) _Chip(x.name, _count(c, x.slug), _sub == x.slug, () => setState(() => _sub = x.slug)),
+                ],
+              ),
             ),
           ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+            child: Text('${list.length} ${list.length == 1 ? 'item' : 'items'}', style: _t(13, w: FontWeight.w500, c: _grey)),
+          ),
         ),
+        if (list.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(40, 40, 40, 0),
+              child: Column(children: [
+                Container(width: 90, height: 90, decoration: BoxDecoration(color: GColors.blush, borderRadius: BorderRadius.circular(28)), child: Icon(Icons.checkroom_rounded, size: 40, color: GColors.pink.withValues(alpha: .7))),
+                const SizedBox(height: 16),
+                Text('No items here yet', style: _t(17, w: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Text('Shops are adding new pieces. Check back soon.', textAlign: TextAlign.center, style: _t(13, w: FontWeight.w400, c: _grey, h: 1.4)),
+                const SizedBox(height: 18),
+                GestureDetector(
+                  onTap: () => _sub != null ? setState(() => _sub = null) : Navigator.of(context).maybePop(),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                    decoration: BoxDecoration(color: _ink, borderRadius: BorderRadius.circular(22)),
+                    alignment: Alignment.center,
+                    child: Text(_sub != null ? 'Show all in ${c!.name}' : 'Back', style: _t(13.5, w: FontWeight.w700, c: Colors.white)),
+                  ),
+                ),
+              ]),
+            ).animate().fadeIn(duration: 300.ms),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: .66),
+              delegate: SliverChildBuilderDelegate(
+                (_, i) => _Tile(list[i], tag: 'hl$_sub$_sort', color: _pastel(i), grid: true)
+                    .animate(key: ValueKey('${list[i].id}$_sub$_sort'))
+                    .fadeIn(delay: (35 * math.min(i, 8)).ms, duration: 300.ms)
+                    .moveY(begin: 10, end: 0, curve: Curves.easeOutCubic),
+                childCount: list.length,
+              ),
+            ),
+          ),
       ]),
     );
   }
+}
+
+class _Chip extends StatelessWidget {
+  final String label;
+  final int count;
+  final bool on;
+  final VoidCallback onTap;
+  const _Chip(this.label, this.count, this.on, this.onTap);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 240),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? _ink : Colors.white,
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: on ? _ink : const Color(0xFFE6E6E6)),
+            ),
+            child: Text('$label  $count', style: _t(13, w: FontWeight.w600, c: on ? Colors.white : _ink)),
+          ),
+        ),
+      );
 }
