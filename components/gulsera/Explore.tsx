@@ -129,8 +129,14 @@ export default function Explore() {
         </div>
         {cat && cat.subs.length > 0 && (
           <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
-            <Chip on={!f.sub} onClick={() => set("sub", "")}>All {cat.name}</Chip>
-            {cat.subs.map((x) => <Chip key={x.slug} on={f.sub === x.slug} onClick={() => set("sub", x.slug)}>{x.name}</Chip>)}
+            {[{ slug: "", name: `All ${cat.name}`, image: cat.image }, ...cat.subs].map((x) => (
+              <button key={x.slug || "all"} type="button" onClick={() => set("sub", x.slug)} className="w-[72px] shrink-0 text-center">
+                <span className={`mx-auto block h-14 w-14 overflow-hidden rounded-full border-2 bg-gs-blush ${f.sub === x.slug ? "border-gs-pink" : "border-transparent"}`}>
+                  {x.image ? <img src={x.image} alt="" loading="lazy" className="h-full w-full object-cover object-top" /> : <span className="grid h-full place-items-center font-promo text-gs-pink">{x.name[0]}</span>}
+                </span>
+                <span className={`mt-1 block truncate text-[11px] leading-tight ${f.sub === x.slug ? "font-semibold text-gs-pink" : "text-gs-muted"}`}>{x.name}</span>
+              </button>
+            ))}
           </div>
         )}
         <div className="mt-4 flex items-center gap-2">

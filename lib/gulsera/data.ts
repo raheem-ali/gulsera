@@ -8,7 +8,7 @@ import type { DeliverySettings } from "./delivery";
 
 const img = (f: string) => `/gulsera/${f}`;
 
-export type SubCategory = { slug: string; name: string };
+export type SubCategory = { slug: string; name: string; image?: string };
 export type Category = { slug: string; name: string; image: string; subs: SubCategory[] };
 export type Occasion = { slug: string; name: string; icon: string };
 export type Collection = { slug: string; name: string; image: string };
@@ -151,12 +151,18 @@ async function allProducts() {
   return rows;
 }
 
+/** Category and sub-category pictures from the client's Canva set, in public/gulsera/cat/<slug>.webp. */
+const CAT_FILES = new Set("lawn ready-to-wear bridal-wear formal-wear western-wear modest-wear plus-size winter-wear activewear sleepwear footwear jewellery bags accessories unstitched-1-piece unstitched-2-piece unstitched-3-piece ready-to-wear-kurtis ready-to-wear-pret ready-to-wear-2-piece ready-to-wear-3-piece luxury-pret-embroidered luxury-pret-luxury-collections luxury-pret-designer-wear formal-wear-party-wear formal-wear-wedding-wear formal-wear-evening-wear bridal-wear-bridal-dresses bridal-wear-mehndi bridal-wear-barat bridal-wear-walima western-wear-tops western-wear-shirts western-wear-dresses western-wear-jeans western-wear-trousers modest-wear-abayas modest-wear-hijabs modest-wear-scarves modest-wear-kaftans plus-size-eastern-wear plus-size-western-wear plus-size-formal-wear winter-wear-shawls winter-wear-sweaters winter-wear-jackets activewear-gym-wear activewear-leggings activewear-tracksuits sleepwear-nightwear sleepwear-pajamas sleepwear-lounge-wear footwear-heels footwear-flats footwear-sandals footwear-khussa jewellery-earrings jewellery-rings jewellery-necklaces jewellery-bangles bags-handbags bags-clutches bags-crossbody-bags accessories-sunglasses accessories-watches accessories-hair-accessories accessories-belts".split(" "));
+/** Older categories that share a picture with a newer one. */
+const CAT_ALIAS: Record<string, string> = { unstitched: "unstitched-3-piece", formal: "formal-wear", kurtis: "ready-to-wear-kurtis", "luxury-pret": "luxury-pret-embroidered", bridal: "bridal-wear" };
+export const catPic = (slug: string) => { const f = CAT_FILES.has(slug) ? slug : CAT_ALIAS[slug]; return f ? `/gulsera/cat/${f}.webp` : ""; };
+
 export async function loadCatalogue() {
   const [home, rows, shops, cities] = await Promise.all([api("/home"), allProducts(), api<any[]>("/sellers"), api<any[]>("/cities")]);
   const item = (c: any) => ({ slug: c.slug, name: c.name, image: c.image || img("cat-eastern.jpg"), icon: c.icon || "gift" });
   const apiSubs: any[] = home.subcategories ?? [];
-  const children = (c: any): SubCategory[] => (c.children ?? c.subcategories ?? apiSubs.filter((x) => x.parent_id === c.id)).map((x: any) => ({ slug: x.slug, name: x.name }));
-  fill(categories, home.categories.map((c: any) => { const own = children(c); return { ...item(c), subs: own.length ? own : SHEET_SUBS[c.slug] ?? [] }; }));
+  const children = (c: any): SubCategory[] => (c.children ?? c.subcategories ?? apiSubs.filter((x) => x.parent_id === c.id)).map((x: any) => ({ slug: x.slug, name: x.name, image: x.image || catPic(x.slug) }));
+  fill(categories, home.categories.map((c: any) => { const own = children(c); return { ...item(c), image: c.image || catPic(c.slug) || img("cat-eastern.jpg"), subs: (own.length ? own : SHEET_SUBS[c.slug] ?? []).map((x) => ({ ...x, image: x.image || catPic(x.slug) })) }; }));
   fill(occasions, home.occasions.map(item));
   fill(collections, home.collections.map(item));
   fill(CITIES, cities.map((c) => c.name));
@@ -175,7 +181,7 @@ export async function loadCatalogue() {
   fill(heroSlides, slides.length ? slides : [{ kicker: "", title: "Gulsera", copy: "Fashion from independent boutiques.", image: img("hero-lawn.jpg"), href: "/explore" }]);
 }
 
-/** Category picture from the API, else the first product photo in it, else "" (show a letter tile). */
+/** Category picture from the API, else the Canva set, else the first product photo in it, else "" (show a letter tile). */
 export const categoryCover = (c: Category) => (c.image && c.image !== img("cat-eastern.jpg") ? c.image : products.find((p) => inCategory(p, c.slug))?.images[0] ?? "");
 
 export const productBySlug = (slug: string) => products.find((p) => p.slug === slug);

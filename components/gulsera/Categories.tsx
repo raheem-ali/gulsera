@@ -46,11 +46,12 @@ export default function Categories() {
                   </div>
                 </Link>
                 {c.subs.length > 0 && (
-                  <ul className="flex flex-wrap gap-1.5 px-3 pb-3 pt-2">
+                  <ul className="grid grid-cols-2 gap-1.5 px-3 pb-3 pt-2">
                     {c.subs.map((s) => (
                       <li key={s.slug}>
-                        <Link href={`/explore?category=${c.slug}&sub=${s.slug}`} className="block rounded-full border border-gs-border px-2 py-0.5 text-[11.5px] text-gs-muted hover:border-gs-pink hover:text-gs-pink">
-                          {s.name} <span className="text-gs-ink">({count(c.slug, s.slug)})</span>
+                        <Link href={`/explore?category=${c.slug}&sub=${s.slug}`} className="flex items-center gap-1.5 rounded-lg border border-gs-border p-1 pr-2 text-[11.5px] leading-tight text-gs-muted hover:border-gs-pink hover:text-gs-pink">
+                          {s.image ? <img src={s.image} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded-md bg-gs-blush object-cover object-top" /> : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-gs-blush font-promo text-gs-pink">{s.name[0]}</span>}
+                          <span className="min-w-0"><span className="block truncate">{s.name}</span><span className="text-[10.5px] text-gs-ink">{items(count(c.slug, s.slug))}</span></span>
                         </Link>
                       </li>
                     ))}
